@@ -29,3 +29,8 @@ Both are built on the v5 cut, with the **updated app UI** from the Nov 18, 2026 
 - **Topic picker:** it still shows the Social filter (Asking for Help, Being Wrong), because the VO names those two moments.
 - **Cast screen:** it keeps the earlier capture, because the new one shows a different boy as Ryan and a "Going Swimming" topic.
 - **"At his school, with his class and his teacher":** this line is unchanged from v5, but it now sits in a doctor-visit story.
+
+## Checks (look.py)
+- doctor: G0 PASS (124.00 s, audio present), G2 PASS, G3 PASS (end hold 1.13 s). Loudness -16.1 LUFS.
+- babysitter: G0 PASS (122.88 s, audio present), G2 PASS, G3 PASS (end hold 1.33 s). Loudness -16.2 LUFS.
+- To render faster, the in-page film grain was switched off and an equivalent subtle grain was added in ffmpeg (noise c0s=5).
