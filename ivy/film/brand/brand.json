@@ -1,0 +1,701 @@
+{
+ "url": "https://www.joinivy.ai/",
+ "finalUrl": "https://www.joinivy.ai/",
+ "capturedAt": "2026-11-30T23:51:38.325Z",
+ "viewport": {
+  "w": 1920,
+  "h": 1080
+ },
+ "docHeight": 10735,
+ "name": "Ivy",
+ "title": "Ivy - All-in-One Business Platform for Solopreneurs",
+ "description": "All-in-one business platform for solo service businesses: booking, invoicing, CRM, e-signature, website builder, and an AI assistant that does your busywork.",
+ "tagline": "The business platform with an AI that does the work.",
+ "lang": "en",
+ "themeColorMeta": "#0E100F",
+ "colorSchemeMeta": null,
+ "manifest": {
+  "name": "Ivy",
+  "short_name": "Ivy",
+  "theme_color": "#042b25",
+  "background_color": "#042b25"
+ },
+ "copy": {
+  "h1": [
+   "The business platform with an AI that does the work."
+  ],
+  "h2": [
+   "Everything you need, all in one place.",
+   "It's 11pm and you're still doing admin.",
+   "A typical tool stack adds up to $106/month or more.",
+   "AI that does the work, not a chatbot.",
+   "Don't take our word for it. Ask.",
+   "One login. The whole business.",
+   "Your name in the link.",
+   "Just a few minutes to set up.",
+   "One plan, no per-seat math.",
+   "Bring one client in. See if it feels different."
+  ],
+  "h3": [
+   "The session was nine days ago.",
+   "2pm came and went. Nobody showed.",
+   "\"Did they ever sign the intake form?\"",
+   "You notice two months too late.",
+   "Online booking + calendar sync",
+   "Branded invoices + recurring billing",
+   "Unlimited clients + pipeline",
+   "Documents + e-signature"
+  ],
+  "heroLine": "The business platform with an AI that does the work.",
+  "ctas": [
+   {
+    "text": "Get started",
+    "bg": "#4cba7f",
+    "color": "#012b24",
+    "border": null,
+    "radius": 8,
+    "filled": true,
+    "inHeader": true,
+    "inHero": true,
+    "top": 13,
+    "w": 112,
+    "h": 38
+   },
+   {
+    "text": "Start your 14-day free trial",
+    "bg": "#4cba7f",
+    "color": "#012b24",
+    "border": null,
+    "radius": 8,
+    "filled": true,
+    "inHeader": true,
+    "inHero": true,
+    "top": 582,
+    "w": 242,
+    "h": 50
+   },
+   {
+    "text": "Install",
+    "bg": null,
+    "color": "#000000",
+    "border": null,
+    "radius": 0,
+    "filled": false,
+    "inHeader": false,
+    "inHero": true,
+    "top": 1020,
+    "w": 67,
+    "h": 32
+   },
+   {
+    "text": "▶ Watch the video · 0:30",
+    "bg": null,
+    "color": "#ecf0f1",
+    "border": "#2a5446",
+    "radius": 8,
+    "filled": false,
+    "inHeader": true,
+    "inHero": true,
+    "top": 581,
+    "w": 239,
+    "h": 52
+   },
+   {
+    "text": "Not now",
+    "bg": null,
+    "color": "#000000",
+    "border": "#000000",
+    "radius": 0,
+    "filled": false,
+    "inHeader": false,
+    "inHero": true,
+    "top": 1020,
+    "w": 82,
+    "h": 32
+   },
+   {
+    "text": "▶ Watch with sound · 0:30",
+    "bg": null,
+    "color": "#ffffff",
+    "border": null,
+    "radius": 0,
+    "filled": false,
+    "inHeader": false,
+    "inHero": true,
+    "top": 1264,
+    "w": 1070,
+    "h": 601
+   },
+   {
+    "text": "Get my address",
+    "bg": "#4cba7f",
+    "color": "#012b24",
+    "border": null,
+    "radius": 8,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 7507,
+    "w": 165,
+    "h": 50
+   },
+   {
+    "text": "Start your 14-day free trial →",
+    "bg": "#012b24",
+    "color": "#4cba7f",
+    "border": null,
+    "radius": 8,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 8964,
+    "w": 436,
+    "h": 50
+   },
+   {
+    "text": "Everyone",
+    "bg": "#4cba7f",
+    "color": "#012b24",
+    "border": "#4cba7f",
+    "radius": 999,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 2474,
+    "w": 96,
+    "h": 40
+   },
+   {
+    "text": "Massage & bodywork",
+    "bg": "#0f231e",
+    "color": "#c5cecc",
+    "border": "#2a5446",
+    "radius": 999,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 2474,
+    "w": 175,
+    "h": 40
+   },
+   {
+    "text": "Coaches",
+    "bg": "#0f231e",
+    "color": "#c5cecc",
+    "border": "#2a5446",
+    "radius": 999,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 2474,
+    "w": 92,
+    "h": 40
+   },
+   {
+    "text": "Stylists",
+    "bg": "#0f231e",
+    "color": "#c5cecc",
+    "border": "#2a5446",
+    "radius": 999,
+    "filled": true,
+    "inHeader": false,
+    "inHero": false,
+    "top": 2474,
+    "w": 82,
+    "h": 40
+   }
+  ],
+  "nav": [
+   "Ivy",
+   "Home",
+   "Tour",
+   "Features",
+   "Pricing",
+   "Blog",
+   "About",
+   "Sign in"
+  ],
+  "sentences": [
+   "Watch Ivy take the admin overwhelm and confusion off your plate.",
+   "You didn't start your business to become a part-time software administrator. But somewhere between the booking app, the invoice app, and the texts, that's what happened.",
+   "Booking in one app, invoices in another, contracts in a third. Here's what a typical setup of separate tools costs at entry-level prices. Ivy does each of them, then makes them talk to each other, so booking → invoice → message → follow-up is one fluid motion.",
+   "Ivy sees your real numbers - revenue this month, active clients, who's gone quiet, what's overdue - and answers in plain English with specific actions. Not \"consider engaging your top customers\" but \"send Sarah a check-in; she's 22 days quiet.\"",
+   "Type anything, or grab an example below - no signup, no email, no sales call. In the real app, Ivy answers from your live business data.",
+   "Every feature ships in the one plan. No tiers, no add-ons, no per-seat math.",
+   "Every business on Ivy gets its own address. Put it in your bio, on your cards, on your van. It opens your website, or your booking page if that is all you need.",
+   "\"I built Ivy because I ran my business the duct-tape way - five apps, five bills, and invoices I sent at 11pm. Software for businesses of one shouldn't feel like a second job. Admin should never be the reason a great business doesn't make it.\""
+  ]
+ },
+ "colors": {
+  "theme": "dark",
+  "monochrome": false,
+  "ground": [
+   {
+    "hex": "#0e100f",
+    "share": 0.706,
+    "sources": [
+     "dom",
+     "pixels"
+    ]
+   },
+   {
+    "hex": "#0b2620",
+    "share": 0.248,
+    "sources": [
+     "pixels",
+     "dom"
+    ]
+   }
+  ],
+  "ink": {
+   "hex": "#ecf0f1",
+   "contrastOnGround": 16.64,
+   "source": "computed colour of the largest heading (h1 \"The business platform with an AI that does the work.\", 60px)"
+  },
+  "inkSoft": {
+   "hex": "#c5cecc",
+   "contrastOnGround": 11.89,
+   "note": "body copy"
+  },
+  "accentCandidates": {
+   "note": "saturated colours sampled from imagery (a CSS/DOM accent exists, these are extra)",
+   "items": [
+    {
+     "hex": "#4bb97e",
+     "file": "screens/05.jpg",
+     "share": 0.05832,
+     "sharePct": 5.83
+    },
+    {
+     "hex": "#367757",
+     "file": "screens/05.jpg",
+     "share": 0.00546,
+     "sharePct": 0.55
+    },
+    {
+     "hex": "#1876c9",
+     "file": "screens/04.jpg",
+     "share": 0.0002,
+     "sharePct": 0.02
+    },
+    {
+     "hex": "#146b89",
+     "file": "screens/04.jpg",
+     "share": 0.00013,
+     "sharePct": 0.01
+    }
+   ]
+  },
+  "inkMuted": {
+   "hex": "#9bb0a9",
+   "contrastOnGround": 8.34
+  },
+  "accents": [
+   {
+    "hex": "#4cba7f",
+    "role": "accent (primary)",
+    "score": 232,
+    "sources": [
+     "CTA background",
+     "button",
+     "link",
+     "text",
+     "screenshot pixels",
+     "background"
+    ]
+   }
+  ],
+  "ctaBg": "#4cba7f",
+  "link": "#c5cecc",
+  "palette": [
+   {
+    "hex": "#0e100f",
+    "role": "ground (dark theme)",
+    "share": 0.706
+   },
+   {
+    "hex": "#0b2620",
+    "role": "surface/ground 2",
+    "share": 0.248
+   },
+   {
+    "hex": "#ecf0f1",
+    "role": "ink (headline / logo ink)",
+    "contrast": 16.6
+   },
+   {
+    "hex": "#c5cecc",
+    "role": "ink-soft (body copy)",
+    "contrast": 11.9
+   },
+   {
+    "hex": "#9bb0a9",
+    "role": "ink muted",
+    "contrast": 8.3
+   },
+   {
+    "hex": "#4cba7f",
+    "role": "accent (primary)",
+    "sources": [
+     "CTA background",
+     "button",
+     "link",
+     "text",
+     "screenshot pixels",
+     "background"
+    ]
+   }
+  ],
+  "pixelPalette": [
+   {
+    "hex": "#0e110f",
+    "share": 0.64
+   },
+   {
+    "hex": "#0b2620",
+    "share": 0.282
+   },
+   {
+    "hex": "#263732",
+    "share": 0.024
+   },
+   {
+    "hex": "#3e4a47",
+    "share": 0.015
+   },
+   {
+    "hex": "#4bb77d",
+    "share": 0.011
+   },
+   {
+    "hex": "#4f5c5a",
+    "share": 0.008
+   },
+   {
+    "hex": "#717777",
+    "share": 0.004
+   },
+   {
+    "hex": "#143e32",
+    "share": 0.003
+   },
+   {
+    "hex": "#24533d",
+    "share": 0.003
+   },
+   {
+    "hex": "#3d9768",
+    "share": 0.003
+   }
+  ],
+  "domBackgrounds": [
+   {
+    "hex": "#0e100f",
+    "share": 0.771
+   },
+   {
+    "hex": "#0f231e",
+    "share": 0.175
+   },
+   {
+    "hex": "#012b24",
+    "share": 0.023
+   },
+   {
+    "hex": "#0b1f1a",
+    "share": 0.014
+   },
+   {
+    "hex": "#4cba7f",
+    "share": 0.007
+   },
+   {
+    "hex": "#163229",
+    "share": 0.004
+   },
+   {
+    "hex": "#000000",
+    "share": 0.004
+   },
+   {
+    "hex": "#143c30",
+    "share": 0.002
+   },
+   {
+    "hex": "#042b25",
+    "share": 0
+   },
+   {
+    "hex": "#2a5446",
+    "share": 0
+   }
+  ],
+  "textColors": [
+   {
+    "hex": "#c5cecc",
+    "share": 0.52
+   },
+   {
+    "hex": "#ecf0f1",
+    "share": 0.25
+   },
+   {
+    "hex": "#4cba7f",
+    "share": 0.092
+   },
+   {
+    "hex": "#9bb0a9",
+    "share": 0.085
+   },
+   {
+    "hex": "#0b0c08",
+    "share": 0.031
+   },
+   {
+    "hex": "#012b24",
+    "share": 0.014
+   },
+   {
+    "hex": "#000000",
+    "share": 0.005
+   },
+   {
+    "hex": "#ffffff",
+    "share": 0.002
+   }
+  ],
+  "cssVars": []
+ },
+ "fonts": {
+  "roles": {
+   "heading": {
+    "family": "\"Neue Haas Grotesk Display\", \"Neue Haas Grotesk Text\", \"Helvetica Neue\", Inter, Helvetica, Arial, system-ui, sans-serif",
+    "weight": "500",
+    "size": "60px",
+    "style": "normal",
+    "letterSpacing": "-1.5px",
+    "lineHeight": "64.8px",
+    "textTransform": "none",
+    "color": "#ecf0f1",
+    "primaryFamily": "Neue Haas Grotesk Display",
+    "file": null,
+    "fileWeight": null
+   },
+   "body": {
+    "family": "\"Neue Haas Grotesk Text\", \"Helvetica Neue\", Inter, Helvetica, Arial, system-ui, sans-serif",
+    "weight": "400",
+    "size": "18px",
+    "style": "normal",
+    "letterSpacing": "normal",
+    "lineHeight": "28.8px",
+    "textTransform": "none",
+    "color": "#c5cecc",
+    "primaryFamily": "Neue Haas Grotesk Text",
+    "file": null,
+    "fileWeight": null
+   },
+   "button": {
+    "family": "\"Neue Haas Grotesk Text\", \"Helvetica Neue\", Inter, Helvetica, Arial, system-ui, sans-serif",
+    "weight": "600",
+    "size": "14px",
+    "style": "normal",
+    "letterSpacing": "normal",
+    "lineHeight": "22.4px",
+    "textTransform": "none",
+    "color": "#012b24",
+    "primaryFamily": "Neue Haas Grotesk Text",
+    "file": null,
+    "fileWeight": null
+   },
+   "nav": {
+    "family": "\"Neue Haas Grotesk Display\", \"Neue Haas Grotesk Text\", \"Helvetica Neue\", Inter, Helvetica, Arial, system-ui, sans-serif",
+    "weight": "600",
+    "size": "19px",
+    "style": "normal",
+    "letterSpacing": "normal",
+    "lineHeight": "30.4px",
+    "textTransform": "none",
+    "color": "#ecf0f1",
+    "primaryFamily": "Neue Haas Grotesk Display",
+    "file": null,
+    "fileWeight": null
+   }
+  },
+  "faces": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "style": "normal",
+    "url": "https://www.joinivy.ai/fonts/g/inter-latin-wght-normal.woff2",
+    "file": "fonts/inter-100-900.woff2",
+    "bytes": 48256,
+    "used": true,
+    "range": "U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+   }
+  ],
+  "loadedByPage": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "style": "normal",
+    "status": "unloaded"
+   },
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "style": "normal",
+    "status": "loaded"
+   }
+  ],
+  "mostUsed": [
+   {
+    "key": "Neue Haas Grotesk Text|400",
+    "weight": 94200
+   },
+   {
+    "key": "Neue Haas Grotesk Display|500",
+    "weight": 17802
+   },
+   {
+    "key": "Neue Haas Grotesk Display|600",
+    "weight": 10591
+   },
+   {
+    "key": "Neue Haas Grotesk Text|500",
+    "weight": 8207
+   },
+   {
+    "key": "Neue Haas Grotesk Display|400",
+    "weight": 5217
+   },
+   {
+    "key": "Neue Haas Grotesk Text|700",
+    "weight": 4692
+   },
+   {
+    "key": "Neue Haas Grotesk Text|600",
+    "weight": 4467
+   },
+   {
+    "key": "Inter|500",
+    "weight": 1900
+   }
+  ],
+  "platformFonts": {
+   "h1": [
+    {
+     "family": "Inter Medium",
+     "custom": false,
+     "glyphs": 50
+    }
+   ],
+   "body": [
+    {
+     "family": "Inter SemiBold",
+     "custom": false,
+     "glyphs": 26
+    },
+    {
+     "family": "Inter",
+     "custom": false,
+     "glyphs": 153
+    }
+   ]
+  }
+ },
+ "logo": {
+  "file": "logo/logo.png",
+  "kind": "raster",
+  "source": "img https://www.joinivy.ai/icon-512.png",
+  "fills": [],
+  "onDark": null,
+  "favicon": "logo/favicon.png",
+  "appIcon": "logo/app-icon.png",
+  "text": {
+   "text": "Home",
+   "font": "\"Neue Haas Grotesk Text\", \"Helvetica Neue\", Inter, Helvetica, Arial, system-ui, sans-serif",
+   "weight": "500",
+   "size": "14.5px",
+   "color": "#4cba7f"
+  },
+  "candidates": [
+   {
+    "score": 16,
+    "why": [
+     "logo-attr",
+     "home-link",
+     "header",
+     "top"
+    ],
+    "members": [
+     "img 28x28 https://www.joinivy.ai/icon-512.png"
+    ],
+    "lockup": false
+   },
+   {
+    "score": 7,
+    "why": [
+     "header",
+     "top"
+    ],
+    "members": [
+     "img 90x30 https://www.joinivy.ai/badges/app-store.svg"
+    ],
+    "lockup": false
+   },
+   {
+    "score": 5,
+    "why": [
+     "logo-attr",
+     "home-link"
+    ],
+    "members": [
+     "img 28x28 https://www.joinivy.ai/icon-512.png"
+    ],
+    "lockup": false
+   }
+  ]
+ },
+ "ogImage": "media/og-image.png",
+ "screens": [
+  {
+   "file": "screens/01.jpg",
+   "scrollY": 0
+  },
+  {
+   "file": "screens/02.jpg",
+   "scrollY": 1931
+  },
+  {
+   "file": "screens/03.jpg",
+   "scrollY": 3862
+  },
+  {
+   "file": "screens/04.jpg",
+   "scrollY": 5793
+  },
+  {
+   "file": "screens/05.jpg",
+   "scrollY": 7724
+  },
+  {
+   "file": "screens/06.jpg",
+   "scrollY": 9655
+  }
+ ],
+ "media": [
+  {
+   "file": "media/01.jpg",
+   "kind": "video",
+   "src": "https://www.joinivy.ai/video/ivy-product.mp4",
+   "alt": null,
+   "w": 1070,
+   "h": 601
+  }
+ ],
+ "mediaDropped": [],
+ "warnings": [
+  "heading font \"Neue Haas Grotesk Display\" has no downloadable file (system font or blocked)",
+  "body font \"Neue Haas Grotesk Text\" has no downloadable file (system font or blocked)"
+ ]
+}

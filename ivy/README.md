@@ -1,12 +1,88 @@
-# Ivy · brand spot (30 s)
+# Ivy · films
 
-A 30-second, 16:9 motion piece for [Ivy](http://joinivy.ai), the business platform with an AI that does the work.
+Motion pieces for [Ivy](https://www.joinivy.ai), the business platform with an AI that does the work.
 
-**Watch:** [`out/ivy-spot.mp4`](out/ivy-spot.mp4) (master, 1920×1080, 30 fps, H.264 + AAC, 30.0 s, −14 LUFS) ·
-[`out/ivy-spot-web.mp4`](out/ivy-spot-web.mp4) (light copy for sharing) ·
-poster [`out/poster.jpg`](out/poster.jpg) · end card [`out/endcard.jpg`](out/endcard.jpg)
+## "11:48 PM": the voice-led film (45 s)
 
-## The idea
+**Watch:** [`film/final.mp4`](film/final.mp4) (master, 1920×1080, 30 fps, H.264 + AAC, 44.9 s, −14 LUFS) ·
+[`film/final-web.mp4`](film/final-web.mp4) (light copy for the site and sharing) · stills in [`film/stills/`](film/stills/)
+
+Cut to the client's own voice-over (recorded 18 November 2026) and built with the **motionmaxxing** skill: a capture of
+the new joinivy.ai, PAGE, three ideas of different kinds, a storyboard ([`film/STORYBOARD.md`](film/STORYBOARD.md)), the build, and
+the skill's scripted gates on the render ([`film/NOTE.md`](film/NOTE.md) quotes the numbers).
+
+### The idea
+
+It's 11:48 PM and the phone on the bed won't stop. The lock screen fills with six apps asking for something, then the card
+statement: **$120/month** for all of them. Or worse, the business lives in a notes app: a brain dump that lands on
+"Sarah: 3 sessions. did she pay??". Ivy's icon drops onto the home screen and the six apps and the note are drawn into it.
+
+Then one real case, start to finish, in Ivy's own chat (rebuilt from the site's widget, at phone size):
+"Who hasn't paid me?" → Sarah, $360, 9 days overdue. "Draft the invoice." → "Draft created: 3 × $120 = $360, due in 14 days."
+"When a new client books, send my welcome packet and schedule an intro call." → she builds the workflow row by row,
+"Draft ready for your approval", **one tap**, and the chips read "Invoice sent." and "Workflow on.". The room lights green.
+
+The screen sleeps and wakes on the same 11:48 as the opening, empty this time but for one note from Ivy. The camera dives
+into her icon, its green becomes the end card, and the name lands on the voice. The price, the trial and the URL are captions,
+as directed in the recording.
+
+### Beat sheet (the voice is the clock)
+
+| Time | Voice | Picture |
+| --- | --- | --- |
+| 0.0 | "It's 11:48 PM and you're still doing admin," | Macro on the lock-screen clock, pulling back to a phone glowing on a duvet; the first notification rolls up |
+| 3.6 | "over six apps, over $150 a month," | Notifications stack, one per app, the phone buzzing; a bank alert lands and the camera pushes into **$120/month** |
+| 7.2 | "and you're left overpaying and still doing it all yourself." | Snap back to the whole phone; the stack overflows |
+| 10.6 | "Or worse, your whole business lives in your memory and your notes app." | Hard cut: a white notes page floods the bedding with light; the list scrolls and lands on Sarah |
+| 14.2 | "Ivy replaces all of it." | The note closes into its icon; seven badged icons; Ivy's icon drops in and draws them in |
+| 17.8 | "And here's the best part, and nobody else has it." | A touch on the icon; the app opens out of it; Ivy's greeting; the composer |
+| 21.2 | "Ivy does the work. Who hasn't paid me?" | The question is typed as it is said; Ivy answers with Sarah, $360 |
+| 24.9 | "Draft the invoice." | The invoice draft, 3 × $120 = $360 |
+| 27.0 | "When a new client books, send my welcome packet and schedule an intro call." | The ask is typed; sent |
+| 31.7 | "She builds it, you tap approve." | The workflow builds row by row; one touch on Approve; "Invoice sent." "Workflow on." |
+| 34.4 | "11:48 PM, nothing to do." | The screen sleeps and wakes on the same 11:48; one quiet note from Ivy |
+| 37.4 | "Ivy, the AI that runs your back office." | The camera dives into her icon; the wordmark; the line lands word by word |
+| 41.0 | (captions) | $8.99/week or $374.99/year · 14 days free, $0 today. · joinivy.ai |
+
+### Against the brief
+
+- **Platform, never OS;** no AI vendor named; no teams or seats; no social proof; no em or en dashes on screen (every visible text node is audited across the film).
+- **One solo:** the viewer's own phone ("you" in the voice-over), a photographer's business; no team UI anywhere.
+- **The stack:** HoneyBook, Calendly, Acuity, Mailchimp, Squarespace and DocuSign by name only, on generic tiles (no third-party marks). They are replaced, never connected, so no integration is implied. QuickBooks is left out: the site says Ivy exports to it, so it isn't "replaced".
+- **The figure:** **$120/month** on screen, as asked. The voice-over says "over $150 a month"; the site's own table says $106+/month for five tools. It is one constant, `PRICE` in [`film/film.js`](film/film.js).
+- **Ivy knows the business** (her greeting uses the site's line, and her answers come from the client's own invoices) and **nothing goes out without one tap**.
+- **Price:** $8.99/week or $374.99/year. 14 days free, $0 today. joinivy.ai.
+
+### How it's made
+
+- **Voice:** [`tools/vo.py`](tools/vo.py) cuts the chosen takes from the raw recording (the second take of the middle section, the last tagline take; the price lines are captions, as directed), cleans and levels them; [`tools/vo_words.py`](tools/vo_words.py) times every word locally (faster-whisper large-v3, region by region) into [`film/vo.json`](film/vo.json). The picture reads its cue times from that file.
+- **World:** a duvet built in numpy ([`tools/ground.py`](tools/ground.py)): folds, creases and weave lit by the phone screen (a grayscale light map tinted live by what is on screen) and a faint window light.
+- **Phone and product UI:** iOS furniture at true proportions from the skill's `native-ui`; Ivy's chat rebuilt from the live site's widget styles (colours, radii and type read from its CSS). Every frame is a pure function of time ([`film/film.js`](film/film.js)).
+- **Render:** [`tools/render.mjs`](tools/render.mjs) `--page film/index.html`: parallel Chromium pages, a 180° shutter that opens at the frame time (8 to 12 samples), grain and vignette; the skill's `render.mjs` for drafts.
+- **Gates:** the skill's `look.py` (render, empty frames, end hold, audio) and `lint.mjs` (page chrome). Numbers in [`film/NOTE.md`](film/NOTE.md).
+- **Sound:** [`tools/score.py`](tools/score.py) on the instruments in [`tools/synth.py`](tools/synth.py): the night's B minor bed and a haptic buzz per notification, silence before the turn, a soft D major groove from "Ivy does the work", one hit on Approve (Ivy's two notes, D then A), the room going quiet when the screen sleeps. The music ducks 9 dB under the voice; mastered to −14 LUFS.
+
+### Rebuild
+
+```bash
+cd ivy
+npm install
+pip install numpy scipy soundfile pyloudnorm faster-whisper
+tools/build_film.sh --workers 4 --crf 20   # voice, words, cues, score, render, mux, web copy, stills -> film/final.mp4
+```
+
+### Changing things
+
+- **The stack figure:** `PRICE` at the top of [`film/film.js`](film/film.js).
+- **Notifications, the note, the asks:** `NOTIFS_A`, `NOTE_LINES` and `ASKS` in the same file.
+- **Takes and pauses in the voice:** `PIECES` in [`tools/vo.py`](tools/vo.py); the picture follows the new word times.
+
+## Earlier cut: the 30-second spot (music-led)
+
+**Watch:** [`out/ivy-spot.mp4`](out/ivy-spot.mp4) (master, 30.0 s) · [`out/ivy-spot-web.mp4`](out/ivy-spot-web.mp4) ·
+poster [`out/poster.jpg`](out/poster.jpg) · end card [`out/endcard.jpg`](out/endcard.jpg). Source in [`index.html`](index.html) and [`src/`](src/).
+
+### The idea (30 s)
 
 One night in a one-person business, fixed in 30 seconds. It's paced so every line can be read.
 
@@ -30,7 +106,7 @@ To close, the window collapses into the real app icon and the camera flies throu
 icon's green. The icon's own wordmark rides out as the lockup, followed by the homepage's chip, the
 line with "does" lit green, and the offer.
 
-## Cue sheet (96 BPM, 12 bars = exactly 30.0 s)
+### Cue sheet (96 BPM, 12 bars = exactly 30.0 s)
 
 | Time | Beat | Picture | Sound |
 | --- | --- | --- | --- |
@@ -63,7 +139,7 @@ line with "does" lit green, and the offer.
 | 27.50 | 44 | 14 days free, $0 today. | Home to Dmaj9, the motif again |
 | 27.81 | 44.5 | joinivy.ai, held to the end | Tail to 30.0 |
 
-## Against the brief
+### Against the brief
 
 - **Platform:** the word is "platform" throughout, never "OS".
 - **Cast:** one solo, Maya Reyes, portrait photographer. There's one avatar and no team or seat UI anywhere.
@@ -81,14 +157,14 @@ line with "does" lit green, and the offer.
   - No em dashes on screen. Every text node in the DOM is checked.
 - **Price:** $8.99/week or $374.99/year. 14 days free, $0 today.
 
-## Brand
+### Brand
 
 - **Logo and icon:** the official files are in [`assets/brand/`](assets/brand/). The logo is drawn as an alpha mask, cropped to its glyphs, so the one white file works in any colour on any background. The app icon is measured (field colour and where the wordmark sits in it), which lets the window collapse into an exact rebuild of it that hands off to the end-card lockup.
 - **Colour:** the official palette is #012B24, #004225, #7F8C8D, #ECF0F1 and #151515. The bright accent green (`leaf`, #45BF7C) was matched by eye to the homepage's headline highlight and buttons; swap in the exact value if you have it. All tones live in `PALETTE` in [`src/config.js`](src/config.js), and `assets/brand/brand.json` can override any of them.
 - **Voice:** Ivy is "she", and the composer says "Ask Ivy anything…", both as on the homepage.
 - **Type:** the brief asks for Neue Haas Grotesk, or Helvetica Neue if unlicensed. Neither ships with this machine, so the UI and copy are set in **Aileron** (CC0), a Helvetica-lineage grotesk with a full weight range. To switch, put licensed NHG Display files in [`assets/fonts/`](assets/fonts/) and point the five `@font-face` rules at the top of [`src/style.css`](src/style.css) at them.
 
-## How it's made
+### How it's made
 
 - **Picture:** [`index.html`](index.html) and [`src/`](src/). Every frame is a pure function of time (`window.seek(t)`), built in DOM, SVG and CSS.
   - The Ivy workspace is a real laid-out UI in a 2.5D camera. It gets a 3D tilt only on the wide shot; close-ups stay 2D so the type rasterizes crisp.
@@ -103,7 +179,7 @@ line with "does" lit green, and the offer.
   - Every UI hit is placed from the same cue sheet as the picture ([`tools/cues.mjs`](tools/cues.mjs) exports it) and panned to where it happens on screen.
   - Mastered to −14 LUFS with a −1.2 dBFS ceiling.
 
-## Rebuild
+### Rebuild
 
 Requires Node 22+, Python 3.10+, ffmpeg, and Chromium via Playwright.
 
@@ -122,7 +198,7 @@ node tools/render.mjs --sheet 0.5                   # contact sheet of the whole
 node tools/render.mjs --noblur --fast --out out/preview.mp4   # quick preview, no motion blur
 ```
 
-## Changing things
+### Changing things
 
 Everything editorial lives in [`src/config.js`](src/config.js):
 

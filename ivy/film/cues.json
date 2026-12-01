@@ -1,0 +1,419 @@
+{
+ "duration": 44.93333333333333,
+ "cues": {
+  "its": 0.62,
+  "admin": 2.977,
+  "six": 4.128,
+  "over2": 5.363,
+  "price": 5.443,
+  "month": 6.643,
+  "overpaying": 7.58,
+  "yourself": 9.74,
+  "orWorse": 10.722,
+  "business": 11.886,
+  "memory": 12.966,
+  "notesApp": 13.766,
+  "ivy1": 15.202,
+  "replaces": 15.482,
+  "allOfIt": 16.282,
+  "itEnd1": 16.622,
+  "best": 18.15,
+  "nobody": 19.068,
+  "hasIt": 20.368,
+  "ivy2": 21.223,
+  "work": 22.283,
+  "ask1": [
+   {
+    "w": "Who",
+    "start": 22.965,
+    "end": 22.995
+   },
+   {
+    "w": "hasn't",
+    "start": 22.965,
+    "end": 23.265
+   },
+   {
+    "w": "paid",
+    "start": 23.265,
+    "end": 23.405
+   },
+   {
+    "w": "me?",
+    "start": 23.405,
+    "end": 23.605
+   }
+  ],
+  "ask2": [
+   {
+    "w": "Draft",
+    "start": 24.93,
+    "end": 25.11
+   },
+   {
+    "w": "the",
+    "start": 25.11,
+    "end": 25.21
+   },
+   {
+    "w": "invoice.",
+    "start": 25.21,
+    "end": 25.47
+   }
+  ],
+  "ask3": [
+   {
+    "w": "When",
+    "start": 27.127,
+    "end": 27.167
+   },
+   {
+    "w": "a",
+    "start": 27.167,
+    "end": 27.267
+   },
+   {
+    "w": "new",
+    "start": 27.267,
+    "end": 27.347
+   },
+   {
+    "w": "client",
+    "start": 27.347,
+    "end": 27.627
+   },
+   {
+    "w": "books,",
+    "start": 27.627,
+    "end": 27.867
+   },
+   {
+    "w": "Send",
+    "start": 28.457,
+    "end": 28.557
+   },
+   {
+    "w": "my",
+    "start": 28.557,
+    "end": 28.677
+   },
+   {
+    "w": "welcome",
+    "start": 28.677,
+    "end": 28.957
+   },
+   {
+    "w": "packet",
+    "start": 28.957,
+    "end": 29.277
+   },
+   {
+    "w": "and",
+    "start": 29.277,
+    "end": 29.537
+   },
+   {
+    "w": "schedule",
+    "start": 29.537,
+    "end": 29.817
+   },
+   {
+    "w": "an",
+    "start": 29.817,
+    "end": 29.957
+   },
+   {
+    "w": "intro",
+    "start": 29.957,
+    "end": 30.177
+   },
+   {
+    "w": "call.",
+    "start": 30.177,
+    "end": 30.397
+   }
+  ],
+  "she": 31.758,
+  "builds": 31.898,
+  "tap": 32.925,
+  "approve": 33.285,
+  "clock2": 34.783,
+  "nothing": 36.335,
+  "ivy3": 38.23,
+  "tag": [
+   {
+    "w": "The",
+    "start": 38.814,
+    "end": 38.854
+   },
+   {
+    "w": "AI",
+    "start": 38.854,
+    "end": 39.094
+   },
+   {
+    "w": "that",
+    "start": 39.094,
+    "end": 39.414
+   },
+   {
+    "w": "runs",
+    "start": 39.414,
+    "end": 39.694
+   },
+   {
+    "w": "ones.",
+    "start": 39.694,
+    "end": 39.934
+   },
+   {
+    "w": "back",
+    "start": 40.139,
+    "end": 40.319
+   },
+   {
+    "w": "office.",
+    "start": 40.319,
+    "end": 40.599
+   }
+  ],
+  "ask1End": 23.605,
+  "ask2End": 25.47,
+  "ask3End": 30.397,
+  "send1": 23.805,
+  "send2": 25.669999999999998,
+  "send3": 30.616999999999997,
+  "reply1": 24.425,
+  "reply2": 26.29,
+  "plan": 31.708,
+  "rows": [
+   31.778,
+   31.977999999999998,
+   32.198,
+   32.418
+  ],
+  "appr": 32.618,
+  "press": 33.305,
+  "done": 33.425,
+  "offA": 34.36666666666667,
+  "lockB": 34.63333333333333,
+  "ivyNote": 35.933,
+  "swap": 38.03333333333333,
+  "dive": 37.5,
+  "cutNotes": 10.633333333333333,
+  "cuts": [
+   23.8,
+   24.8,
+   25.666666666666668,
+   27,
+   30.633333333333333
+  ],
+  "home": 14.186,
+  "launch": 17.799999999999997,
+  "caps": [
+   41.019,
+   42.318999999999996,
+   43.61899999999999
+  ]
+ },
+ "events": [
+  {
+   "t": 2.07,
+   "frame": 62,
+   "type": "enter",
+   "label": "notification 1"
+  },
+  {
+   "t": 3.427,
+   "frame": 103,
+   "type": "enter",
+   "label": "notification 2"
+  },
+  {
+   "t": 4.008,
+   "frame": 120,
+   "type": "enter",
+   "label": "notification 3"
+  },
+  {
+   "t": 4.328,
+   "frame": 130,
+   "type": "enter",
+   "label": "notification 4"
+  },
+  {
+   "t": 4.608,
+   "frame": 138,
+   "type": "enter",
+   "label": "notification 5"
+  },
+  {
+   "t": 5.163,
+   "frame": 155,
+   "type": "enter",
+   "label": "notification 6"
+  },
+  {
+   "t": 5.383,
+   "frame": 161,
+   "type": "enter",
+   "label": "notification 7"
+  },
+  {
+   "t": 7.63,
+   "frame": 229,
+   "type": "enter",
+   "label": "notification 8"
+  },
+  {
+   "t": 8,
+   "frame": 240,
+   "type": "enter",
+   "label": "notification 9"
+  },
+  {
+   "t": 8.36,
+   "frame": 251,
+   "type": "enter",
+   "label": "notification 10"
+  },
+  {
+   "t": 8.7,
+   "frame": 261,
+   "type": "enter",
+   "label": "notification 11"
+  },
+  {
+   "t": 9,
+   "frame": 270,
+   "type": "enter",
+   "label": "notification 12"
+  },
+  {
+   "t": 9.28,
+   "frame": 278,
+   "type": "enter",
+   "label": "notification 13"
+  },
+  {
+   "t": 10.6333,
+   "frame": 319,
+   "type": "cut",
+   "label": "lock screen -> notes"
+  },
+  {
+   "t": 15.202,
+   "frame": 456,
+   "type": "enter",
+   "label": "Ivy icon lands"
+  },
+  {
+   "t": 17.8,
+   "frame": 534,
+   "type": "press",
+   "label": "tap Ivy"
+  },
+  {
+   "t": 23.8,
+   "frame": 714,
+   "type": "cut",
+   "label": "answer"
+  },
+  {
+   "t": 23.805,
+   "frame": 714,
+   "type": "press",
+   "label": "send 1"
+  },
+  {
+   "t": 24.8,
+   "frame": 744,
+   "type": "cut",
+   "label": "composer"
+  },
+  {
+   "t": 25.6667,
+   "frame": 770,
+   "type": "cut",
+   "label": "invoice"
+  },
+  {
+   "t": 25.67,
+   "frame": 770,
+   "type": "press",
+   "label": "send 2"
+  },
+  {
+   "t": 27,
+   "frame": 810,
+   "type": "cut",
+   "label": "composer"
+  },
+  {
+   "t": 30.6333,
+   "frame": 919,
+   "type": "cut",
+   "label": "Ivy works"
+  },
+  {
+   "t": 30.617,
+   "frame": 919,
+   "type": "press",
+   "label": "send 3"
+  },
+  {
+   "t": 33.305,
+   "frame": 999,
+   "type": "press",
+   "label": "approve"
+  },
+  {
+   "t": 34.3667,
+   "frame": 1031,
+   "type": "cut",
+   "label": "screen sleeps"
+  },
+  {
+   "t": 34.6333,
+   "frame": 1039,
+   "type": "cut",
+   "label": "lock screen, 11:48 again"
+  },
+  {
+   "t": 35.933,
+   "frame": 1078,
+   "type": "enter",
+   "label": "Ivy notification"
+  },
+  {
+   "t": 38.0333,
+   "frame": 1141,
+   "type": "cut",
+   "label": "into the icon: end card"
+  },
+  {
+   "t": 38.07,
+   "frame": 1142,
+   "type": "enter",
+   "label": "wordmark"
+  },
+  {
+   "t": 41.019,
+   "frame": 1231,
+   "type": "enter",
+   "label": "caption 1"
+  },
+  {
+   "t": 42.319,
+   "frame": 1270,
+   "type": "enter",
+   "label": "caption 2"
+  },
+  {
+   "t": 43.619,
+   "frame": 1309,
+   "type": "enter",
+   "label": "caption 3"
+  }
+ ]
+}

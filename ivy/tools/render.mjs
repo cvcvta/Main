@@ -4,6 +4,8 @@
 //   node tools/render.mjs --stills 1.2,3.5     PNG stills -> build/stills/
 //   node tools/render.mjs --sheet 0.5          contact sheet every 0.5 s -> build/stills/sheet.png
 //   options: --workers 3  --sub 1 (force motion-blur subframes)  --from 0 --to 15  --crf 19  --blur (stills with blur)
+//            --page film/index.html (another composition; its window.DURATION wins)  --out path.mp4
+//   The shutter (180 deg) opens AT the frame time and closes half a frame later, so a cut on a frame boundary never ghosts.
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import http from 'node:http';
@@ -11,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { W, H, FPS, DURATION } from '../src/config.js';
+import { W, H, FPS, DURATION as CFG_DURATION } from '../src/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -37,10 +39,15 @@ const server = http.createServer((req, res) => {
   });
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
-const URL = `http://127.0.0.1:${server.address().port}/index.html`;
+const PAGE = args.page || 'index.html';
+const URL = `http://127.0.0.1:${server.address().port}/${PAGE}`;
+let DURATION = CFG_DURATION;
 
+// use the machine's Chromium when Playwright's own build is not installed (e.g. /opt/pw-browsers/chromium)
+const EXE = [process.env.CHROME_BIN, '/opt/pw-browsers/chromium'].find((p) => p && fs.existsSync(p));
 const browser = await chromium.launch({
-  args: ['--font-render-hinting=none', '--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars'],
+  executablePath: EXE,
+  args: ['--no-sandbox', '--font-render-hinting=none', '--force-color-profile=srgb', '--disable-lcd-text', '--hide-scrollbars'],
 });
 
 async function openPage() {
@@ -61,6 +68,9 @@ async function openPage() {
     },
     post: (t) => page.evaluate((tt) => window.post(tt), t),
     subframes: (t) => page.evaluate((tt) => window.subframes(tt), t),
+    duration: () => page.evaluate(() => window.DURATION),
+    events: () => page.evaluate(() => window.__events || []),
+    close: () => page.close(),
   };
 }
 
@@ -116,7 +126,7 @@ async function renderFrame(page, f, blur) {
   const sub = !blur ? 1 : SUB_OVERRIDE || (await page.subframes(f / FPS));
   const acc = new Float32Array(W * H * 3);
   for (let s = 0; s < sub; s++) {
-    const off = sub === 1 ? 0 : SHUTTER * ((s + 0.5) / sub - 0.5);
+    const off = sub === 1 ? 0 : SHUTTER * ((s + 0.5) / sub);
     const t = Math.max(0, Math.min(DURATION - 1e-4, (f + off) / FPS));
     const png = await page.shot(t);
     const raw = await sharp(png).removeAlpha().raw().toBuffer();
@@ -129,6 +139,12 @@ async function renderFrame(page, f, blur) {
 // ---------------------------------------------------------------- modes
 fs.mkdirSync(path.join(ROOT, 'build/stills'), { recursive: true });
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
+
+{ // the composition's own length
+  const probe = await openPage();
+  DURATION = (await probe.duration()) || CFG_DURATION;
+  await probe.close();
+}
 
 if (args.stills || args.sheet) {
   const times = args.stills ? String(args.stills).split(',').map(Number) : [];
@@ -195,6 +211,8 @@ if (args.stills || args.sheet) {
   await flush();
   ff.stdin.end();
   await new Promise((r) => ff.on('close', r));
+  const evs = await pages[0].events();
+  if (evs.length) fs.writeFileSync(`${outFile}.events.json`, JSON.stringify(evs, null, 1)); // look.py reads exact cuts from this
   console.log(`\nwrote ${outFile} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
 await browser.close();

@@ -1,0 +1,165 @@
+/* Ivy · "11:48 PM" (VO-led, ~45 s). One world: a phone on a duvet at night, the screen is the only key light.
+   ACCENT = Ivy green #4CBA7F, one meaning: Ivy acting / done. Red badges mean "needs you" (the problem act only).
+   Type: Inter for the phone and the product UI (the site's own fallback face, an SF stand-in on iOS chrome),
+   Aileron for the brand's own lines (a Neue Haas Grotesk / Helvetica Neue stand-in, as in the brief). */
+@font-face { font-family: 'Aileron'; src: url('../assets/fonts/aileron-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Aileron'; src: url('../assets/fonts/aileron-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Aileron'; src: url('../assets/fonts/aileron-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+
+:root {
+  --ink: #ECF0F1;
+  --ink-soft: #C5CECC;
+  --ink-muted: #9BB0A9;
+  --leaf: #4CBA7F;
+  --deep: #012B24;
+  --icon: #042B25;
+  --red: #FF3B30;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #050607; font-family: 'Inter', system-ui, sans-serif; }
+.abs { position: absolute; }
+
+/* ---------------------------------------------------------------- the world (camera group, 3000 x 1800 world px) */
+#world { position: absolute; left: 0; top: 0; width: 3000px; height: 1800px; transform-origin: 0 0; }
+#ground { position: absolute; inset: 0; background: #000; }
+#ground .moon { position: absolute; inset: 0; background: url('plates/duvet_moon.jpg') 0 0 / 3000px 1800px; }
+#ground .moon-tint { position: absolute; inset: 0; background: #0b1424; mix-blend-mode: multiply; }
+#ground .lit { position: absolute; inset: 0; isolation: isolate; mix-blend-mode: screen; }
+#ground .lit .map { position: absolute; inset: 0; background: url('plates/duvet_phone.jpg') 0 0 / 3000px 1800px; }
+#ground .lit .tint { position: absolute; inset: 0; mix-blend-mode: multiply; }
+#ground .flare { position: absolute; inset: 0; mix-blend-mode: screen; }
+
+/* the phone lies at the plate centre, rotated -7 deg (tools/ground.py PHONE) */
+#device { position: absolute; left: 1303.5px; top: 474px; width: 393px; height: 852px; transform: rotate(-7deg); transform-origin: 50% 50%; }
+#device .nu { position: absolute; left: 0; top: 0; }
+#device .nu-phone { box-shadow:
+  0 0 0 10px #0a0a0b, 0 0 0 11.5px #3b3c40, 0 0 0 12.5px #18181a,
+  0 2px 3px 12px rgba(0, 0, 0, 0.6), 0 10px 40px 14px rgba(0, 0, 0, 0.55); }
+#device .nu-screen { background: #000; }
+#device .glass { position: absolute; inset: 0; border-radius: 56px; pointer-events: none; z-index: 30;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0) 58%); }
+#device .rim { position: absolute; inset: -12.5px; border-radius: 68px; pointer-events: none; z-index: 31;
+  background: linear-gradient(140deg, rgba(190,205,230,0.35), rgba(190,205,230,0) 22%, rgba(0,0,0,0) 70%, rgba(150,170,200,0.18));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: none; mix-blend-mode: screen; opacity: .55; }
+.screen { position: absolute; inset: 0; overflow: hidden; }
+#off { position: absolute; inset: 0; background: #000; z-index: 25; }
+
+/* ---------------------------------------------------------------- lock screens (NativeUI furniture, our own stack) */
+.nu-lock { background: radial-gradient(130% 70% at 28% 12%, #2b3550 0%, #151a27 48%, #090b10 100%); }
+.nu-lock .nu-lock-stack { display: none; }
+.stack { position: absolute; left: 12px; top: 0; width: 369px; height: 852px; z-index: 4; }
+.stack .nu-notif { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; }
+.nu-notif .nu-notif-body b { font-weight: 600; }
+.nu-notif.bank .nu-notif-title { font-size: 17px; letter-spacing: -0.02em; }
+.badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--red); color: #fff;
+  font: 600 13px/22px 'Inter', sans-serif; text-align: center; z-index: 2; }
+
+/* generic app glyph tiles: no third-party marks, just a shape for what the app does */
+.gicon { display: grid; place-items: center; }
+.gicon svg { width: 58% !important; height: 58% !important; }
+
+/* ---------------------------------------------------------------- Notes (light) */
+#notes { background: #FFFFFF; color: #000; }
+#notes .nav { position: absolute; left: 0; right: 0; top: 54px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 8px; color: #E2A200; font-size: 17px; z-index: 3; background: #fff; }
+#notes .nav .back { display: flex; align-items: center; gap: 2px; }
+#notes .nav svg { height: 22px; width: auto; display: block; }
+#notes .nav .r { display: flex; gap: 22px; }
+#notes .page { position: absolute; left: 0; right: 0; top: 98px; bottom: 0; overflow: hidden; }
+#notes .scroll { position: absolute; left: 0; right: 0; top: 0; padding: 8px 20px 400px; }
+#notes .date { text-align: center; color: #8a8a8e; font-size: 13px; margin: 4px 0 12px; }
+#notes .title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+#notes .li { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 23px; padding: 7px 0; letter-spacing: -0.01em; }
+#notes .li i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid #C7C7CC; margin-top: 0; }
+
+/* ---------------------------------------------------------------- home screen */
+#home { background: radial-gradient(130% 70% at 28% 12%, #2b3550 0%, #151a27 48%, #090b10 100%); color: #fff; }
+#home .app { position: absolute; width: 64px; text-align: center; }
+#home .app .tile { position: relative; width: 64px; height: 64px; border-radius: 14.5px; }
+#home .app .lbl { margin-top: 5px; font-size: 12px; font-weight: 500; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgba(0,0,0,.4); white-space: nowrap; margin-left: -14px; margin-right: -14px; }
+#home .dock { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 92px; border-radius: 34px; background: rgba(255,255,255,.16); backdrop-filter: blur(24px); }
+#home .dock .tile { position: absolute; top: 14px; width: 64px; height: 64px; border-radius: 14.5px; }
+#home .ivy-tile { position: absolute; width: 64px; height: 64px; border-radius: 14.5px; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+#home .ivy-tile img { width: 100%; height: 100%; display: block; }
+#home .ivy-lbl { position: absolute; width: 92px; text-align: center; font-size: 12px; font-weight: 500; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.notes-tile { background: linear-gradient(180deg, #FDE58A 0 24%, #FFFFFF 24% 100%); }
+.notes-tile svg { display: none; }
+.notes-tile::after { content: ''; position: absolute; left: 12px; right: 12px; top: 26px; height: 24px; background: repeating-linear-gradient(180deg, #D9D9DE 0 1.2px, transparent 1.2px 7px); }
+
+/* ---------------------------------------------------------------- Ivy (the site's own chat widget, at phone size) */
+#ivy { background: #0F231E; color: var(--ink); }
+#ivy .head { position: absolute; left: 0; right: 0; top: 0; height: 112px; padding: 54px 18px 0; background: #163229; border-bottom: 1px solid #1E3D33; display: flex; align-items: center; gap: 11px; z-index: 3; }
+#ivy .head .av { width: 34px; height: 34px; border-radius: 9px; overflow: hidden; }
+#ivy .head .av img { width: 100%; height: 100%; display: block; }
+#ivy .head .nm { font-size: 17px; font-weight: 600; }
+#ivy .head .st { margin-left: auto; font-size: 13px; color: var(--leaf); display: flex; align-items: center; gap: 6px; }
+#ivy .head .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }
+#ivy .body { position: absolute; left: 0; right: 0; top: 112px; overflow: hidden; }
+#ivy .list { position: absolute; left: 0; right: 0; top: 0; padding: 16px 16px 14px; }
+#ivy .msg { position: relative; max-width: 300px; padding: 11px 15px; font-size: 16px; line-height: 22.5px; margin-bottom: 12px; letter-spacing: -0.005em; }
+#ivy .msg.user { margin-left: auto; width: max-content; max-width: 286px; background: #143C30; border: 1px solid rgba(76,186,127,.3); border-radius: 16px 16px 5px 16px; color: var(--ink); }
+#ivy .msg.ivy { background: #163229; border: 1px solid #1E3D33; border-radius: 16px 16px 16px 5px; color: var(--ink-soft); width: max-content; }
+#ivy .msg.ivy b { color: var(--ink); font-weight: 600; }
+#ivy .status { position: relative; height: 26px; margin: 0 0 6px 4px; font-size: 14px; color: var(--ink-muted); }
+#ivy .status .shine { position: absolute; left: 0; top: 0; color: var(--leaf); white-space: nowrap; }
+#ivy .inv { margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #0F231E; border: 1px solid #1E3D33; }
+#ivy .inv .doc { width: 30px; height: 34px; border-radius: 5px; background: #1E3D33; display: grid; place-items: center; }
+#ivy .inv .doc svg { width: 16px; height: 16px; }
+#ivy .inv .t1 { color: var(--ink); font-weight: 600; font-size: 15px; }
+#ivy .inv .t2 { font-size: 13.5px; color: var(--ink-muted); line-height: 18px; }
+#ivy .inv .amt { margin-left: auto; color: var(--ink); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+#ivy .plan { width: 318px; max-width: 318px; padding: 14px 15px 14px; }
+#ivy .plan .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+#ivy .plan .ttl { color: var(--ink); font-weight: 600; font-size: 16px; }
+#ivy .plan .tag { font-size: 10.5px; letter-spacing: .08em; color: var(--ink-muted); border: 1px solid #2A5446; border-radius: 6px; padding: 2px 6px; }
+#ivy .step { display: flex; gap: 11px; padding: 9px 0; border-top: 1px solid #1E3D33; }
+#ivy .step:first-of-type { border-top: 0; }
+#ivy .step .ic { flex: none; width: 28px; height: 28px; border-radius: 8px; background: #0F231E; border: 1px solid #2A5446; display: grid; place-items: center; }
+#ivy .step .ic svg { width: 15px; height: 15px; }
+#ivy .step .lab { font-size: 10.5px; letter-spacing: .1em; color: var(--ink-muted); font-weight: 600; }
+#ivy .step .txt { color: var(--ink); font-size: 15px; line-height: 20px; }
+#ivy .step .src { margin-top: 5px; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-soft); background: #0F231E; border: 1px solid #1E3D33; border-radius: 7px; padding: 3px 7px; }
+#ivy .step .src b { color: var(--ink); font-weight: 600; }
+#ivy .appr { margin-top: 10px; padding-top: 11px; border-top: 1px solid #1E3D33; }
+#ivy .appr .h { font-size: 15px; color: var(--ink-soft); margin-bottom: 9px; }
+#ivy .chip { position: relative; display: flex; align-items: center; gap: 7px; font-size: 14.5px; color: var(--leaf); background: rgba(76,186,127,.07); border: 1px solid rgba(76,186,127,.32); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; white-space: nowrap; overflow: hidden; }
+#ivy .chip .a, #ivy .chip .b { display: flex; align-items: center; gap: 7px; }
+#ivy .chip .b { position: absolute; left: 12px; top: 8px; color: var(--ink); }
+#ivy .chip svg { width: 14px; height: 14px; flex: none; }
+#ivy .foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+#ivy .foot .note { font-size: 12.5px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+#ivy .foot .note svg { width: 13px; height: 13px; }
+#ivy .go { position: relative; height: 38px; padding: 0 18px; border-radius: 10px; background: var(--leaf); color: #012B24; font-weight: 600; font-size: 15px; display: grid; place-items: center; overflow: hidden; }
+#ivy .go span { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; }
+#ivy .go svg { width: 15px; height: 15px; }
+#ivy .bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 38px; background: #163229; border-top: 1px solid #1E3D33; display: flex; align-items: flex-end; gap: 10px; z-index: 3; }
+#ivy .field { position: relative; flex: 1; min-height: 46px; overflow: hidden; border-radius: 11px; background: #0E100F; border: 1px solid #1E3D33; padding: 12px 14px; font-size: 16px; line-height: 22px; color: var(--ink); }
+#ivy .field .ph { position: absolute; left: 15px; top: 12px; color: #6F8079; }
+#ivy .field .typed { white-space: pre-wrap; word-break: normal; }
+#ivy .field .caret { position: absolute; width: 2px; height: 21px; background: var(--leaf); border-radius: 1px; }
+#ivy .send { flex: none; width: 46px; height: 46px; border-radius: 11px; background: var(--leaf); display: grid; place-items: center; }
+#ivy .send svg { width: 20px; height: 20px; }
+
+/* the touch: a fingertip coming down onto the glass (soft and large while above it, a firm 44 pt contact when it lands) */
+#finger { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; z-index: 26; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,255,255,.42), rgba(255,255,255,.28) 72%, rgba(255,255,255,.08) 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 3px 10px rgba(0,0,0,.35); }
+
+/* ---------------------------------------------------------------- the end: the app icon's own green, the wordmark, the lines */
+#end { position: absolute; inset: 0; overflow: hidden; }
+#end .field { position: absolute; inset: -40px; background:
+  radial-gradient(70% 90% at 30% 22%, rgba(76,186,127,.16) 0%, rgba(76,186,127,0) 62%),
+  radial-gradient(120% 120% at 50% 45%, #063A31 0%, #042B25 55%, #021C18 100%); }
+#end .mark { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#end .line { position: absolute; left: 0; width: 1920px; top: 0; text-align: center; font-family: 'Aileron', 'Inter', sans-serif; font-weight: 600; font-size: 62px; line-height: 1.1;
+  letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+#end .line .w { display: inline-block; }
+#end .line .soft { color: var(--ink-soft); font-weight: 400; }
+#end .line .hi { color: var(--leaf); }
+
+/* performance: backdrop blur over a smooth dark wallpaper looks like the wallpaper itself, and costs ~86 px of software blur
+   per notification at a 3.6x push-in; a near-opaque fill reads the same and renders in real time */
+.nu-notif, .nu-notif.dark, .nu-lock-btn, #home .dock { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.nu-notif.dark { background: rgba(44, 46, 54, 0.9); }
+.nu-lock-btn { background: rgba(40, 42, 50, 0.85); }
+#home .dock { background: rgba(70, 76, 92, 0.55); }
