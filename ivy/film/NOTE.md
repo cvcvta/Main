@@ -35,7 +35,17 @@ Why this one: it is made of Ivy's own material (the site's chat widget, its appr
 
 Final render `film/final.mp4` checked with `look.py --expect 44.93 --expect-audio` and the page with `lint.mjs`:
 
-_Pending: filled in from the final render (look.py G0, G2, G3 and the audio checks; lint.mjs G5 already passes on the page)._
+| Gate | Result | Measured |
+|---|---|---|
+| G0 render exists | PASS | 44.93 s, 1348 frames at 30 fps, 1920×1080, H.264 + AAC; matches `--expect 44.93` |
+| G2 no empty frame | PASS | no run of more than 3 flat frames; no frozen stretch of 0.6 s or more |
+| G3 end card hold, CTA share | PASS | end hold 0.97 s (band 0.6–1.4 s); final shot 38.03–44.93 s = 15 % of the film (limit 25 %) |
+| G5 no page chrome | PASS | `lint.mjs`: all 15 checks pass on 36 sampled frames |
+
+- **Audio:** −14.0 LUFS integrated, LRA 2.2 LU, true peak −3.1 dBFS on the AAC; sound for 100 % of the cut (no lead or tail silence, no dropouts).
+- **Cut sync:** 3 of 9 cuts land on a sound onset (33 %; the skill's pros land about 35 %). The three are the structural cuts, each after a breath in the music: the night to the note (10.63), the screen sleeping (34.37), the dive into the name (38.03). The other cuts land 4–5 frames before the spoken line on purpose (the picture arrives just before the word) or carry only the quiet send pop. look.py also counts the snap-out from the bank line at 7.23 s as a cut: the camera leaves 3.66× for the wide shot in about two motion-blurred frames.
+- **Motion:** mean frame-to-frame luma change 2.4/255, below the human band (median 6.8). Between beats the camera is never locked: handheld drift, the push onto the bill, the stack overflowing, the note scrolling, typing, the card building.
+- **Master encode:** rendered at CRF 20 (108 MB with the film grain), then encoded once at CRF 22 with the mix to stay under GitHub's 100 MB file limit: 57.9 MB, luma PSNR 43.5 dB against the CRF 20 render. The web copy is 32.5 MB.
 
 - **G1 proof readable (by eye):** the readable objects are magnified by the camera: chat text 15–16 pt at 2.95–3.74× (44–60 px, 0.041–0.055 H), the bank notification body at 3.55× (53 px), the note's lines at 2.6× (44 px). The phone screen is ~0.6 W in the chat and cropped by the frame top and bottom.
 - **G4 one hero per frame (by eye):** one object per frame on the sheet: the clock, the stack, the bank line, the note, the icon, the newest bubble or card, the mark and one line.
@@ -43,13 +53,31 @@ _Pending: filled in from the final render (look.py G0, G2, G3 and the audio chec
 
 ## The sheet, one sentence a frame
 
-_Pending: one sentence per frame of the final render's contact sheet._
+Sixteen frames, 2.8 s apart (`look.py` sheet):
+
+1. **1.4 s.** The lock screen fills the frame: Wednesday 18 November, 11:48.
+2. **4.2 s.** The camera has pulled back to the phone on the dark duvet, and the first notifications are stacking under the clock.
+3. **7.0 s.** Pushed in on the bank notification: "6 app subscriptions, $120/month for HoneyBook, Calendly, Acuity, Mailchimp, Squarespace and DocuSign."
+4. **9.8 s.** Wide again, the phone tilted on the duvet with its lock screen overflowing.
+5. **12.6 s.** Hard cut to the notes app, scrolling a to-do list toward "Sarah: 3 sessions. did she pay??"
+6. **15.4 s.** The home screen of badged apps, with Ivy's icon landing in the middle of them.
+7. **18.2 s.** Ivy's wordmark alone on green as the app opens.
+8. **21.0 s.** Ivy's greeting above the field, "Ask Ivy anything...".
+9. **23.9 s.** The camera moving as "Who hasn't paid me?" goes up under the greeting.
+10. **26.7 s.** "Draft the invoice." and Ivy's draft: 3 × $120 = $360, due in 14 days, Invoice #1042.
+11. **29.5 s.** The long ask being typed under the invoice.
+12. **32.3 s.** The New client welcome workflow card building row by row.
+13. **35.1 s.** The same 11:48 lock screen, empty.
+14. **37.9 s.** The dive: Ivy's wordmark rushing at the lens, motion-blurred.
+15. **40.7 s.** The mark and the line, "The AI that runs your back office."
+16. **43.5 s.** The mark over the second caption, "14 days free, $0 today."
 
 ## Sound
 
 - First big sound: the groove's first downbeat on "Ivy does the work", after a breath where the bed has cleared.
 - Music dips under every spoken phrase (9 dB, 80 ms in, 300 ms out) and is cleared entirely for ~0.4 s before "Ivy replaces all of it".
-- Hand-placed hits: Ivy's icon landing, the tap on Approve (Ivy's two notes, D then A, the film's loudest effect), and the dive into the icon. A haptic buzz per notification is the night's texture, not a hit.
+- Hand-placed hits: Ivy's icon landing, the tap on Approve (Ivy's two notes, D then A, the film's loudest effect), and the impact as the dive cuts to the name. A haptic buzz per notification is the night's texture, not a hit.
+- Silence before the structural cuts: the music breathes out for about 4 frames before the cut into the note (a soft thud on the cut frame), before the screen sleeps (the side button; Ivy's groove stops dead on it and the room stays quiet until 11:48 comes back), and before the name (the riser stops 3 frames early, then the impact on the cut frame).
 - The score covers the whole cut (no silent tail) and resolves on the URL.
 
 ## What I would still improve

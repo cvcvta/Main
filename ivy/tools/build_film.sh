@@ -10,9 +10,14 @@ python3 tools/vo.py                 # build/vo/vo_edit.wav, regions.json
 python3 tools/vo_words.py           # build/vo/words.json, film/vo.json (local Whisper, region by region)
 node tools/film_cues.mjs > film/cues.json
 python3 tools/score.py              # build/film_mix.wav (-14 LUFS)
-node tools/render.mjs --page film/index.html --out build/film-video.mp4 "$@"
-ffmpeg -hide_banner -loglevel error -y -i build/film-video.mp4 -i build/film_mix.wav \
-  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart film/final.mp4
+# the picture, in three chunks (if the machine restarts mid-render, run tools/render_film_chunks.sh again: it keeps finished chunks)
+rm -f build/film-part?.mp4 build/film-part?.mp4.events.json
+tools/render_film_chunks.sh "$@"    # -> build/film-video.mp4 (CRF 20 unless --crf is given)
+# the master: one encode at CRF 22 with the mix. With the grain, the CRF 20 render is ~108 MB and GitHub refuses files over 100 MB.
+ffmpeg -hide_banner -loglevel error -y -i build/film-video.mp4 -i build/film_mix.wav -map 0:v -map 1:a \
+  -c:v libx264 -preset slow -crf 22 -x264-params aq-mode=3:psy-rd=1.0,0.0 \
+  -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -c:a aac -b:a 256k -shortest -movflags +faststart film/final.mp4
 cp build/film-video.mp4.events.json film/final.mp4.events.json
 # a light copy for the site and for sharing
 ffmpeg -hide_banner -loglevel error -y -i film/final.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 7M -bufsize 14M \

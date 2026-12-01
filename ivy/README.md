@@ -58,9 +58,9 @@ as directed in the recording.
 - **Voice:** [`tools/vo.py`](tools/vo.py) cuts the chosen takes from the raw recording (the second take of the middle section, the last tagline take; the price lines are captions, as directed), cleans and levels them; [`tools/vo_words.py`](tools/vo_words.py) times every word locally (faster-whisper large-v3, region by region) into [`film/vo.json`](film/vo.json). The picture reads its cue times from that file.
 - **World:** a duvet built in numpy ([`tools/ground.py`](tools/ground.py)): folds, creases and weave lit by the phone screen (a grayscale light map tinted live by what is on screen) and a faint window light.
 - **Phone and product UI:** iOS furniture at true proportions from the skill's `native-ui`; Ivy's chat rebuilt from the live site's widget styles (colours, radii and type read from its CSS). Every frame is a pure function of time ([`film/film.js`](film/film.js)).
-- **Render:** [`tools/render.mjs`](tools/render.mjs) `--page film/index.html`: parallel Chromium pages, a 180° shutter that opens at the frame time (8 to 12 samples), grain and vignette; the skill's `render.mjs` for drafts.
+- **Render:** [`tools/render.mjs`](tools/render.mjs) `--page film/index.html`: parallel Chromium pages, a 180° shutter that opens at the frame time (8 to 12 samples), grain and vignette; the skill's `render.mjs` for drafts. [`tools/render_film_chunks.sh`](tools/render_film_chunks.sh) renders in three chunks so a restart only costs the chunk in flight; the master is then encoded once at CRF 22 with the mix (57.9 MB, under GitHub's 100 MB limit).
 - **Gates:** the skill's `look.py` (render, empty frames, end hold, audio) and `lint.mjs` (page chrome). Numbers in [`film/NOTE.md`](film/NOTE.md).
-- **Sound:** [`tools/score.py`](tools/score.py) on the instruments in [`tools/synth.py`](tools/synth.py): the night's B minor bed and a haptic buzz per notification, silence before the turn, a soft D major groove from "Ivy does the work", one hit on Approve (Ivy's two notes, D then A), the room going quiet when the screen sleeps. The music ducks 9 dB under the voice; mastered to −14 LUFS.
+- **Sound:** [`tools/score.py`](tools/score.py) on the instruments in [`tools/synth.py`](tools/synth.py): the night's B minor bed and a haptic buzz per notification, silence before the turn, a soft D major groove from "Ivy does the work", one hit on Approve (Ivy's two notes, D then A), the room going quiet when the screen sleeps. The music breathes out for about 4 frames before the three structural cuts (into the note, the screen sleeping, into the name), so each lands on a sound; it ducks 9 dB under the voice; mastered to −14 LUFS.
 
 ### Rebuild
 
@@ -68,7 +68,7 @@ as directed in the recording.
 cd ivy
 npm install
 pip install numpy scipy soundfile pyloudnorm faster-whisper
-tools/build_film.sh --workers 4 --crf 20   # voice, words, cues, score, render, mux, web copy, stills -> film/final.mp4
+tools/build_film.sh --workers 4 --crf 20   # voice, words, cues, score, render (3 chunks), master, web copy, stills -> film/final.mp4
 ```
 
 ### Changing things

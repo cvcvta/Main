@@ -1,0 +1,200 @@
+[
+ {
+  "t": 2.07,
+  "frame": 62,
+  "type": "enter",
+  "label": "notification 1"
+ },
+ {
+  "t": 3.427,
+  "frame": 103,
+  "type": "enter",
+  "label": "notification 2"
+ },
+ {
+  "t": 4.008,
+  "frame": 120,
+  "type": "enter",
+  "label": "notification 3"
+ },
+ {
+  "t": 4.328,
+  "frame": 130,
+  "type": "enter",
+  "label": "notification 4"
+ },
+ {
+  "t": 4.608,
+  "frame": 138,
+  "type": "enter",
+  "label": "notification 5"
+ },
+ {
+  "t": 5.163,
+  "frame": 155,
+  "type": "enter",
+  "label": "notification 6"
+ },
+ {
+  "t": 5.383,
+  "frame": 161,
+  "type": "enter",
+  "label": "notification 7"
+ },
+ {
+  "t": 7.63,
+  "frame": 229,
+  "type": "enter",
+  "label": "notification 8"
+ },
+ {
+  "t": 8,
+  "frame": 240,
+  "type": "enter",
+  "label": "notification 9"
+ },
+ {
+  "t": 8.36,
+  "frame": 251,
+  "type": "enter",
+  "label": "notification 10"
+ },
+ {
+  "t": 8.7,
+  "frame": 261,
+  "type": "enter",
+  "label": "notification 11"
+ },
+ {
+  "t": 9,
+  "frame": 270,
+  "type": "enter",
+  "label": "notification 12"
+ },
+ {
+  "t": 9.28,
+  "frame": 278,
+  "type": "enter",
+  "label": "notification 13"
+ },
+ {
+  "t": 10.6333,
+  "frame": 319,
+  "type": "cut",
+  "label": "lock screen -> notes"
+ },
+ {
+  "t": 15.202,
+  "frame": 456,
+  "type": "enter",
+  "label": "Ivy icon lands"
+ },
+ {
+  "t": 17.8,
+  "frame": 534,
+  "type": "press",
+  "label": "tap Ivy"
+ },
+ {
+  "t": 23.8,
+  "frame": 714,
+  "type": "cut",
+  "label": "answer"
+ },
+ {
+  "t": 23.805,
+  "frame": 714,
+  "type": "press",
+  "label": "send 1"
+ },
+ {
+  "t": 24.8,
+  "frame": 744,
+  "type": "cut",
+  "label": "composer"
+ },
+ {
+  "t": 25.6667,
+  "frame": 770,
+  "type": "cut",
+  "label": "invoice"
+ },
+ {
+  "t": 25.67,
+  "frame": 770,
+  "type": "press",
+  "label": "send 2"
+ },
+ {
+  "t": 27,
+  "frame": 810,
+  "type": "cut",
+  "label": "composer"
+ },
+ {
+  "t": 30.6333,
+  "frame": 919,
+  "type": "cut",
+  "label": "Ivy works"
+ },
+ {
+  "t": 30.617,
+  "frame": 919,
+  "type": "press",
+  "label": "send 3"
+ },
+ {
+  "t": 33.305,
+  "frame": 999,
+  "type": "press",
+  "label": "approve"
+ },
+ {
+  "t": 34.3667,
+  "frame": 1031,
+  "type": "cut",
+  "label": "screen sleeps"
+ },
+ {
+  "t": 34.6333,
+  "frame": 1039,
+  "type": "cut",
+  "label": "lock screen, 11:48 again"
+ },
+ {
+  "t": 35.933,
+  "frame": 1078,
+  "type": "enter",
+  "label": "Ivy notification"
+ },
+ {
+  "t": 38.0333,
+  "frame": 1141,
+  "type": "cut",
+  "label": "into the icon: end card"
+ },
+ {
+  "t": 38.07,
+  "frame": 1142,
+  "type": "enter",
+  "label": "wordmark"
+ },
+ {
+  "t": 41.019,
+  "frame": 1231,
+  "type": "enter",
+  "label": "caption 1"
+ },
+ {
+  "t": 42.319,
+  "frame": 1270,
+  "type": "enter",
+  "label": "caption 2"
+ },
+ {
+  "t": 43.619,
+  "frame": 1309,
+  "type": "enter",
+  "label": "caption 3"
+ }
+]

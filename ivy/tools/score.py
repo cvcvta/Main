@@ -38,6 +38,7 @@ for e in CUES['events']:
     ev.setdefault(e['type'], []).append(e)
 
 music, sfx, verb = Bus(N), Bus(N), Bus(N)
+groove = Bus(N)  # Ivy's groove: its own bus so it can stop dead when the screen sleeps
 BPM = 96.0
 BEAT = 60 / BPM
 BAR = 4 * BEAT
@@ -112,6 +113,7 @@ for i, e in enumerate(notifs):
 sfx.add(C['price'] - 0.06, whoosh(0.5, 400, 2600, 1.1, 'late'), 0.12)
 sfx.add(C['overpaying'] - 0.38, whoosh(0.4, 3400, 380, 0.9, 'fall'), 0.2)
 sfx.add(C['cutNotes'] - 0.004, over(tick(5200, 0.02, 0.9), whoosh(0.25, 5000, 2000, 1.4, 'fall') * 0.4), 0.3)  # the cut
+sfx.add(C['cutNotes'] - 0.004, thock(170, 0.16), 0.34)  # ... with a soft thud on the cut frame, after a breath in the bed (mix)
 # the note scrolls: paper-soft swishes, then it lands on Sarah
 for k in range(5):
     tk = C['cutNotes'] + 0.35 + k * 0.42
@@ -148,7 +150,7 @@ CH = [(g0, g0 + BAR, Dmaj9, 38), (g0 + BAR, g0 + 2 * BAR, Bm9, 35), (g0 + 2 * BA
       (g0 + 4 * BAR, C['press'] - 0.3, Bm9, 35), (C['press'] - 0.3, g1 + 0.3, Dmaj9, 38)]
 chord_at = lambda t: next(((n, r) for a, b, n, r in CH if a - 1e-6 <= t < b), (Dmaj9, 38))
 for a, b, n, _ in CH:
-    music.add(a, pad(n, b - a + 0.3, cutoff=2000, attack=0.08, release=0.3, seed=int(a * 10)), 0.24)
+    groove.add(a, pad(n, b - a + 0.3, cutoff=2000, attack=0.08, release=0.3, seed=int(a * 10)), 0.24)
 kick_times = []
 press_dip = (C['press'] - 0.3, C['press'])  # the groove holds its breath before the tap
 for step, ts in enumerate(np.arange(g0, g1 - 1e-6, BEAT / 4)):
@@ -156,22 +158,22 @@ for step, ts in enumerate(np.arange(g0, g1 - 1e-6, BEAT / 4)):
         continue
     s16 = step % 16
     if s16 in (0, 10):
-        music.add(ts, kick(0.8 if s16 == 0 else 0.65), 0.42)
+        groove.add(ts, kick(0.8 if s16 == 0 else 0.65), 0.42)
         kick_times.append(ts)
     if s16 in (4, 12):
-        music.add(ts, clap(0.25, 0.8), 0.12)
+        groove.add(ts, clap(0.25, 0.8), 0.12)
     if s16 % 2 == 1:
-        music.add(ts + 0.012, shaker(), 0.07, pan=-0.3)
+        groove.add(ts + 0.012, shaker(), 0.07, pan=-0.3)
     if s16 in (2, 6, 10, 14):
-        music.add(ts, hat(False, 0.35), 0.06, pan=0.25)
+        groove.add(ts, hat(False, 0.35), 0.06, pan=0.25)
     n, r = chord_at(ts)
     if s16 == 0:
-        music.add(ts, bass(r, BEAT * 1.5, 0.8), 0.26)
+        groove.add(ts, bass(r, BEAT * 1.5, 0.8), 0.26)
     if s16 == 10:
-        music.add(ts, bass(r + 7, BEAT * 0.6, 0.6), 0.18)
+        groove.add(ts, bass(r + 7, BEAT * 0.6, 0.6), 0.18)
     if s16 in (2, 10):
         for j, m in enumerate(n[1:4]):
-            music.add(ts + 0.004 * j, epiano(m + 12, 0.45, 0.7), 0.09, pan=-0.25 + 0.25 * j)
+            groove.add(ts + 0.004 * j, epiano(m + 12, 0.45, 0.7), 0.09, pan=-0.25 + 0.25 * j)
 # typing: a soft key every couple of letters, only while a question is being typed
 for k, words in enumerate(('ask1', 'ask2', 'ask3')):
     for w in C[words]:
@@ -197,13 +199,13 @@ sfx.add(tp - 0.01, glass_tap(1.0), 0.5)
 for j, m in enumerate([86, 93]):
     sfx.add(tp + 0.03 + j * 0.13, bell(m, 1.8, 1.8, 3.5, 2.4, 0.3), 0.42, pan=0.1)
     verb.add(tp + 0.03 + j * 0.13, bell(m, 1.8, 1.8, 3.5, 2.4, 0.3), 0.38)
-music.add(tp, crash(2.2, 0.16), 0.32)
-music.add(tp, kick(0.9, 0.5, 44), 0.35)
+groove.add(tp, crash(2.2, 0.16), 0.32)
+groove.add(tp, kick(0.9, 0.5, 44), 0.35)
 for j in range(2):
     sfx.add(C['done'] + j * 0.12, tick(4800 + 400 * j, 0.012, 0.9), 0.12, pan=0.15)
 
 # ------------------------------------------------------------------ 11:48 again: the room goes quiet
-sfx.add(C['offA'], side_click(), 0.25)
+sfx.add(C['offA'] - 0.004, over(side_click(), thock(520, 0.06) * 0.7), 0.34)  # the side button; the groove stops on it (mix)
 calm = pad([50, 57, 62, 66, 69, 76], C['dive'] - C['lockB'] + 0.8, cutoff=1500, attack=0.9, release=0.8, seed=51)
 music.add(C['lockB'], calm, 0.3)
 music.add(C['lockB'] + 0.1, bass(38, C['dive'] - C['lockB'], 0.6), 0.16)
@@ -213,12 +215,12 @@ verb.add(nt, chime(86, 0.22), 0.4)
 
 # ------------------------------------------------------------------ the name: into the icon, Ivy, the line, the offer
 dv, sw = C['dive'], C['swap']
-dd = sw - dv + 0.08
+dd = sw - dv - 0.1  # the riser stops 3 frames before the swap: silence before the hit
 td = tt(dd)
 rise = sweep(rng.standard_normal(len(td)), 350, 7500, 0.9, 'lp', curve=lambda p: p ** 2) * (td / dd) ** 2.2
 tone = sine(float(midi(62)) * 2 ** (td / dd), dd) * (td / dd) ** 2 * 0.2
-sfx.add(dv, fades(np.stack([rise + tone, rise * 0.95 + tone], 1), 0.05, 0.004), 0.32)
-sfx.add(sw, impact(1.8, 38), 0.3)
+sfx.add(dv, fades(np.stack([rise + tone, rise * 0.95 + tone], 1), 0.05, 0.012), 0.32)
+sfx.add(sw - 0.004, impact(1.8, 38), 0.32)
 iv = C['ivy3']
 for j, m in enumerate([86, 93]):
     sfx.add(iv - 0.02 + j * 0.14, bell(m, 2.2, 1.6, 3.5, 2.0, 0.3), 0.36)
@@ -247,7 +249,26 @@ for a, b, _ in REGIONS:
     seg[na:len(seg) - nr] = g
     seg[len(seg) - nr:] = np.linspace(g, 1, nr)
     duck[max(0, i0):i1] = np.minimum(duck[max(0, i0):i1], seg[:len(duck[max(0, i0):i1])])
-mus = music.x * duck[:, None]
+# silence before the hit (sound-sync.md 6a): the music breathes out for ~4 frames before the three structural cuts
+def breath(env, t, pre=0.12, depth_db=-15.0, back=0.25, out=False):
+    g = 10 ** (depth_db / 20)
+    a, h, f = int((t - pre) * SR), int(t * SR), int(0.04 * SR)
+    env[a:a + f] = np.minimum(env[a:a + f], np.linspace(1, g, f))
+    env[a + f:h] = np.minimum(env[a + f:h], g)
+    if out:  # the music ends on the hit
+        r = int(0.006 * SR)
+        env[h:h + r] = np.minimum(env[h:h + r], np.linspace(g, 0, r))
+        env[h + r:] = 0
+    else:
+        r = max(1, int(back * SR))
+        env[h:h + r] = np.minimum(env[h:h + r], np.linspace(g, 1, r))
+
+
+clear, g_env = np.ones(L), np.ones(L)
+breath(clear, C['cutNotes'])               # the night -> the note
+breath(clear, C['swap'], back=0.015)       # the dive -> the name
+breath(g_env, C['offA'], out=True)         # the screen sleeps: the groove stops on the click
+mus = (music.x * clear[:, None] + groove.x * g_env[:, None]) * duck[:, None]
 ir = make_ir(1.7)
 wet = np.stack([signal.fftconvolve(verb.x[:, c], ir[:, c])[:L] for c in range(2)], 1)
 vo = np.zeros((L, 2))
