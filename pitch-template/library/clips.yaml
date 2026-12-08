@@ -1,0 +1,895 @@
+# Clip library for the pitch-video template.
+#
+# Each slot is one clip moment in script_template.md. Each variant is one
+# interchangeable pick for it. The builder gives every brand one variant per
+# slot, using first the variants other brands have used least.
+#
+# Variant fields:
+#   id        unique within the slot
+#   source    the film, show or event it comes from (string or list). The same
+#             source is never used twice in one brand's video.
+#   tags      optional: explicit (dropped when a brand is clean),
+#             politics, violence (dropped when the brand lists them in avoid_tags)
+#   vo        optional: replaces the template's default line for this slot
+#   clip      what to cut in
+#   search    what to type into YouTube to find it
+#   caption   the one-word kinetic caption on the clip card
+#   sfx       sound design on the cut
+#   beats     instead of the single-clip fields: a list of {vo, clip, search,
+#             caption, sfx} for a montage. A beat with only vo is a spoken line
+#             over the slides.
+#   parts     thread only: setup / payoff / callback, each a list of beats
+#
+# House style (from the Canyon Air cut): every clip sits on a rounded card with
+# one big white word on it, 1-3 seconds, hard cut back to the slides. Never put
+# a clip over a slide that carries numbers.
+
+slots:
+
+  # ───────────────────────────── 01 Cold open ─────────────────────────────
+  cold_open:
+    label: Cold-open montage (0:00-0:22)
+    variants:
+      - id: titanic_duolingo
+        label: Titanic / atomic bomb / iPhone → Duolingo (the Canyon Air original)
+        source: [titanic, oppenheimer, apple_2007, iron_man, wolf_of_wall_street, pulp_fiction, top_gun, "300"]
+        beats:
+          - vo: "Titanic."
+            clip: "Titanic: Jack and Rose at the bow"
+            search: "titanic i'm flying scene"
+            caption: "Titanic,"
+          - vo: "The atomic bomb."
+            clip: "Oppenheimer: the scientists in the bunker, black and white"
+            search: "oppenheimer trinity test scene"
+            caption: "atomic"
+          - vo: "The [[fucking|freaking]] iPhone."
+            clip: "Steve Jobs on stage, Macworld 2007"
+            search: "steve jobs iphone 2007 keynote"
+            caption: "iPhone"
+          - vo: "People used to build some crazy [[shit|stuff]]."
+            clip: "Iron Man (2008): Tony Stark building the suit in the cave"
+            search: "iron man cave build scene"
+            caption: "crazy"
+          - vo: "And what have we got now? [[Fucking|Freaking]] Duolingo."
+            clip: "Wolf of Wall Street: Jordan, arms out on stage. Then the Duolingo owl"
+            search: "wolf of wall street speech arms out"
+            caption: "Duolingo?"
+          - vo: "We need to bring that energy back. So we built something everyone in your niche is gonna remember."
+            clip: "Wolf of Wall Street: the office walks in, suits, chaos"
+            search: "wolf of wall street office walk"
+            caption: "energy"
+          - vo: "Here's the mission: an AI that makes organic content so good people can't tell a robot made it."
+            clip: "Pulp Fiction: Vincent's slow 'so' face. Top Gun: Maverick's aviators"
+            search: "top gun aviators smile"
+            caption: "mission."
+          - vo: "Dope as hell. Historic as [[fuck|it gets]]."
+            clip: "300: Spartan helmet close-up"
+            search: "300 spartan helmet slow motion"
+            caption: "Historic"
+
+      - id: pyramids_fridge
+        label: Pyramids / moon landing / internet → smart fridge
+        source: [pyramids, apollo_11, dialup, smart_fridge, the_social_network, interstellar, gladiator]
+        beats:
+          - vo: "The pyramids."
+            clip: "Aerial drone shot over the Giza pyramids at golden hour"
+            search: "giza pyramids drone 4k"
+            caption: "pyramids,"
+          - vo: "The moon landing."
+            clip: "Apollo 11: Armstrong stepping onto the Moon (NASA footage)"
+            search: "apollo 11 one small step original footage"
+            caption: "Moon."
+          - vo: "The [[fucking|freaking]] internet."
+            clip: "Late-90s computer, dial-up modem screen, CRT glow"
+            search: "90s dial up internet connecting"
+            caption: "internet."
+          - vo: "People used to build some crazy [[shit|stuff]]. And what have we got now? A fridge with a [[fucking|freaking]] touchscreen."
+            clip: "Smart-fridge ad, someone tapping a fridge screen for the weather"
+            search: "smart fridge touchscreen commercial"
+            caption: "fridge?"
+          - vo: "We need to bring that energy back. So we built something everyone in your niche is gonna remember."
+            clip: "The Social Network: 'A million dollars isn't cool. You know what's cool?'"
+            search: "social network a billion dollars scene"
+            caption: "energy"
+          - vo: "Here's the mission: an AI that makes organic content so good people can't tell a robot made it."
+            clip: "Interstellar: the docking scene, 'It's not possible.' 'No. It's necessary.'"
+            search: "interstellar docking scene it's necessary"
+            caption: "mission."
+          - vo: "Dope as hell. Historic as [[fuck|it gets]]."
+            clip: "Gladiator: Maximus in the arena, arms out"
+            search: "gladiator are you not entertained"
+            caption: "Historic"
+
+      - id: hoover_spinners
+        label: Hoover Dam / Space Shuttle / Model T → fidget spinners
+        source: [hoover_dam, space_shuttle, model_t, fidget_spinner, rocky, the_matrix, braveheart]
+        beats:
+          - vo: "The Hoover Dam."
+            clip: "1930s construction footage of the Hoover Dam, workers on the wall"
+            search: "hoover dam construction footage 1930s"
+            caption: "Hoover"
+          - vo: "The Space Shuttle."
+            clip: "Space Shuttle launch, slow-motion engine ignition (NASA)"
+            search: "space shuttle launch slow motion"
+            caption: "Shuttle."
+          - vo: "The [[fucking|freaking]] Model T."
+            clip: "1910s Ford assembly-line footage"
+            search: "ford model t assembly line footage"
+            caption: "Model T."
+          - vo: "People used to build some crazy [[shit|stuff]]. And what have we got now? [[Fucking|Freaking]] fidget spinners."
+            clip: "Close-up of a fidget spinner spinning, dead silence"
+            search: "fidget spinner close up"
+            caption: "spinners?"
+          - vo: "We need to bring that energy back. So we built something everyone in your niche is gonna remember."
+            clip: "Rocky: running up the steps, arms up"
+            search: "rocky steps scene"
+            caption: "energy"
+          - vo: "Here's the mission: an AI that makes organic content so good people can't tell a robot made it."
+            clip: "The Matrix: Neo dodging bullets"
+            search: "matrix bullet dodge scene"
+            caption: "robot"
+          - vo: "Dope as hell. Historic as [[fuck|it gets]]."
+            clip: "Braveheart: 'FREEDOM!'"
+            search: "braveheart freedom scene"
+            caption: "Historic"
+
+      - id: wright_ringlights
+        label: Wright brothers / penicillin / Game Boy → ring lights
+        source: [wright_brothers, penicillin, game_boy, ring_light, the_dark_knight, inception, avengers]
+        beats:
+          - vo: "The first airplane."
+            clip: "Wright brothers, Kitty Hawk 1903 flight footage"
+            search: "wright brothers first flight footage"
+            caption: "airplane."
+          - vo: "Penicillin."
+            clip: "Vintage lab footage, mould in a petri dish, 1940s newsreel"
+            search: "penicillin discovery newsreel"
+            caption: "penicillin."
+          - vo: "The [[fucking|freaking]] Game Boy."
+            clip: "1989 Game Boy commercial, the boot-up 'ding'"
+            search: "game boy 1989 commercial"
+            caption: "Game Boy."
+          - vo: "People used to build some crazy [[shit|stuff]]. And what have we got now? [[Fucking|Freaking]] ring lights."
+            clip: "Someone adjusting a ring light for a selfie video"
+            search: "ring light unboxing"
+            caption: "ring lights?"
+          - vo: "We need to bring that energy back. So we built something everyone in your niche is gonna remember."
+            clip: "The Dark Knight: the Joker's pencil trick"
+            search: "dark knight pencil trick scene"
+            caption: "remember."
+          - vo: "Here's the mission: an AI that makes organic content so good people can't tell a robot made it."
+            clip: "Inception: the city folding over itself"
+            search: "inception city folding scene"
+            caption: "mission."
+          - vo: "Dope as hell. Historic as [[fuck|it gets]]."
+            clip: "Avengers (2012): the 360° team shot in New York"
+            search: "avengers 2012 360 shot"
+            caption: "Historic"
+
+  # ─────────────────────── 02 · "Here's the play" ───────────────────────
+  the_play:
+    label: "Here's the play"
+    variants:
+      - id: a_team_plan
+        source: a_team
+        clip: "The A-Team: Hannibal with the cigar, 'I love it when a plan comes together'"
+        search: "a team i love it when a plan comes together"
+        caption: "play."
+        sfx: "whoosh in"
+      - id: money_heist_chalkboard
+        source: money_heist
+        clip: "Money Heist: the Professor at the chalkboard"
+        search: "money heist professor chalkboard plan"
+        caption: "play."
+        sfx: "chalk tap"
+      - id: moneyball_whiteboard
+        source: moneyball
+        clip: "Moneyball: Brad Pitt at the draft whiteboard"
+        search: "moneyball whiteboard scene"
+        caption: "play."
+        sfx: "marker squeak"
+      - id: oceans_plan
+        source: oceans_eleven
+        clip: "Ocean's Eleven: Danny walking the crew through the vault model"
+        search: "oceans eleven vault plan scene"
+        caption: "play."
+        sfx: "whoosh in"
+
+  # ───────────────────────────── 04 · The team ─────────────────────────────
+  team:
+    label: "Seven AI agents"
+    variants:
+      - id: magnificent_seven
+        source: magnificent_seven
+        clip: "The Magnificent Seven (2016): the seven riding in, lined up"
+        search: "magnificent seven 2016 ride in scene"
+        caption: "seven."
+        sfx: "western guitar sting"
+      - id: oceans_crew
+        source: oceans_eleven
+        clip: "Ocean's Eleven: the crew-recruitment montage, each with one job"
+        search: "oceans eleven crew recruitment montage"
+        caption: "team."
+        sfx: "jazz brass hit"
+      - id: avengers_assemble
+        source: avengers
+        clip: "Avengers: Endgame: Cap says 'Avengers… assemble'"
+        search: "avengers endgame assemble scene"
+        caption: "team."
+        sfx: "orchestral hit"
+      - id: fast_family
+        source: fast_and_furious
+        vo: "So we built you a whole team. Seven AI agents. Family."
+        clip: "Fast & Furious: Dom says 'family'"
+        search: "fast and furious family dom"
+        caption: "family."
+        sfx: "engine rev"
+
+  # ─────────────────────── 06 · "The price climbs" ───────────────────────
+  price_climbs:
+    label: "Everybody bids on the same search, the price climbs"
+    variants:
+      - id: storage_wars_yup
+        source: storage_wars
+        clip: "Storage Wars: Dave Hester's 'YUP!'"
+        search: "storage wars yup compilation"
+        caption: "climbs."
+        sfx: "auction gavel"
+      - id: auction_gavel
+        source: sothebys
+        clip: "Real auction house: paddles flying up, the auctioneer speeding up"
+        search: "sotheby's auction record bid"
+        caption: "climbs."
+        sfx: "fast auctioneer chant"
+      - id: stonks
+        source: stonks_meme
+        clip: "The 'Stonks' meme guy in front of the rising arrow"
+        search: "stonks meme"
+        caption: "climbs."
+        sfx: "cash register"
+      - id: trading_floor
+        source: wolf_of_wall_street
+        clip: "Wolf of Wall Street: trading-floor chaos, phones screaming"
+        search: "wolf of wall street trading floor"
+        caption: "climbs."
+        sfx: "phones ringing"
+
+  # ─────────────────── 06 · "Same house, different feeds" ───────────────────
+  same_house:
+    label: "Same house, different feeds"
+    variants:
+      - id: couple_scrolling
+        source: stock_couple
+        clip: "Couple on the couch, each lost in their own phone, faces lit up blue"
+        search: "couple on couch scrolling phones stock footage"
+        caption: "feeds."
+        sfx: "phone scroll tick"
+      - id: thermostat_war
+        source: thermostat_meme
+        clip: "Viral thermostat-war clip: one turns it up, the other turns it down"
+        search: "thermostat war couple funny"
+        caption: "same house."
+        sfx: "thermostat beep x2"
+      - id: generated_split
+        source: generated_split
+        clip: "Generate with Seedance: split screen of the same couple's phones, his feed vs hers (see repo client)"
+        search: "(generate) split-screen phone feeds"
+        caption: "different."
+        sfx: "swipe"
+
+  # ───────────────────────────── 07 · "Hold up." ─────────────────────────────
+  hold_up:
+    label: "Hold up. (pattern interrupt)"
+    variants:
+      - id: kanye_vma
+        source: kanye_vma_2009
+        clip: "2009 VMAs: Kanye grabs the mic, 'Imma let you finish'"
+        search: "kanye imma let you finish"
+        caption: "Hold up."
+        sfx: "record scratch + freeze frame"
+      - id: doc_brown
+        source: back_to_the_future
+        clip: "Back to the Future: Doc Brown's 'Great Scott!'"
+        search: "doc brown great scott"
+        caption: "Hold up."
+        sfx: "record scratch"
+      - id: yep_thats_me
+        source: freeze_frame_meme
+        clip: "Rewind the last slide, freeze, 'Yep, that's me' meme stamp"
+        search: "record scratch freeze frame yep that's me"
+        caption: "Hold up."
+        sfx: "record scratch + freeze frame"
+      - id: morpheus
+        source: the_matrix
+        clip: "The Matrix: Morpheus leaning in (the 'What if I told you' meme)"
+        search: "morpheus what if i told you"
+        caption: "Hold up."
+        sfx: "low bass drop"
+
+  # ────────────────────────── 07 · "First, the internet" ──────────────────────────
+  internet:
+    label: "First, the internet"
+    variants:
+      - id: today_show_1994
+        source: today_show_1994
+        clip: "Today Show, 1994: Bryant Gumbel asks 'What is internet, anyway?'"
+        search: "today show 1994 what is internet"
+        caption: "internet."
+        sfx: "dial-up screech"
+      - id: letterman_gates
+        source: letterman_gates_1995
+        clip: "Letterman, 1995: mocks Bill Gates, 'Does radio ring a bell?'"
+        search: "letterman bill gates internet 1995"
+        caption: "internet."
+        sfx: "audience laugh"
+      - id: aol_mail
+        source: aol
+        clip: "AOL sign-on screen, then 'You've got mail!'"
+        search: "aol you've got mail sound"
+        caption: "internet."
+        sfx: "dial-up screech"
+
+  # ─────────────────────────── 07 · "Then the iPhone" ───────────────────────────
+  iphone:
+    label: "Then the iPhone"
+    variants:
+      - id: jobs_getting_it
+        source: apple_2007
+        clip: "Macworld 2007: Jobs says 'Are you getting it?'"
+        search: "steve jobs are you getting it"
+        caption: "iPhone."
+        sfx: "crowd cheer"
+      - id: ballmer_laughs
+        source: ballmer_2007
+        clip: "2007 interview: Steve Ballmer laughing at the iPhone, '$500? No keyboard!'"
+        search: "ballmer laughs at iphone"
+        caption: "iPhone."
+        sfx: "laugh, then record scratch"
+      - id: iphone_line
+        source: iphone_launch_news
+        clip: "2007 news footage: the launch-day line wrapped around the Apple Store"
+        search: "iphone launch day line 2007 news"
+        caption: "iPhone."
+        sfx: "crowd cheer"
+
+  # ─────────────────── 07 · "Budget with a stupid number of zeros" ───────────────────
+  big_budget:
+    label: "A budget with a stupid number of zeros"
+    variants:
+      - id: dr_evil
+        source: austin_powers
+        clip: "Austin Powers: Dr. Evil, pinky up, 'One… MILLION dollars'"
+        search: "dr evil one million dollars"
+        caption: "zeros."
+        sfx: "dramatic sting"
+      - id: scrooge_dive
+        source: ducktales
+        clip: "DuckTales: Scrooge McDuck diving into the money bin"
+        search: "scrooge mcduck money dive"
+        caption: "zeros."
+        sfx: "coin splash"
+      - id: breaking_bad_pile
+        source: breaking_bad
+        clip: "Breaking Bad: the money pile in the storage unit"
+        search: "breaking bad money pile scene"
+        caption: "zeros."
+        sfx: "low drone"
+
+  # ───────────────────────────── 07 · Inevitable ─────────────────────────────
+  inevitable:
+    label: "Every business is going to use AI"
+    variants:
+      - id: thanos
+        source: avengers
+        clip: "Avengers: Endgame: Thanos says 'I am inevitable'"
+        search: "thanos i am inevitable"
+        caption: "inevitable."
+        sfx: "snap"
+      - id: agent_smith
+        source: the_matrix
+        clip: "The Matrix: Agent Smith, 'That is the sound of inevitability'"
+        search: "agent smith sound of inevitability"
+        caption: "inevitable."
+        sfx: "train horn"
+      - id: borg
+        source: star_trek
+        clip: "Star Trek: the Borg, 'Resistance is futile'"
+        search: "borg resistance is futile"
+        caption: "inevitable."
+        sfx: "synth hum"
+
+  # ─────────────────────── 07 · "Somebody gets there first" ───────────────────────
+  first_place:
+    label: "Somebody gets there first in your town"
+    variants:
+      - id: ricky_bobby
+        source: talladega_nights
+        clip: "Talladega Nights: 'If you ain't first, you're last'"
+        search: "if you ain't first you're last"
+        caption: "first."
+        sfx: "engine roar"
+      - id: glengarry_cadillac
+        source: glengarry_glen_ross
+        vo: "Because somebody gets there first in your town. First prize is the whole town. Second prize…"
+        clip: "Glengarry Glen Ross: 'First prize is a Cadillac Eldorado… third prize is you're fired'"
+        search: "glengarry glen ross first prize cadillac"
+        caption: "first."
+        sfx: "hard cut to silence"
+      - id: phelps_by_001
+        source: phelps_2008
+        clip: "Beijing 2008: Phelps wins the 100m fly by 0.01 seconds, the touch in slow-mo"
+        search: "phelps cavic 0.01 finish slow motion"
+        caption: "first."
+        sfx: "crowd roar"
+      - id: highlander
+        source: highlander
+        clip: "Highlander: 'There can be only one'"
+        search: "highlander there can be only one"
+        caption: "one."
+        sfx: "sword ring"
+
+  # ───────────────────────────── 08 · "Losers get cut" ─────────────────────────────
+  losers_cut:
+    label: "Losers get cut"
+    variants:
+      - id: weakest_link
+        source: weakest_link
+        clip: "The Weakest Link: 'You are the weakest link. Goodbye.'"
+        search: "you are the weakest link goodbye"
+        caption: "cut."
+        sfx: "game-show sting"
+      - id: tribe_has_spoken
+        source: survivor
+        clip: "Survivor: Jeff Probst snuffs the torch, 'The tribe has spoken'"
+        search: "survivor the tribe has spoken"
+        caption: "cut."
+        sfx: "torch snuff"
+      - id: cowell_no
+        source: american_idol
+        clip: "Simon Cowell: 'It's a no from me'"
+        search: "simon cowell it's a no from me"
+        caption: "cut."
+        sfx: "buzzer"
+      - id: youre_fired
+        source: the_apprentice
+        tags: [politics]
+        clip: "The Apprentice: 'You're fired'"
+        search: "the apprentice you're fired"
+        caption: "fired."
+        sfx: "boardroom sting"
+
+  # ─────────────────────────── 10 · "You're lost" ───────────────────────────
+  lost:
+    label: "Ad and page don't match: you're lost, you leave"
+    variants:
+      - id: confused_travolta
+        source: pulp_fiction
+        clip: "Pulp Fiction: confused Travolta looking around"
+        search: "confused travolta meme green screen"
+        caption: "lost."
+        sfx: "wind whistle"
+      - id: homer_hedge
+        source: the_simpsons
+        clip: "The Simpsons: Homer backing into the hedge"
+        search: "homer backs into hedge"
+        caption: "leave."
+        sfx: "bush rustle"
+      - id: nick_young
+        source: nick_young_meme
+        clip: "Confused Nick Young meme, question marks popping up"
+        search: "confused nick young meme"
+        caption: "lost."
+        sfx: "question-mark pops"
+
+  # ─────────────────────────── 10 · "Burned its money" ───────────────────────────
+  burned_money:
+    label: "That company just burned its money"
+    variants:
+      - id: joker_burn
+        source: the_dark_knight
+        clip: "The Dark Knight: the Joker sets the money pile on fire"
+        search: "joker burns money scene"
+        caption: "burned."
+        sfx: "fire whoosh"
+      - id: this_is_fine
+        source: this_is_fine
+        clip: "'This is fine' dog in the burning room (animated)"
+        search: "this is fine dog animated"
+        caption: "burned."
+        sfx: "fire crackle"
+      - id: narcos_burn
+        source: narcos
+        clip: "Narcos: Pablo burning cash in the fireplace to keep warm"
+        search: "narcos burns money fireplace"
+        caption: "burned."
+        sfx: "fire whoosh"
+
+  # ─────────────────────────── 10 · "Meta's watching" ───────────────────────────
+  meta_watching:
+    label: "And Meta's watching"
+    variants:
+      - id: zuck_we_run_ads
+        source: zuckerberg_senate_2018
+        clip: "2018 Senate hearing: Zuckerberg's 'Senator, we run ads', with the smirk"
+        search: "zuckerberg senator we run ads"
+        caption: "watching."
+        sfx: "camera shutter"
+      - id: eye_of_sauron
+        source: lord_of_the_rings
+        clip: "Lord of the Rings: the Eye of Sauron turning"
+        search: "eye of sauron turns"
+        caption: "watching."
+        sfx: "deep rumble"
+      - id: apple_1984
+        source: apple_1984_ad
+        clip: "Apple's 1984 ad: Big Brother on the giant screen"
+        search: "apple 1984 commercial"
+        caption: "watching."
+        sfx: "crowd murmur"
+
+  # ─────────────────────────── 10 · Agency fees ───────────────────────────
+  agency_fees:
+    label: "Not paying an agency all those fees"
+    variants:
+      - id: mcconaughey_lunch
+        source: wolf_of_wall_street
+        clip: "Wolf of Wall Street: McConaughey's lunch, chest thump, 'fugazi'"
+        search: "mcconaughey wolf of wall street lunch scene"
+        caption: "fees."
+        sfx: "chest-thump hum"
+      - id: godfather_offer
+        source: the_godfather
+        clip: "The Godfather: 'I'm gonna make him an offer he can't refuse'"
+        search: "godfather offer he can't refuse"
+        caption: "fees."
+        sfx: "low strings"
+      - id: mr_krabs
+        source: spongebob
+        clip: "SpongeBob: Mr. Krabs, 'Money!'"
+        search: "mr krabs money"
+        caption: "fees."
+        sfx: "cash register"
+
+  # ─────────────────────────── 12 · Speed to lead ───────────────────────────
+  speed:
+    label: "Speed to lead"
+    variants:
+      - id: bolt_958
+        source: bolt_2009
+        clip: "Berlin 2009: Usain Bolt's 9.58 world record, side-on tracking shot"
+        search: "usain bolt 9.58 berlin"
+        caption: "speed."
+        sfx: "starter pistol"
+      - id: f1_pitstop
+        source: f1
+        clip: "F1 pit stop under two seconds, overhead angle"
+        search: "fastest f1 pit stop overhead"
+        caption: "speed."
+        sfx: "impact guns"
+      - id: the_flash
+        source: the_flash
+        clip: "The Flash: the slow-mo speed-force run"
+        search: "flash speed force scene"
+        caption: "speed."
+        sfx: "electric whoosh"
+      - id: road_runner
+        source: looney_tunes
+        clip: "Road Runner: 'meep meep', dust cloud"
+        search: "road runner meep meep"
+        caption: "speed."
+        sfx: "meep meep"
+
+  # ─────────────────────────── 12 · "Hot iron" ───────────────────────────
+  hot_iron:
+    label: "A lead is like hot iron"
+    variants:
+      - id: forged_in_fire
+        source: forged_in_fire
+        clip: "Forged in Fire: glowing blade on the anvil, 'It will keel'"
+        search: "forged in fire it will keel"
+        caption: "hot."
+        sfx: "hammer clang"
+      - id: stormbreaker
+        source: avengers
+        clip: "Avengers: Infinity War: Thor forging Stormbreaker"
+        search: "thor stormbreaker forging scene"
+        caption: "hot."
+        sfx: "hammer clang"
+      - id: blacksmith_slowmo
+        source: stock_blacksmith
+        clip: "Slow-mo blacksmith hammer strike, sparks flying (stock)"
+        search: "blacksmith slow motion sparks 4k"
+        caption: "strike."
+        sfx: "hammer clang + hiss"
+
+  # ─────────────────────────── 12 · Follow-up ───────────────────────────
+  follow_up:
+    label: "They go quiet? The agent follows up"
+    variants:
+      - id: taken
+        source: taken
+        clip: "Taken: Liam Neeson on the phone, 'I will find you'"
+        search: "taken i will find you"
+        caption: "follows up."
+        sfx: "phone buzz"
+      - id: adele_hello
+        source: adele_hello
+        clip: "Adele's 'Hello' video, the flip phone: 'Hello… it's me'"
+        search: "adele hello music video flip phone"
+        caption: "Hello."
+        sfx: "ringtone"
+      - id: terminator
+        source: terminator
+        clip: "The Terminator: 'I'll be back'"
+        search: "terminator i'll be back"
+        caption: "back."
+        sfx: "synth hit"
+      - id: hotline_bling
+        source: drake_hotline_bling
+        clip: "Drake's 'Hotline Bling' video, the dance"
+        search: "hotline bling video"
+        caption: "follows up."
+        sfx: "ringtone"
+
+  # ─────────────────────────── 13 · Metrics ───────────────────────────
+  metrics:
+    label: "No vanity metrics. Booked jobs."
+    variants:
+      - id: show_me_the_money
+        source: jerry_maguire
+        clip: "Jerry Maguire: 'Show me the money!'"
+        search: "jerry maguire show me the money"
+        caption: "booked."
+        sfx: "cash register"
+      - id: coffee_closers
+        source: glengarry_glen_ross
+        clip: "Glengarry Glen Ross: 'Coffee's for closers'"
+        search: "glengarry coffee is for closers"
+        caption: "booked."
+        sfx: "hard cut"
+      - id: sell_me_this_pen
+        source: wolf_of_wall_street
+        clip: "Wolf of Wall Street: 'Sell me this pen'"
+        search: "wolf of wall street sell me this pen"
+        caption: "booked."
+        sfx: "pen click"
+      - id: another_one
+        source: dj_khaled
+        vo: "No vanity metrics. Booked jobs. Then another one."
+        clip: "DJ Khaled: 'Another one'"
+        search: "dj khaled another one"
+        caption: "another one."
+        sfx: "air horn"
+      - id: gekko_greed
+        source: wall_street_1987
+        clip: "Wall Street (1987): Gordon Gekko, 'Greed, for lack of a better word, is good'"
+        search: "gordon gekko greed is good"
+        caption: "booked."
+        sfx: "low strings"
+
+  # ─────────────────────────── 14 · Crickets ───────────────────────────
+  crickets:
+    label: "Competitors are absent from a platform"
+    variants:
+      - id: crickets
+        source: stock_crickets
+        clip: "Empty dark field, crickets chirping"
+        search: "crickets chirping awkward silence"
+        caption: "nobody."
+        sfx: "crickets"
+      - id: tumbleweed
+        source: stock_tumbleweed
+        clip: "Tumbleweed rolling across an empty western street"
+        search: "tumbleweed rolling empty street"
+        caption: "nobody."
+        sfx: "wind"
+      - id: empty_stadium
+        source: stock_stadium
+        clip: "Empty stadium, one hot dog wrapper blowing by"
+        search: "empty stadium seats drone"
+        caption: "nobody."
+        sfx: "echoing wind"
+
+  # ─────────────────────── Hero thread (setup / payoff / callback) ───────────────────────
+  # One icon used three times: the metaphor on landing pages, the payoff when
+  # we say we built the page, and a callback when we say we go beat the
+  # competition. This one swap changes the feel of the whole video.
+  thread:
+    label: Hero thread
+    variants:
+      - id: fight_mcgregor
+        label: "UFC: McGregor's left hook"
+        source: ufc_mcgregor
+        tags: [violence]
+        slide_note: "Swap the football-field 'LEADS 0' slide for an octagon / fight-card graphic: 'No left hook. Leads: 0'."
+        parts:
+          setup:
+            - vo: "Skip the page? That's Conor McGregor with no left hook."
+            - clip: "UFC 194: McGregor vs. Aldo, the 13-second left hook, slowed to ~30%"
+              search: "mcgregor aldo knockout slow motion"
+              caption: "hook."
+              sfx: "record scratch → freeze → VHS rewind → slow-mo impact"
+            - vo: "Thirteen seconds. One punch. Fight's over. The ad's the jab. The page is the left hook. Throw jabs with nothing behind them and nobody goes down."
+          payoff:
+            - vo: "So every new ad gets its left hook back. Its own page."
+              clip: "McGregor: 'Surprise, surprise… the king is back!'"
+              search: "mcgregor surprise surprise the king is back"
+              caption: "back."
+              sfx: "crowd roar"
+          callback:
+            - vo: "Then we go beat them."
+              clip: "McGregor: 'We're not here to take part. We're here to take over.'"
+              search: "mcgregor we're not here to take part"
+              caption: "over."
+              sfx: "walkout music hit"
+
+      - id: kitchen_ramsay
+        label: "Gordon Ramsay: perfect dish, no plate"
+        source: gordon_ramsay
+        tags: [explicit]
+        slide_note: "Swap the football-field slide for a kitchen pass: plated dish, empty pass, 'Orders served: 0'."
+        parts:
+          setup:
+            - vo: "Skip the page? That's Gordon Ramsay cooking the perfect Wellington… and serving it on the floor."
+            - clip: "Hell's Kitchen: Ramsay losing it, 'It's RAW!'"
+              search: "gordon ramsay it's raw compilation"
+              caption: "raw."
+              sfx: "record scratch → plate smash"
+            - vo: "The ad cooks it. The page serves it. No plate, no meal."
+          payoff:
+            - vo: "So every new ad gets its own plate. Its own page."
+              clip: "Ramsay: 'Finally, some good [[fucking|freaking]] food'"
+              search: "finally some good food ramsay"
+              caption: "finally."
+              sfx: "kitchen bell"
+          callback:
+            - vo: "Then we go beat them."
+              clip: "Hell's Kitchen: Ramsay, 'Shut it down!'"
+              search: "gordon ramsay shut it down"
+              caption: "shut it down."
+              sfx: "pan slam"
+
+      - id: hoops_jordan
+        label: "Michael Jordan: in the air, no rim"
+        source: michael_jordan
+        slide_note: "Swap the football-field slide for a court with no hoop: 'Points: 0'."
+        parts:
+          setup:
+            - vo: "Skip the page? That's Michael Jordan in the air… and somebody stole the rim."
+            - clip: "1988 Dunk Contest: the free-throw-line dunk, freeze mid-air"
+              search: "jordan free throw line dunk 1988"
+              caption: "rim?"
+              sfx: "record scratch → freeze → crowd 'awww'"
+            - vo: "The ad's the jump. The page is the rim. No rim, no points."
+          payoff:
+            - vo: "So every new ad gets its own rim. Its own page."
+              clip: "1992 Finals: the Jordan shrug"
+              search: "michael jordan shrug 1992"
+              caption: "shrug."
+              sfx: "arena horn"
+          callback:
+            - vo: "Then we go beat them. They thought they had this town covered."
+              clip: "The Last Dance: Jordan, 'And I took that personally'"
+              search: "and i took that personally"
+              caption: "personally."
+              sfx: "bass hit"
+
+      - id: launch_spacex
+        label: "SpaceX: a rocket with nowhere to land"
+        source: [spacex, apollo_11]
+        slide_note: "Swap the football-field slide for an ocean with no landing pad: 'Landings: 0'."
+        parts:
+          setup:
+            - vo: "Skip the page? That's a SpaceX rocket with nowhere to land."
+            - clip: "SpaceX's 'How not to land an orbital rocket booster': boosters tipping and exploding"
+              search: "how not to land an orbital rocket booster"
+              caption: "boom."
+              sfx: "record scratch → explosion"
+            - vo: "The ad's the launch. The page is the landing pad. Nothing to land on, nothing to show for it."
+          payoff:
+            - vo: "So every new ad gets its own landing pad. Its own page."
+              clip: "Falcon Heavy, 2018: the two side boosters landing side by side"
+              search: "falcon heavy side boosters landing"
+              caption: "landed."
+              sfx: "sonic boom + cheering"
+          callback:
+            - vo: "Then we go beat them."
+              clip: "Apollo 11 liftoff: 'We have liftoff'"
+              search: "apollo 11 liftoff we have liftoff"
+              caption: "liftoff."
+              sfx: "rocket rumble"
+
+      - id: football_original
+        label: "Football: perfect pass, no receiver (the Canyon Air original)"
+        source: nfl
+        slide_note: "Keep the football-field 'LEADS 0' slide."
+        parts:
+          setup:
+            - vo: "Skip the page? That's a Pro Bowl quarterback with no receivers."
+            - clip: "Perfect spiral into an empty end zone"
+              search: "quarterback throws to nobody"
+              caption: "nobody."
+              sfx: "record scratch"
+            - vo: "Perfect pass. Nobody there. You can't score if nobody catches it."
+          payoff:
+            - vo: "So every new ad gets its own receiver. Its own page."
+              clip: "2014: Odell Beckham Jr.'s one-handed catch"
+              search: "odell beckham one handed catch 2014"
+              caption: "caught."
+              sfx: "stadium roar"
+          callback:
+            - vo: "Then we go beat them."
+              clip: "Ray Lewis's pregame dance out of the tunnel"
+              search: "ray lewis pregame dance"
+              caption: "them."
+              sfx: "stadium drums"
+
+  # ───────────────────────────── 15 · Close ─────────────────────────────
+  close:
+    label: "Imagine / legendary / that's the pitch"
+    variants:
+      - id: thor_legendary
+        label: The Canyon Air original
+        source: [avengers, legendary_reaction, war_dogs, troy]
+        beats:
+          - vo: "Imagine the lore, though."
+            clip: "Avengers: Thor arrives with Stormbreaker"
+            search: "thor bring me thanos arrival"
+            caption: "Imagine"
+          - vo: "{{future.season}}. {{future.story}}"
+          - vo: "[[Fucking|Absolutely]] legendary."
+            clip: "'Legendary' reaction clip"
+            search: "legendary reaction meme"
+            caption: "legendary."
+          - vo: "Anyway, that's the pitch. Now it's up to you."
+            clip: "War Dogs: the pitch-meeting stare. Troy: Achilles turns"
+            search: "war dogs pitch scene"
+            caption: "to you"
+      - id: gladiator_entertained
+        source: [gladiator, step_brothers, mad_men]
+        beats:
+          - vo: "Picture it."
+            clip: "Gladiator: Maximus in the arena, 'Are you not entertained?'"
+            search: "gladiator are you not entertained"
+            caption: "Picture"
+          - vo: "{{future.season}}. {{future.story}}"
+          - vo: "[[Fucking|Absolutely]] legendary."
+            clip: "Step Brothers: 'Did we just become best friends?' 'YEP!'"
+            search: "step brothers did we just become best friends"
+            caption: "legendary."
+          - vo: "Anyway, that's the pitch. Now it's up to you."
+            clip: "Mad Men: Don Draper finishes the Carousel pitch, the room silent"
+            search: "mad men carousel pitch"
+            caption: "to you"
+      - id: interstellar_office
+        source: [interstellar, the_office, the_big_short]
+        beats:
+          - vo: "Imagine it, though."
+            clip: "Interstellar: Cooper looking out over the wave planet"
+            search: "interstellar cooper looks out"
+            caption: "Imagine"
+          - vo: "{{future.season}}. {{future.story}}"
+          - vo: "[[Fucking|Absolutely]] legendary."
+            clip: "The Office: Michael Scott celebrating, arms up"
+            search: "michael scott celebrating"
+            caption: "legendary."
+          - vo: "Anyway, that's the pitch. Now it's up to you."
+            clip: "The Big Short: Ryan Gosling turns to camera"
+            search: "big short gosling fourth wall"
+            caption: "to you"
+      - id: ironman_snap
+        source: [iron_man, shrek, the_sopranos]
+        beats:
+          - vo: "Now imagine the lore."
+            clip: "Iron Man (2008): Tony on the suit's first flight, breaking the altitude record"
+            search: "iron man first flight scene"
+            caption: "Imagine"
+          - vo: "{{future.season}}. {{future.story}}"
+          - vo: "[[Fucking|Absolutely]] legendary."
+            clip: "Shrek: the 'All Star' opening, Shrek bursting out of the outhouse"
+            search: "shrek all star opening"
+            caption: "legendary."
+          - vo: "Anyway, that's the pitch. Now it's up to you."
+            clip: "The Sopranos: Tony at the diner booth, looking up"
+            search: "sopranos diner tony looks up"
+            caption: "to you"

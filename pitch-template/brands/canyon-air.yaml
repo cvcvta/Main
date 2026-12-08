@@ -1,0 +1,87 @@
+# Canyon Air: the brand from the original cut, rebuilt as a template input.
+slug: canyon-air
+explicit: true          # false = clean wording, and clips tagged explicit are skipped
+avoid_tags: []          # e.g. [politics, violence]
+pins:
+  thread: fight_mcgregor   # McGregor left hook / "the king is back" / "take over"
+
+brand:
+  name: Canyon Air
+  industry: Heating & Cooling
+  compliment: You keep the whole Temecula Valley comfortable
+
+agent:
+  name: Mo
+
+offer:
+  name: the $79 tune-up
+  foot_in_door: a tech in their home
+  upsells: a repair, a replacement
+
+towns: [Temecula, Murrieta, Menifee]
+
+search:
+  example: AC repair Temecula
+  emergency_line: AC dies, they're in the driveway searching "near me."
+  seo_targets: [AC tune-up Temecula, furnace maintenance Murrieta, heat pump tune-up Menifee]
+
+audience:
+  split_example: a husband and a wife. Same house, same AC
+
+ads:
+  image_count: six
+  video_count: two
+  angles_vo: >-
+    Every one has a job. "Cold nights, warm home": that's the feeling. This one
+    leads with the price. This one shows exactly what they get. This one's for
+    the neighbors: Temecula, Murrieta, Menifee. No membership, no
+    [[bullshit|nonsense]]. Heating or cooling, their call. Then video: a tech
+    on the job, and one shot like a selfie. Feels like a neighbor, not a
+    commercial. Not stock-photo garbage.
+
+social:
+  meme_count: Eight
+  life_with: an air conditioner
+  memes_vo: >-
+    Bernie, once again asking everyone to close the patio door. The dog
+    picking the one tile under the vent over his cooling bed. Admit you touched
+    the thermostat or draw 25. The skeleton, still waiting for the AC to make
+    that noise again.
+  tips_vo: >-
+    Check your filter. 60 degrees won't cool your house faster. A tune-up isn't
+    a repair. Your sofa might be blocking the airflow. Give the outdoor unit
+    room to breathe. Hear a new noise? Write it down. Close the shades on the
+    sunny room. And what to have ready before we show up.
+
+competition:
+  count_word: five
+  search_count: ten
+  findings_vo: >-
+    All Affordable: top spot on Google, shows up for six of the ten. Right now,
+    they're the one to beat. Spring Grove Plumbing: they've hit number one too,
+    but they only show up for three of the ten. That's a corner, not the
+    market. Fergie's Drain Cleaning: they've hit number one, but they only show
+    up for two of the ten, and zero Google ads. S&J: 22 Google ads running,
+    more than the other four combined, and they still can't crack number one.
+    Urban Plumbing shows up the most, eight of ten, but never higher than
+    third. So look at that: five companies, three have hit number one, and not
+    one of them shows up for all ten. Now the ads. S&J is running 22. The other
+    four? Four ads combined. One company is paying for every click. Everybody
+    else is barely advertising.
+  social_vo: "Facebook: we found three of the five. Instagram: two. YouTube: two."
+  social_gap_line: TikTok? Not one.
+
+totals:
+  ads: eight
+  posts: 21
+  pages: six
+
+future:
+  season: Fall 2027
+  story: >-
+    An HVAC crew in Temecula stopped waiting for the phone to ring and started
+    filling the schedule on autopilot.
+
+cta:
+  line: Two openings on Thursday.
+  options: [Tune-ups, repairs, replacements]

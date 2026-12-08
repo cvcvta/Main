@@ -1,0 +1,77 @@
+# Example second brand (made up) to show the template with a different
+# industry, clean wording, and no political or fight clips.
+slug: summit-roofing
+explicit: false
+avoid_tags: [politics, violence]
+pins: {}                # leave empty to let the builder pick the least-used clips
+
+brand:
+  name: Summit Roofing
+  industry: Roofing & Gutters
+  compliment: You keep half the Treasure Valley dry
+
+agent:
+  name: Mo
+
+offer:
+  name: the $99 roof check
+  foot_in_door: a pro up on their roof
+  upsells: a repair, a full replacement
+
+towns: [Boise, Meridian, Nampa]
+
+search:
+  example: roof leak repair Boise
+  emergency_line: Ceiling's dripping, they're grabbing a bucket and searching "near me."
+  seo_targets: [roof inspection Boise, roof repair Meridian, gutter cleaning Nampa]
+
+audience:
+  split_example: a husband and a wife. Same house, same roof
+
+ads:
+  image_count: six
+  video_count: two
+  angles_vo: >-
+    Every one has a job. "Snow's coming. Is your roof ready?": that's the
+    feeling. This one leads with the price. This one shows exactly what they
+    get: a photo of every shingle. This one's for the neighbors: Boise,
+    Meridian, Nampa. No pressure, no upsell pitch on the ladder. Then video: a
+    roofer walking the ridge, and one shot like a selfie from the roof. Feels
+    like a neighbor, not a commercial.
+
+social:
+  meme_count: Eight
+  life_with: a roof over your head
+  memes_vo: >-
+    The bucket in the hallway that's been "temporary" since 2019. Dad on the
+    ladder, Mom holding it, both pretending this is fine. The gutter that is
+    now, technically, a garden.
+  tips_vo: >-
+    Check your attic after a big storm. Shingles in the gutter mean shingles
+    off the roof. Ice dams start in the attic, not on the roof. Trim the branch
+    before it trims your roof. And what to have ready before we show up.
+
+competition:
+  count_word: five
+  search_count: ten
+  findings_vo: >-
+    One company owns the top spot for four of the ten searches, and nobody
+    else breaks the top three more than twice. Two of the five run Google ads.
+    The other three are invisible unless you already know their name.
+  social_vo: "Facebook: we found four of the five. Instagram: one. YouTube: one."
+  social_gap_line: TikTok? Nobody.
+
+totals:
+  ads: eight
+  posts: 21
+  pages: six
+
+future:
+  season: Spring 2027
+  story: >-
+    A roofing crew in Boise stopped chasing storm leads and started booking
+    inspections before the first snow.
+
+cta:
+  line: Three inspection slots next week.
+  options: [Inspections, repairs, replacements]

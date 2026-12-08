@@ -1,0 +1,62 @@
+{
+  "brands": {
+    "canyon-air": {
+      "name": "Canyon Air",
+      "seed": 0,
+      "picks": {
+        "cold_open": "titanic_duolingo",
+        "the_play": "oceans_plan",
+        "team": "magnificent_seven",
+        "price_climbs": "auction_gavel",
+        "same_house": "generated_split",
+        "hold_up": "morpheus",
+        "internet": "today_show_1994",
+        "iphone": "ballmer_laughs",
+        "big_budget": "scrooge_dive",
+        "inevitable": "borg",
+        "first_place": "ricky_bobby",
+        "losers_cut": "youre_fired",
+        "lost": "nick_young",
+        "burned_money": "narcos_burn",
+        "thread": "fight_mcgregor",
+        "meta_watching": "eye_of_sauron",
+        "agency_fees": "mr_krabs",
+        "speed": "bolt_958",
+        "hot_iron": "blacksmith_slowmo",
+        "follow_up": "adele_hello",
+        "metrics": "show_me_the_money",
+        "crickets": "crickets",
+        "close": "thor_legendary"
+      }
+    },
+    "summit-roofing": {
+      "name": "Summit Roofing",
+      "seed": 0,
+      "picks": {
+        "cold_open": "wright_ringlights",
+        "the_play": "money_heist_chalkboard",
+        "team": "fast_family",
+        "price_climbs": "trading_floor",
+        "same_house": "thermostat_war",
+        "hold_up": "yep_thats_me",
+        "internet": "letterman_gates",
+        "iphone": "jobs_getting_it",
+        "big_budget": "breaking_bad_pile",
+        "inevitable": "agent_smith",
+        "first_place": "glengarry_cadillac",
+        "losers_cut": "cowell_no",
+        "lost": "homer_hedge",
+        "burned_money": "this_is_fine",
+        "thread": "hoops_jordan",
+        "meta_watching": "zuck_we_run_ads",
+        "agency_fees": "godfather_offer",
+        "speed": "the_flash",
+        "hot_iron": "forged_in_fire",
+        "follow_up": "hotline_bling",
+        "metrics": "gekko_greed",
+        "crickets": "empty_stadium",
+        "close": "interstellar_office"
+      }
+    }
+  }
+}
