@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pitch Studio Wizard</title>
-<meta name="claude:search" content="A clickable prototype of a seven-step wizard for making a brand's pitch video: use case, brand, reference (including a Facebook Ad Library search), clips, voice, script and render. A dark modal with a step rail on the left, a large preview on the right, tabs and selectable thumbnails, and Back and Continue buttons. Sample data comes from one HVAC brand.">
+<meta name="claude:search" content="A clickable prototype of a seven-step wizard for making a brand pitch video: use case, brand (saved files or website research), reference (the house template video with chapters, a Facebook Ad Library search, uploads), clips, voice, script with a live tone check, and render with QA review. A light modal with a step rail, a large preview, tabs, thumbnails, and a How it works panel on each step. Sample data comes from one HVAC brand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
 .row>*{scroll-snap-align:start}
 .foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 16px}
 .foot .note{margin-right:auto;color:var(--mute);font-size:13px;padding-left:6px}
+.foot .note:empty{display:none}
+.foot .howbtn{margin-right:auto}
+.foot .note:not(:empty){margin-left:-8px}
 .btn{border:1px solid var(--line);background:var(--modal);border-radius:12px;padding:11px 20px;font-weight:600;min-height:44px}
 .btn.go{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .btn.go:hover{background:var(--acc2);border-color:var(--acc2)}
@@ -141,6 +144,50 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
 .share .card{width:150px}
 .link{display:flex;gap:8px;align-items:center;background:var(--modal);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
 .ctas{display:flex;gap:8px;flex-wrap:wrap}
+/* forms */
+.form{width:min(560px,100%);background:var(--modal);border:1px solid var(--line2);border-radius:16px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;box-shadow:0 10px 30px rgb(14 14 16 / .06)}
+.form .full{grid-column:1/-1}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fld input,.urlbar input{font:16px Inter,sans-serif;color:var(--ink);background:var(--modal);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+.fld input:focus,.urlbar input:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
+.fld.bad input{border-color:var(--ink)}
+.urlbar{display:flex;gap:8px;flex-wrap:wrap}
+.urlbar input{flex:1 1 240px}
+.research{width:100%;display:grid;gap:6px}
+.rtab{width:100%;border-collapse:collapse;font-size:13px;background:var(--modal);border-radius:10px;overflow:hidden}
+.rtab td,.rtab th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rtab th{color:var(--mute);font-weight:500}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 2px}
+.check input{width:20px;height:20px;accent-color:#7d3bee}
+.empty{color:var(--mute);font-size:14px;text-align:center;max-width:380px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+/* slots table */
+.slots{width:100%;border-collapse:collapse;font-size:13px}
+.slots td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.slots td:first-child{color:var(--mute);width:38%}
+.slots td:last-child{white-space:nowrap;text-align:right}
+.cutok{color:var(--acc2);font-weight:600}
+.need{color:var(--ink);font-weight:600}
+.scrollbox{max-height:230px;overflow:auto}
+/* script edit */
+textarea.ed{width:100%;min-height:300px;font:14px/1.65 Inter,sans-serif;color:var(--ink);background:var(--modal);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.flags{display:grid;gap:6px}
+.flag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--modal);border:1px solid var(--ink)}
+.flag b{white-space:nowrap}
+.clean{font-size:13px;color:var(--acc2);font-weight:500}
+/* how it works */
+.howbtn{border:0;background:none;color:var(--acc2);font-weight:600;padding:10px 6px;min-height:44px}
+.how{border:1px solid var(--line2);border-radius:14px;background:var(--modal);padding:14px 16px}
+.how h3{margin:0 0 8px;font-size:15px}
+.how dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;margin:0;font-size:13.5px}
+.how dt{color:var(--mute);font-weight:500}
+.how dd{margin:0}
+.qa{width:100%;border-collapse:collapse;font-size:14px;background:var(--modal);border-radius:12px;overflow:hidden}
+.qa td{padding:8px 12px;border-bottom:1px solid var(--line)}
+.qa td:nth-child(2),.qa td:nth-child(3){white-space:nowrap;text-align:right}
+.review{width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.review .card{width:150px}
+.blocked{font-size:13px;color:var(--ink);background:var(--tint);border-radius:10px;padding:8px 12px}
 @media (prefers-reduced-motion:reduce){.stg.run .dot{animation:none}.sw::after{transition:none}}
 @media (max-width:760px){
  .body{grid-template-columns:minmax(0,1fr)}
@@ -152,10 +199,13 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
  .beats .card{width:96px}.beats .card:nth-child(2){width:110px}.beats.eq .card,.beats.eq .card:nth-child(2){width:100px}
  .card .cap{font-size:16px}
  .arc{grid-template-columns:minmax(0,1fr)}
- .share{grid-template-columns:minmax(0,1fr)}
+ .share,.review{grid-template-columns:minmax(0,1fr)}
+ .form{grid-template-columns:minmax(0,1fr)}
+ .how dl{grid-template-columns:minmax(0,1fr);gap:2px 0}
+ .how dd{margin-bottom:8px}
  .wall{grid-template-columns:repeat(3,1fr)}
 }
-@media (max-width:480px){.main{padding:16px 12px}.foot .note{display:none}.fan{transform:scale(.85)}}
+@media (max-width:480px){.main{padding:16px 12px}.foot .note{display:none}.fan{transform:scale(.85)}.foot{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -168,132 +218,232 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outli
    <nav class="rail" id="rail" aria-label="Steps"></nav>
    <div class="main" id="main" aria-live="polite"></div>
   </div>
-  <footer class="foot"><span class="note">Prototype. The sample data comes from the Canyon Air build.</span><button class="btn" id="back" type="button">Back</button><button class="btn go" id="next" type="button">Continue</button></footer>
+  <footer class="foot"><button class="howbtn" id="how" type="button" aria-expanded="false">How it works</button><span class="note" id="note"></span><button class="btn" id="back" type="button">Back</button><button class="btn go" id="next" type="button">Continue</button></footer>
  </section>
 </div>
 <audio id="aud" src="voice.mp3" preload="metadata"></audio>
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const check='<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9.2l2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ring='<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const tickSvg='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const G={mma:'linear-gradient(160deg,#7d3bee,#0e0e10 70%)',chef:'linear-gradient(200deg,#6933bc,#0e0e10 65%)',hoop:'linear-gradient(160deg,#794bca,#0e0e10 60%)',space:'linear-gradient(180deg,#0e0e10,#6933bc)',nfl:'linear-gradient(160deg,#69686d,#0e0e10 65%)',film:'linear-gradient(160deg,#979799,#0e0e10 70%)',gold:'linear-gradient(200deg,#7d3bee,#6933bc 40%,#0e0e10)'};
-const card=(cap,bg,chip,src,fx)=>`<div class="card" style="background:${G[bg]}">${chip?`<span class="chip">${esc(chip)}</span>`:''}${fx?`<span class="fx">${esc(fx)}</span>`:''}<span class="cap">${esc(cap)}</span>${src?`<span class="src">${esc(src)}</span>`:''}</div>`;
-const THREADS=[
- {id:'fight_mcgregor',name:'McGregor',bg:'mma',tags:['violence'],used:'Canyon Air',beats:[['No left hook','Setup','McGregor vs Aldo, 13 seconds','Rewind + scratch'],['The king is back','Payoff','"Surprise, surprise"'],['Here to take over','Callback','Press conference']]},
- {id:'kitchen_ramsay',name:'Ramsay',bg:'chef',tags:['explicit'],used:'',beats:[['No plate','Setup','Wellington on the floor','Slow-mo'],['Finally, some good food','Payoff','Hell\'s Kitchen'],['Shut it down','Callback','Kitchen Nightmares']]},
- {id:'hoops_jordan',name:'Jordan',bg:'hoop',tags:[],used:'Summit Roofing',beats:[['No rim','Setup','In the air, somebody stole the rim','Freeze'],['The shrug','Payoff','1992 Finals'],['I took that personally','Callback','Hall of Fame speech']]},
- {id:'launch_spacex',name:'SpaceX',bg:'space',tags:[],used:'',beats:[['Nowhere to land','Setup','Booster explosions','Rewind'],['Double landing','Payoff','Falcon Heavy side boosters'],['Liftoff','Callback','Apollo 11']]},
- {id:'football_original',name:'Football',bg:'nfl',tags:[],used:'',beats:[['No receivers','Setup','Pro Bowl QB, nobody open','Scratch'],['One hand','Payoff','Odell\'s catch'],['Lights out','Callback','Ray Lewis pregame']]}
-];
-const BRANDS=[{id:'canyon',name:'Canyon Air',ind:'Heating & Cooling',area:'Temecula Valley',offer:'$79 tune-up',towns:'Temecula, Murrieta, Menifee',comp:'All Affordable, Spring Grove Plumbing',explicit:true},{id:'summit',name:'Summit Roofing',ind:'Roofing',area:'Sample brand',offer:'Free roof inspection',towns:'Three service towns',comp:'Five local roofers',explicit:false}];
-const ARC=[['01 Cold open','smooth, sly, like the devil on your shoulder, <em>building to hype</em>'],['02 Hello','smooth and close, in the owner\'s ear, then <em>picking up, hyped</em>'],['03 The offer','smooth and sly, letting you in on the deal, then <em>building to a rally</em>'],['04 The team','smooth and sly, a secret weapon'],['05 Ads','smooth, grinning, <em>hyped to show it off</em>'],['06 Why the feed','smooth and knowing, how the game really works'],['07 Why now','slower, quiet, dead serious, then <em>rallying before kickoff</em>'],['08 Volume','<em>hyped, drawing up the winning play</em>'],['09 Social','smooth and amused, then <em>building hype</em>'],['10 Landing pages','sly and confident, then <em>rallying</em>'],['11 Google','smooth and close, the long game'],['12 Speed to lead','<em>hyped, two-minute warning</em>'],['13 Dashboard','smooth, cool and certain'],['14 Competition','sly and amused, then <em>firing up the team</em>'],['15 Close','<em>big locker-room rally</em>, then a knowing grin']];
-const SCRIPT=`## 02 · Hello, Canyon Air
-[smooth and close, talking right into the owner's ear] Alright, Canyon Air. <soft>Listen.</soft> You keep the whole Temecula Valley comfortable. That's real work. {Hard fucking work.} But great work doesn't sell itself. {It never fucking has.} (the_play) So here's the play. [picking up, hyped, like a coach] We already built you a full marketing campaign. One offer, start to finish, built to show you exactly how we put new customers on your schedule. It's <emphasis>done</emphasis>. {No bullshit.} You say the word, we launch it.
-## 03 · The offer
-[smooth and sly, letting you in on the deal] The offer: the $79 tune-up. Low ticket. On purpose. Because it's an easy yes. A stranger books, and now you've got their name, their number, and a tech in their home. {That is the cheapest goddamn way on earth to win a new customer.} Then you upsell a repair, a replacement. One cheap visit turns into a customer for life. [building to a rally] And the offer? Interchangeable. This one's just for this proposal. Don't like it? Swap it out. We build unlimited offers and test them until we find the one that prints {fucking money}.`;
-const CLEAN={'Hard fucking work.':'Hard work.','It never fucking has.':'It never has.','No bullshit.':'No fluff.','That is the cheapest goddamn way on earth to win a new customer.':'That is the cheapest way on earth to win a new customer.','fucking money':'money'};
-const STAGES=[['Voice: Fish house voice, 15 sections','~2 min'],['Align words to audio','~40 s'],['Cut 34 clips from the vault','~1 min'],['Slides and captions','~3 min'],['Sound: scratches, drops, music bed','~20 s'],['Assemble and render 1080p','~4 min'],['QA: -14 LUFS, range 5 to 8 LU, clip gaps','~15 s']];
-const STEPS=['Use case','Brand','Reference','Clips','Voice','Script','Render'];
-const S={step:0,use:'new',brand:'canyon',explicit:true,thread:'fight_mcgregor',tab:'thread',refTab:'fb',refs:['fb1','fb4'],q:'AC tune-up',render:-1,done:false};
+const card=(cap,bg,chip,src,fx,img)=>`<div class="card" style="background:${img?`#0e0e10 url(${img}) center/cover`:G[bg]}">${chip?`<span class="chip">${esc(chip)}</span>`:''}${fx?`<span class="fx">${esc(fx)}</span>`:''}${cap?`<span class="cap">${esc(cap)}</span>`:''}${src?`<span class="src">${esc(src)}</span>`:''}</div>`;
 
-function rail(){
- $('#rail').innerHTML=STEPS.map((n,i)=>`<button type="button" data-i="${i}" class="${i===S.step?'on':''} ${i<S.step||(S.done&&i===6)?'done':''}">${i<S.step||(S.done&&i===6)?check:ring}${n}</button>`).join('')+`<div class="meta">${esc(BRANDS.find(b=>b.id===S.brand).name)} · ${S.explicit?'Explicit':'Clean'}<br>Thread: ${esc(THREADS.find(t=>t.id===S.thread).name)}<br>References: ${S.refs.length}</div>`;
-}
-function fan(){return `<div class="fan"><div class="card" style="left:0;transform:rotate(-9deg);background:${G.film}"><span class="cap">Titanic</span></div><div class="card" style="left:140px;transform:rotate(9deg);background:${G.nfl}"><span class="cap">Duolingo</span></div><div class="card" style="left:70px;top:0;z-index:2;background:${G.mma}"><span class="chip">Any brand</span><span class="cap">The king is back</span></div></div>`}
-const V={
- 0:()=>`<h2>What do you want to make?</h2><div class="choices">
-  <button type="button" class="choice ${S.use==='new'?'on':''}" data-use="new"><div class="zone">${fan()}</div><b>New pitch video ${S.use==='new'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Start from the house template. Any brand, same structure and tone, its own clips.</span></button>
-  <button type="button" class="choice ${S.use==='recut'?'on':''}" data-use="recut"><div class="zone"><div class="beats" style="transform:scale(.8)">${card('Before','film','Current','')}${card('After','mma','Re-cut','','New clips')}</div></div><b>Re-cut a brand's video ${S.use==='recut'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Keep the script and voice, reroll the clips or fix a line. Only changed lines are re-voiced.</span></button></div>`,
- 1:()=>{const b=BRANDS.find(x=>x.id===S.brand);return `<h2>Who's the pitch for?</h2><div class="zone"><div class="brandcard"><h3>${esc(b.name)}</h3><dl class="kv"><dt>Industry</dt><dd>${esc(b.ind)}</dd><dt>Area</dt><dd>${esc(b.area)}</dd><dt>Offer</dt><dd>${esc(b.offer)}</dd><dt>Towns</dt><dd>${esc(b.towns)}</dd><dt>Competitors</dt><dd>${esc(b.comp)}</dd></dl></div></div>
-  <div class="toggle"><div><b>Explicit</b><span>Swearing on, and clips tagged explicit allowed. Off swaps in the clean wording.</span></div><button type="button" class="sw" role="switch" id="exp" aria-checked="${S.explicit}" aria-label="Explicit"></button></div>
-  <div class="tray"><div class="tabs"><button type="button" class="on">Brand files</button><button type="button">From website</button></div><div class="row">${BRANDS.map(x=>`<button type="button" class="brandtile ${x.id===S.brand?'on':''}" data-brand="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.ind)}</span><span>${esc(x.offer)}</span><span>${x.explicit?'Explicit':'Clean'}</span></button>`).join('')}<button type="button" class="brandtile new">+ New brand<br><span>Paste a website and research fills it in</span></button></div></div>`},
- 2:()=>refStep(),
- 3:()=>{const t=THREADS.find(x=>x.id===S.thread);const blocked=t.tags.filter(g=>g==='explicit'&&!S.explicit);return `<h2>Pick the hero thread</h2><p class="lead">One icon runs through the landing-page section and comes back at the close. The other 22 clip slots are filled automatically.</p>
-  <div class="zone"><div class="beats">${t.beats.map(b=>card(b[0],t.bg,b[1],b[2],b[3])).join('')}</div><div class="corner">${t.tags.map(g=>`<span class="pill ${blocked.length?'warn':''}">${esc(g)}</span>`).join('')}<span class="pill">${t.used?'Used by '+esc(t.used):'Not used by any brand yet'}</span></div><button type="button" class="btn reroll" id="reroll">Reroll</button></div>
-  <div class="tray"><div class="tabs">${[['thread','Hero thread'],['slots','All 23 slots'],['vault','Vault']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}</div><div class="row">${S.tab==='thread'?THREADS.map(x=>`<button type="button" class="thumb ${x.id===S.thread?'on':''}" data-thread="${x.id}"><span class="tick">${tickSvg}</span>${card(x.beats[0][0],x.bg,'')}<small>${esc(x.name)}${x.used&&x.id!==S.thread?' · taken':''}</small></button>`).join(''):S.tab==='slots'?[['Cold open','Titanic','film'],['Hold up','Morpheus','film'],['First place','Ricky Bobby','gold'],['Lost','Nick Young','film'],['Burned money','Narcos','gold'],['Speed','Bolt 9.58','nfl']].map(s=>`<button type="button" class="thumb">${card(s[1],s[2],'')}<small>${s[0]}</small></button>`).join(''):`<div style="padding:18px;color:var(--mute);font-size:14px">Your clip folder goes here once the Drive link is in. Search by quote or by what's on screen, and each cut is confirmed once.</div>`}</div></div>`},
- 4:()=>`<h2>House voice</h2><p class="lead">One voice for every video. The delivery is the devil on your shoulder building into a Super Bowl speech.</p>
-  <div class="zone"><div class="voice"><div class="vhead"><button type="button" class="play" id="play" aria-label="Play sample"><svg id="pi" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="#ffffff"/></svg></button><div><b>Fish Audio · s3-pro · speed 1.05</b><span>Sample: sections 02 and 03 for Canyon Air, 58 s</span></div><span class="pill">Locked</span></div><div class="fig"><svg id="wave"></svg></div></div></div>
-  <div class="tray"><div class="tabs"><button type="button" class="on">Delivery by section</button></div><div class="arcs">${ARC.map(a=>`<div class="arc"><b>${a[0]}</b><i>${a[1]}</i></div>`).join('')}</div></div>`,
- 5:()=>`<h2>Turn the brand into a pitch</h2><div class="zone" style="place-items:stretch"><div class="script">${renderScript()}</div></div>
-  <div class="stats"><div class="stat"><b>0</b><span>Tone flags</span></div><div class="stat"><b>${S.explicit?35:0}</b><span>Swears</span></div><div class="stat"><b>2,251</b><span>Words</span></div><div class="stat"><b>~13:30</b><span>Run time at 167 wpm</span></div></div>`,
- 6:()=>S.done?`<h2>Ready to send</h2><div class="zone"><div class="share">${card('The king is back','mma','Canyon Air','13:31 · 1080p')}<div style="display:grid;gap:12px"><b style="font-size:18px">Canyon Air pitch is live</b><div class="link">pitch.youragency.com/canyon-air-7Kq2</div><span style="color:var(--mute);font-size:13px">Private link, hidden from search. The page has a play button and the call-to-action buttons.</span><div class="ctas"><button type="button" class="btn go">Copy link</button><button type="button" class="btn">Open share page</button><button type="button" class="btn">Download MP4</button></div></div></div></div>`:
-  `<h2>Render</h2><p class="lead">Every stage runs on our workers. Nothing reaches the client until QA passes.</p><div class="zone" style="place-items:stretch"><div class="stages">${STAGES.map((s,i)=>`<div class="stg ${i<S.render?'ok':i===S.render?'run':''}"><span class="dot">${i<S.render?tickSvg:''}</span><span>${s[0]}</span><i>${i<S.render?'Done':s[1]}</i></div>`).join('')}</div></div>`
-};
-function renderScript(){
- let t=esc(SCRIPT);
- t=t.replace(/\{([^}]*)\}/g,(m,a)=>{const raw=a.replace(/&#39;/g,"'");const c=S.explicit?a:esc(CLEAN[raw]??raw);return `<span class="sw2">${c}</span>`});
- t=t.replace(/\[([a-z][^\]]*)\]/g,'<span class="dir">[$1]</span>').replace(/&lt;(emphasis|soft)&gt;(.*?)&lt;\/\1&gt;/g,'<span class="emp">$2</span>').replace(/\((\w+)\)/g,'<span class="slot">clip: $1</span>');
- return t.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:`<p style="margin:0">${l}</p>`).join('');
-}
+/* ---------- data ---------- */
+const CHAPTERS=[[0,'01 Cold open'],[23,'02–03 Hello + the offer'],[65,'04 The team'],[111,'05 Ads'],[155,'06 Why the feed'],[205,'07 Why now'],[266,'08 Volume + diversity'],[305,'09 Social'],[394,'10 Landing pages'],[483,'11 Google'],[544,'12 Speed to lead'],[578,'13 Dashboard'],[610,'14 Competition'],[714,'15 Close']];
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const BLANK={name:'',industry:'',area:'',offer:'',towns:'',competitors:''};
+const BRANDS=[
+ {id:'canyon',explicit:true,f:{name:'Canyon Air',industry:'Heating & Cooling',area:'Temecula Valley',offer:'$79 tune-up',towns:'Temecula, Murrieta, Menifee',competitors:'All Affordable, Spring Grove Plumbing'}},
+ {id:'summit',explicit:false,f:{name:'Summit Roofing',industry:'Roofing',area:'Sample service area',offer:'Free roof inspection',towns:'Three sample towns',competitors:'Five local roofers'}}];
+const FIELDS=[['name','Business name'],['industry','Industry'],['area','Service area'],['offer','Front-end offer'],['towns','Towns (comma-separated)','full'],['competitors','Main competitors','full']];
+const RESEARCH=[['Business name','Canyon Air','Site header'],['Industry','Heating & Cooling','Services page'],['Service area','Temecula Valley','Contact page'],['Front-end offer','$79 tune-up','Specials page'],['Towns','Temecula, Murrieta, Menifee','Service-area page'],['Competitors','All Affordable (top 3 in 6 of 10 searches), Spring Grove Plumbing (3 of 10)','10 local Google searches']];
+const RSTAGES=['Read the website (home, services, contact)','Find the service area and towns','Run 10 local Google searches for competitors','Draft the brand file'];
 const ADS=[
  {id:'fb1',cap:'$79 tune-up',bg:'nfl',hook:'"Your AC is lying to you"',days:214,ver:12,fmt:'Video'},
  {id:'fb2',cap:'AC died?',bg:'mma',hook:'"Same-day or it\'s free"',days:161,ver:7,fmt:'Image'},
  {id:'fb3',cap:'No membership',bg:'space',hook:'"No contracts, no upsell games"',days:98,ver:5,fmt:'Image'},
  {id:'fb4',cap:'Tech selfie',bg:'hoop',hook:'Phone video from the van',days:76,ver:9,fmt:'UGC video'},
- {id:'fb5',cap:'Summer bill',bg:'gold',hook:'"$412 electric bill?"',days:52,ver:3,fmt:'Carousel'}
-];
+ {id:'fb5',cap:'Summer bill',bg:'gold',hook:'"$412 electric bill?"',days:52,ver:3,fmt:'Carousel'}];
 const score=a=>Math.round(a.days/2.2+a.ver*4);
+const THREADS=[
+ {id:'fight_mcgregor',name:'McGregor',bg:'mma',tags:['violence'],used:'Canyon Air',cuts:[1,1,1],beats:[['No left hook','Setup','McGregor vs Aldo, 13 seconds','Rewind + scratch'],['The king is back','Payoff','"Surprise, surprise"'],['Here to take over','Callback','Press conference']]},
+ {id:'kitchen_ramsay',name:'Ramsay',bg:'chef',tags:['explicit'],used:'',cuts:[1,0,1],beats:[['No plate','Setup','Wellington on the floor','Slow-mo'],['Finally, some good food','Payoff','Hell\'s Kitchen'],['Shut it down','Callback','Kitchen Nightmares']]},
+ {id:'hoops_jordan',name:'Jordan',bg:'hoop',tags:[],used:'Summit Roofing',cuts:[1,1,1],beats:[['No rim','Setup','In the air, somebody stole the rim','Freeze'],['The shrug','Payoff','1992 Finals'],['I took that personally','Callback','Hall of Fame speech']]},
+ {id:'launch_spacex',name:'SpaceX',bg:'space',tags:[],used:'',cuts:[0,0,0],beats:[['Nowhere to land','Setup','Booster explosions','Rewind'],['Double landing','Payoff','Falcon Heavy side boosters'],['Liftoff','Callback','Apollo 11']]},
+ {id:'football_original',name:'Football',bg:'nfl',tags:[],used:'',cuts:[1,1,1],beats:[['No receivers','Setup','Pro Bowl QB, nobody open','Scratch'],['One hand','Payoff','Odell\'s catch'],['Lights out','Callback','Ray Lewis pregame']]}];
+const SLOTS=[["Cold-open montage","Titanic / atomic bomb / iPhone → Duolingo",1],["Here's the play","Ocean's Eleven: Danny walking the crew through the vault model",1],["Seven AI agents","The Magnificent Seven: the seven riding in",1],["The price climbs","Auction house: paddles flying, auctioneer speeding up",1],["Same house, different feeds","Generated split screen of the same couple's phones",0],["Hold up","The Matrix: Morpheus leaning in",1],["First, the internet","Today Show, 1994: 'What is internet, anyway?'",1],["Then the iPhone","Steve Ballmer laughing at the iPhone",1],["A stupid number of zeros","DuckTales: Scrooge diving into the money bin",1],["Every business will use AI","Star Trek: the Borg, 'Resistance is futile'",1],["Somebody gets there first","Talladega Nights: 'If you ain't first, you're last'",1],["Losers get cut","The Apprentice: 'You're fired'",1],["Ad and page don't match","Confused Nick Young meme",1],["Burned its money","Narcos: Pablo burning cash",1],["Hero thread","(picked above)",-1],["Meta's watching","Lord of the Rings: the Eye of Sauron",1],["Agency fees","SpongeBob: Mr. Krabs, 'Money!'",1],["Speed to lead","Usain Bolt's 9.58, side-on tracking",1],["A lead is hot iron","Slow-mo blacksmith hammer, sparks",0],["The agent follows up","Adele's 'Hello', the flip phone",1],["Booked jobs","Jerry Maguire: 'Show me the money!'",1],["Competitors absent","Empty dark field, crickets",1],["The close","The Canyon Air original",1]];
+const ARC=[['01 Cold open','smooth, sly, like the devil on your shoulder, <em>building to hype</em>'],['02 Hello','smooth and close, in the owner\'s ear, then <em>picking up, hyped</em>'],['03 The offer','smooth and sly, letting you in on the deal, then <em>building to a rally</em>'],['04 The team','smooth and sly, a secret weapon'],['05 Ads','smooth, grinning, <em>hyped to show it off</em>'],['06 Why the feed','smooth and knowing, how the game really works'],['07 Why now','slower, quiet, dead serious, then <em>rallying before kickoff</em>'],['08 Volume','<em>hyped, drawing up the winning play</em>'],['09 Social','smooth and amused, then <em>building hype</em>'],['10 Landing pages','sly and confident, then <em>rallying</em>'],['11 Google','smooth and close, the long game'],['12 Speed to lead','<em>hyped, two-minute warning</em>'],['13 Dashboard','smooth, cool and certain'],['14 Competition','sly and amused, then <em>firing up the team</em>'],['15 Close','<em>big locker-room rally</em>, then a knowing grin']];
+const SCRIPT=`## 02 · Hello, {brand}
+[smooth and close, talking right into the owner's ear] Alright, {brand}. <soft>Listen.</soft> You keep the whole {area} comfortable. That's real work. {{Hard fucking work.|Hard work.}} But great work doesn't sell itself. {{It never fucking has.|It never has.}} So here's the play. [picking up, hyped, like a coach] We already built you a full marketing campaign. One offer, start to finish, built to show you exactly how we put new customers on your schedule. It's <emphasis>done</emphasis>. {{No bullshit.|No fluff.}} You say the word, we launch it.
+## 03 · The offer
+[smooth and sly, letting you in on the deal] The offer: the {offer}. Low ticket. On purpose. Because it's an easy yes. A stranger books, and now you've got their name, their number, and a tech in their home. {{That is the cheapest goddamn way on earth to win a new customer.|That is the cheapest way on earth to win a new customer.}} Then you upsell a repair, a replacement. One cheap visit turns into a customer for life. [building to a rally] And the offer? Interchangeable. This one's just for this proposal. Don't like it? Swap it out. We build unlimited offers and test them until we find the one that prints {{fucking money|money}}.`;
+const HEDGES=["might","maybe","perhaps","potentially","possibly","hopefully","somewhat","we think","we believe","we feel","we'd love","feel free","just wanted","could help","may help","solutions","leverage","synergy","seamless","robust"];
+const LOUD=/<forceful>|\[[^\]]*\b(angry|yell\w*|shout\w*|scream\w*|aggressive|intense|loud)\b[^\]]*\]/gi;
+const STAGES=[['Voice: 15 sections in the house voice','~2 min'],['Line up every word with the audio','~40 s'],['Cut the clips from the vault','~1 min'],['Slides and captions','~3 min'],['Sound: scratches, drops, music bed','~20 s'],['Render 1080×1920','~4 min'],['QA checks','~15 s']];
+const QA=[['Loudness','−14.0 LUFS','−14 ±1'],['True peak','−1.3 dBTP','≤ −1.0'],['Loudness range','6.9 LU','5 to 8'],['Longest gap between clips','41 s','≤ 45 s'],['Clips over a slide with numbers','0','0'],['Picks without an approved cut','0','0'],['Tone flags','0','0']];
+const STEPS=['Use case','Brand','Reference','Clips','Voice','Script','Render'];
+
+/* ---------- how it works, one per step ---------- */
+const HOW=[
+ ['Use case',[['Makes','A project: the brand file, template version, clip picks, script and voice cache. Every later step reads and writes this one record.'],['Re-cut','Opens the brand\'s last project. Only lines whose text or direction changed are re-voiced (cache key: voice, model, speed, direction, sentence), so a clip swap costs no voice credits.'],['Time and cost','None.']]],
+ ['Brand',[['Brand files','Saved brands, validated against the brand-file schema. Edits here save back to the brand file, not to a one-off copy.'],['From website','A worker fetches the home, services and contact pages. An LLM pulls out the name, industry, area and offer, each with its source page. A SERP API (DataForSEO or SerpAPI) runs 10 local searches built from the offer and towns, and competitors are ranked by how often they appear in the top 3.'],['Gate','The director ticks "Research looks right" before Continue unlocks. Nothing invented goes into a pitch.'],['Time and cost','About 1 to 2 minutes, roughly $0.10 to $0.30 a brand (estimate).'],['If it fails','The site blocks fetching: fill the form by hand. No competitor found: the competition section falls back to its default line.']]],
+ ['Reference',[['Format','The house template is locked: the Canyon Air cut sets the structure, pacing, captions and clip rhythm for every brand. It is shown here as the reference.'],['Facebook Ad Library','Meta\'s official API does not return US commercial ads, so search runs through an Apify Ad Library actor: keyword, country, active only. It pulls up to 50 ads with start date, version count and media. Media is copied to our storage at once, because Meta\'s links expire. Rank = days running ÷ 2.2 + 4 × versions.'],['Makes','Up to 3 picked ads. An LLM summarises each hook, offer and format into draft lines for the ads and competition sections, and their stills go on slides 05 and 14.'],['Uploads','Same use, for ads the director already has (MP4, JPG or PNG).'],['Time and cost','30 to 60 seconds, about $0.01 to $0.10 a search.'],['If it fails','The step is optional: zero results or a scraper outage never blocks a video.'],['Decision','Scraping the public Ad Library may conflict with Meta\'s terms. Needs a yes before launch.']]],
+ ['Clips',[['Picker','Already built (build.py). Drops clips the brand excludes, never repeats a film or show in one video, takes the variant the fewest other brands have used, seeded per brand so rebuilds are stable. Pins override.'],['Cuts','Every variant needs an approved cut in the vault (in and out points, 9:16 crop, effect preset), confirmed once by a person and reused forever.'],['Missing cut','The picker swaps to the next eligible variant that has a cut. If none has one, the slot goes to the cut queue and Render waits.'],['Time and cost','Instant. Free.']]],
+ ['Voice',[['Engine','Fish Audio, model s3-pro, voice 2a43b7f8…, speed 1.05, English. One call per sentence, each starting with the direction active at that point, cached by hash.'],['Name test','One short call (about 20 credits) so the director hears the brand name before the full read.'],['Timing','faster-whisper lines every word up with the audio on our workers. Those timings drive captions, slide reveals and clip cues.'],['Time and cost','About 2 minutes in parallel. About 11,100 credits for a full read (1 per byte). A re-cut costs only the changed lines.'],['If it fails','Voice renamed or removed on Fish: stop with an error, never fall back to another voice. One sentence fails: retry once, then flag it.']]],
+ ['Script',[['Fill','The template plus the brand file (build.py). An LLM writes only the four free-text fields, using the TONE.md prompt and the approved research.'],['Tone check','Live: hedge words, sentences over 22 words, shouty delivery tags. Generate stays locked until there are no flags.'],['Explicit','[[explicit|clean]] markers resolve from the brand setting.'],['Saves','Edits save to the brand file, so a re-cut keeps them.']]],
+ ['Render',[['Engine','Remotion on Lambda. timeline.json comes from the word timings plus clip cues. 15 slide templates are built once, clips are cut by ffmpeg from the vault (cached by hash), then captions, sound effects and a music bed.'],['QA','Loudness −14 LUFS, true peak ≤ −1 dBTP, loudness range 5 to 8 LU, ≤ 45 s between clips, no clip over a numbers slide, no missing cut, zero tone flags. Any fail stops the job and names the step to fix.'],['Review','The director watches the cut. Approve creates the share link (tokened, hidden from search, with the call-to-action buttons). Send back returns to the step that needs fixing.'],['Time and cost','About 6 to 10 minutes. Render under $2 (estimate, measure in milestone 1) plus voice credits.']]]];
+
+/* ---------- state ---------- */
+const S={step:0,use:'new',brandId:'canyon',f:{...BRANDS[0].f},explicit:true,bTab:'files',url:'',rs:-1,rok:false,
+ refTab:'house',refs:[],q:'AC tune-up',fb:'done',ups:[],thread:'fight_mcgregor',cTab:'thread',text:null,sTab:'preview',render:'idle',ri:0,how:false};
+
+/* ---------- helpers ---------- */
+const brandName=()=>S.f.name||'New brand';
+const missingFields=()=>FIELDS.filter(([k])=>!S.f[k].trim()).map(([,l])=>l);
+const threadOk=t=>S.explicit||!t.tags.includes('explicit');
+function baseText(){return SCRIPT.replace(/\{\{([^|]*)\|([^}]*)\}\}/g,(m,a,b)=>S.explicit?a:b).replace(/\{brand\}/g,S.f.name||'your business').replace(/\{area\}/g,S.f.area||'area').replace(/\{offer\}/g,S.f.offer||'offer');}
+const curText=()=>S.text??baseText();
+function flags(t){const out=[];let sec='';
+ for(const line of t.split('\n')){if(line.startsWith('## ')){sec=line.slice(3);continue}
+  for(const m of line.matchAll(LOUD))out.push([sec,`Shouty delivery tag ${m[0]}`]);
+  const plain=line.replace(/\[[^\]]*\]/g,'').replace(/<\/?\w+>/g,'');const low=plain.toLowerCase();
+  for(const h of HEDGES)if(new RegExp(`\\b${h.replace(/'/g,"'")}\\b`).test(low))out.push([sec,`Hedge word "${h}"`]);
+  for(const s of plain.split(/(?<=[.?!])\s+/)){const n=s.trim().split(/\s+/).filter(Boolean).length;if(n>22)out.push([sec,`${n}-word sentence: "${s.trim().slice(0,50)}…"`])}}
+ return out;}
+function blockReason(){
+ if(S.step===1){if(S.bTab==='web'&&S.rs>=0&&!S.rok)return 'Tick "Research looks right" to continue';const m=missingFields();if(m.length)return `Fill in: ${m.join(', ')}`;}
+ if(S.step===3){const t=THREADS.find(x=>x.id===S.thread);if(!threadOk(t))return 'This thread is tagged explicit and the brand is clean. Pick another';}
+ if(S.step===5){const n=flags(curText()).length;if(n)return `Fix ${n} tone flag${n>1?'s':''} first`;}
+ return '';}
+
+/* ---------- views ---------- */
+function rail(){
+ $('#rail').innerHTML=STEPS.map((n,i)=>{const done=i<S.step||(i===6&&S.render==='shared');return `<button type="button" data-i="${i}" class="${i===S.step?'on':''} ${done?'done':''}">${done?check:ring}${n}</button>`}).join('')
+ +`<div class="meta">${esc(brandName())} · ${S.explicit?'Explicit':'Clean'}<br>Thread: ${esc(THREADS.find(t=>t.id===S.thread).name)}<br>References: ${S.refs.length+S.ups.length}<br><br>Prototype with sample data</div>`;}
+function fan(){return `<div class="fan"><div class="card" style="left:0;transform:rotate(-9deg);background:#0e0e10 url(frames/f05.jpg) center/cover"></div><div class="card" style="left:140px;transform:rotate(9deg);background:#0e0e10 url(frames/f10.jpg) center/cover"></div><div class="card" style="left:70px;top:0;z-index:2;background:#0e0e10 url(frames/f01.jpg) center/cover"><span class="chip">House template</span></div></div>`}
+const V={
+ 0:()=>`<h2>What do you want to make?</h2><div class="choices">
+  <button type="button" class="choice ${S.use==='new'?'on':''}" data-use="new"><div class="zone">${fan()}</div><b>New pitch video ${S.use==='new'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Start from the house template. Any brand gets the same structure and tone, with its own clips.</span></button>
+  <button type="button" class="choice ${S.use==='recut'?'on':''}" data-use="recut"><div class="zone"><div class="beats" style="transform:scale(.8)">${card('Before','film','Current','')}${card('After','mma','Re-cut','','New clips')}</div></div><b>Re-cut a brand's video ${S.use==='recut'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Keep the script and voice, reroll clips or fix a line. Only changed lines are re-voiced.</span></button></div>`,
+ 1:()=>{
+  const form=`<div class="form">${FIELDS.map(([k,l,full])=>`<label class="fld ${full?'full':''} ${S.f[k].trim()?'':'bad'}">${l}<input id="f_${k}" data-f="${k}" value="${esc(S.f[k])}" autocomplete="off"></label>`).join('')}</div>`;
+  let tray='';
+  if(S.bTab==='files')tray=`<div class="row">${BRANDS.filter(()=>true).map(x=>`<button type="button" class="brandtile ${x.id===S.brandId?'on':''}" data-brand="${x.id}"><b>${esc(x.f.name)}</b><span>${esc(x.f.industry)}</span><span>${esc(x.f.offer)}</span><span>${x.explicit?'Explicit':'Clean'}</span></button>`).join('')}${S.use==='new'?`<button type="button" class="brandtile new" data-brand="new">+ New brand<br><span>Start blank, or use From website</span></button>`:''}</div>`;
+  else tray=`<div class="urlbar"><input id="url" placeholder="https://their-website.com" value="${esc(S.url)}" aria-label="Website address" inputmode="url"><button type="button" class="btn go" id="research" ${S.rs>=0&&S.rs<RSTAGES.length?'disabled':''}>Research</button></div>
+   ${S.rs>=0?`<div class="stages" style="margin-top:10px">${RSTAGES.map((s,i)=>`<div class="stg ${i<S.rs?'ok':i===S.rs?'run':''}"><span class="dot">${i<S.rs?tickSvg:''}</span><span>${s}</span><i>${i<S.rs?'Done':''}</i></div>`).join('')}</div>`:''}
+   ${S.rs>=RSTAGES.length?`<table class="rtab" style="margin-top:10px"><tr><th>Fact</th><th>Found</th><th>Source</th></tr>${RESEARCH.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join('')}</table><label class="check"><input type="checkbox" id="rok" ${S.rok?'checked':''}> Research looks right</label>`:''}
+   <p class="fine">Sample: research always returns the Canyon Air facts in this prototype.</p>`;
+  return `<h2>Who's the pitch for?</h2><div class="zone">${form}</div>
+  <div class="toggle"><div><b>Explicit</b><span>Swearing on, and clips tagged explicit allowed. Off swaps in the clean wording.</span></div><button type="button" class="sw" role="switch" id="exp" aria-checked="${S.explicit}" aria-label="Explicit"></button></div>
+  <div class="tray"><div class="tabs">${[['files','Brand files'],['web','From website']].map(([k,n])=>`<button type="button" data-btab="${k}" class="${S.bTab===k?'on':''}">${n}</button>`).join('')}</div>${tray}</div>`},
+ 2:()=>refStep(),
+ 3:()=>{const t=THREADS.find(x=>x.id===S.thread);const ready=t.cuts.filter(Boolean).length;
+  const cutPill=ready===3?'<span class="pill">3 of 3 cuts ready</span>':ready===0?'<span class="pill warn">No cuts yet: goes to the cut queue</span>':`<span class="pill warn">${3-ready} cut missing: swaps to the next ready variant</span>`;
+  let tray='';
+  if(S.cTab==='thread')tray=`<div class="row">${THREADS.map(x=>`<button type="button" class="thumb ${x.id===S.thread?'on':''}" data-thread="${x.id}"><span class="tick">${tickSvg}</span>${card(x.beats[0][0],x.bg,threadOk(x)?'':'Clean brand')}<small>${esc(x.name)}${x.used&&x.used!==brandName()?' · taken':''} · ${x.cuts.filter(Boolean).length}/3 cuts</small></button>`).join('')}</div>`;
+  else if(S.cTab==='slots')tray=`<div class="scrollbox"><table class="slots">${SLOTS.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[2]===-1?t.name+' (above)':s[1])}</td><td>${s[2]===-1?'':s[2]?'<span class="cutok">Cut ready</span>':'<span class="need">Needs cut</span>'}</td></tr>`).join('')}</table></div><p class="fine">Two picks need a cut. Each swaps to its next ready variant, or waits in the cut queue.</p>`;
+  else tray=`<div style="padding:14px 6px;display:grid;gap:8px;font-size:14px"><b>Vault not connected</b><span style="color:var(--mute)">Waiting on the Drive folder link. Once it's connected, every file is indexed: shots split, dialogue transcribed, each shot described. Search by quote ("surprise surprise") or by what's on screen. A person confirms each cut once, then it's reused by every brand.</span><span><button type="button" class="btn" disabled>Connect Drive folder</button></span></div>`;
+  return `<h2>Pick the hero thread</h2><p class="lead">One icon runs through the landing-page section and comes back at the close. The other 22 clip slots are filled automatically.</p>
+  <div class="zone"><div class="beats">${t.beats.map((b,i)=>card(b[0],t.bg,b[1],(t.cuts[i]?'':'Needs cut · ')+b[2],b[3])).join('')}</div><div class="corner">${t.tags.map(g=>`<span class="pill ${!threadOk(t)&&g==='explicit'?'warn':''}">${esc(g)}</span>`).join('')}${cutPill}</div><button type="button" class="btn reroll" id="reroll">Reroll</button></div>
+  <div class="tray"><div class="tabs">${[['thread','Hero thread'],['slots','All 23 slots'],['vault','Vault']].map(([k,n])=>`<button type="button" data-ctab="${k}" class="${S.cTab===k?'on':''}">${n}</button>`).join('')}</div>${tray}</div>`},
+ 4:()=>`<h2>House voice</h2><p class="lead">One voice for every video. The delivery is the devil on your shoulder building into a Super Bowl speech.</p>
+  <div class="zone"><div class="voice"><div class="vhead"><button type="button" class="play" id="play" aria-label="Play sample"><svg id="pi" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="#ffffff"/></svg></button><div><b>Fish Audio · s3-pro · speed 1.05</b><span>Sample: sections 02 and 03 for Canyon Air, 58 s</span></div><span class="pill">Locked</span></div><div class="fig"><svg id="wave"></svg></div>
+  <div class="urlbar"><input id="say" value="${esc(S.f.name)}" aria-label="Brand name as spoken"><button type="button" class="btn" id="saytest">Test the name</button></div><p class="fine" style="margin:0">Plays the opening line. Live, this is one short Fish call (about 20 credits). If the name sounds wrong, respell it here, e.g. "Canyon, Air".</p></div></div>
+  <div class="tray"><div class="tabs"><button type="button" class="on">Delivery by section</button></div><div class="arcs">${ARC.map(a=>`<div class="arc"><b>${a[0]}</b><i>${a[1]}</i></div>`).join('')}</div></div>`,
+ 5:()=>{const t=curText();return `<h2>Turn the brand into a pitch</h2><p class="lead">Showing sections 02 and 03 of 15.${S.use==='recut'?' Unchanged lines keep their audio.':''}</p>
+  <div class="tabs" style="margin:0">${[['preview','Preview'],['edit','Edit']].map(([k,n])=>`<button type="button" data-stab="${k}" class="${S.sTab===k?'on':''}">${n}</button>`).join('')}<button type="button" id="resetscript" style="margin-left:auto" class="howbtn">Reset to template</button></div>
+  ${S.sTab==='edit'?`<textarea class="ed" id="ed" spellcheck="true" aria-label="Script">${esc(t)}</textarea>`:`<div class="zone" style="place-items:stretch"><div class="script">${renderScript(t)}</div></div>`}
+  <div id="flagbox">${flagHtml(t)}</div>
+  <div class="stats"><div class="stat"><b>${S.explicit?35:0}</b><span>Swears, full script</span></div><div class="stat"><b>2,251</b><span>Words, full script</span></div><div class="stat"><b>~13:30</b><span>Run time at 167 wpm</span></div></div>`},
+ 6:()=>{
+  if(S.render==='shared')return `<h2>Ready to send</h2><div class="zone"><div class="share">${card('','', esc(brandName()),'13:31 · 1080×1920','', 'poster.jpg')}<div style="display:grid;gap:12px"><b style="font-size:18px">${esc(brandName())} pitch is live</b><div class="link">pitch.youragency.com/${esc((S.f.name||'brand').toLowerCase().replace(/[^a-z0-9]+/g,'-'))}-7Kq2</div><span style="color:var(--mute);font-size:13px">Private link, hidden from search. The page has the video and the call-to-action buttons.</span><div class="ctas"><button type="button" class="btn go" id="copy">Copy link</button><button type="button" class="btn">Download MP4</button></div></div></div></div>`;
+  if(S.render==='review')return `<h2>Review the cut</h2><p class="lead">Nothing goes to the client until you approve it.</p><div class="zone" style="place-items:stretch"><div class="review"><video src="house.mp4" poster="poster.jpg" controls playsinline preload="none" style="width:150px;border-radius:12px;background:#0e0e10"></video><div style="display:grid;gap:10px"><table class="qa">${QA.map(q=>`<tr><td>${q[0]}</td><td><b>${q[1]}</b></td><td style="color:var(--mute)">${q[2]}</td></tr>`).join('')}</table><span class="fine" style="margin:0">QA passed. The player shows the house template as a stand-in for the new render.</span><div class="ctas"><button type="button" class="btn" id="sendback">Send back</button></div></div></div></div>`;
+  return `<h2>Render</h2><p class="lead">Every stage runs on our workers. Any QA failure stops the job and names the step to fix.</p><div class="zone" style="place-items:stretch"><div class="stages">${STAGES.map((s,i)=>`<div class="stg ${S.render==='running'?(i<S.ri?'ok':i===S.ri?'run':''):''}"><span class="dot">${S.render==='running'&&i<S.ri?tickSvg:''}</span><span>${s[0]}</span><i>${S.render==='running'&&i<S.ri?'Done':s[1]}</i></div>`).join('')}</div></div>`}
+};
 function refStep(){
  const sel=ADS.filter(a=>S.refs.includes(a.id));
- const top=sel.length&&S.refTab!=='house'?`<div class="beats eq">${sel.map(a=>card(a.cap,a.bg,'Running '+a.days+' days','',a.ver+' versions')).join('')}</div><div class="corner"><span class="pill">${sel.length} of 3 picked</span><span class="pill">Feeds the ads and competition sections</span></div>`:
-  `<div class="beats">${card('The king is back','mma','House template','Canyon Air original, 13:30')}</div><div class="corner"><span class="pill">Pacing, captions and clip rhythm from the original cut</span></div>`;
+ let top;
+ if(S.refTab==='house')top=`<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;width:100%;align-items:start" class="hstack"><video id="hv" src="house.mp4" poster="poster.jpg" controls playsinline preload="metadata" style="width:min(200px,38vw);aspect-ratio:9/16;border-radius:14px;background:#0e0e10;box-shadow:0 10px 30px rgb(14 14 16 / .18)"></video><div style="display:grid;gap:8px"><b>House template · Canyon Air original</b><span style="font-size:13px;color:var(--mute)">12:17 · 15 sections · locked format. Every brand gets this structure, pacing, caption style and clip rhythm.</span><div class="arcs" style="max-height:300px">${CHAPTERS.map((c,i)=>`<button type="button" class="arc" data-seek="${c[0]}" style="grid-template-columns:28px 44px minmax(0,1fr);align-items:center;text-align:left;cursor:pointer;padding:5px 10px"><span style="width:28px;aspect-ratio:9/16;border-radius:6px;background:#0e0e10 url(frames/f${String(i+1).padStart(2,'0')}.jpg) center/cover"></span><i>${fmt(c[0])}</i><b>${c[1]}</b></button>`).join('')}</div></div></div>`;
+ else if(sel.length||S.ups.length)top=`<div class="beats eq">${sel.map(a=>card(a.cap,a.bg,'Running '+a.days+' days','',a.ver+' versions')).join('')}${S.ups.map(u=>card('Upload','film','Your file',u)).join('')}</div><div class="corner"><span class="pill">${sel.length+S.ups.length} of 3 picked</span><span class="pill">Feeds the ads and competition sections</span></div>`;
+ else top=`<div class="empty"><b>No market references yet</b>Optional. Pick up to 3 ads that are already working in this market. They become proof in the ads and competition sections.</div>`;
  let tray='';
  if(S.refTab==='fb'){const list=[...ADS].sort((a,b)=>score(b)-score(a));
-  tray=`<div class="fbbar"><label class="fbq"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="fbq" value="${esc(S.q)}" aria-label="Search the Facebook Ad Library"></label><span class="pill">United States</span><span class="pill">Active only</span><span class="pill">Ranked: days running + versions</span></div>
-  <div class="row">${list.map((a,i)=>`<button type="button" class="thumb ${S.refs.includes(a.id)?'on':''}" data-ad="${a.id}"><span class="tick">${tickSvg}</span>${card(a.cap,a.bg,i<2?'Top':a.fmt)}<small><b style="color:var(--ink)">${a.days} days</b> · ${a.ver} versions<br>${esc(a.hook)}</small></button>`).join('')}</div>
-  <p class="fine">Sample results. Meta doesn't publish spend or results for commercial ads, so ads are ranked by how long they've stayed active and how many versions the advertiser runs.</p>`;}
- else if(S.refTab==='house')tray=`<div class="row"><button type="button" class="thumb on"><span class="tick">${tickSvg}</span>${card('The king is back','mma','')}<small>Canyon Air original</small></button></div>`;
- else tray=`<div style="padding:18px;color:var(--mute);font-size:14px">Drop a video or paste a link. We measure its pacing, captions and cut rhythm and use it as the style reference.</div>`;
- return `<h2>Select reference</h2><p class="lead">The house template sets the format. Add what's already working in this brand's market.</p><div class="zone">${top}</div>
-  <div class="tray"><div class="tabs">${[['house','House template'],['uploads','Uploads'],['fb','Facebook Ad Library']].map(([k,n])=>`<button type="button" data-rtab="${k}" class="${S.refTab===k?'on':''}">${n}</button>`).join('')}</div>${tray}</div>`;
+  tray=`<div class="fbbar"><label class="fbq"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="fbq" value="${esc(S.q)}" aria-label="Search the Facebook Ad Library"></label><button type="button" class="btn" id="fbgo">Search</button><span class="pill">United States</span><span class="pill">Active only</span></div>
+  ${S.fb==='loading'?`<div class="stg run" style="max-width:420px"><span class="dot"></span><span>Searching active ads for "${esc(S.q)}"…</span><i></i></div>`:`<div class="row">${list.map((a,i)=>`<button type="button" class="thumb ${S.refs.includes(a.id)?'on':''}" data-ad="${a.id}"><span class="tick">${tickSvg}</span>${card(a.cap,a.bg,i<2?'Top':a.fmt)}<small><b style="color:var(--ink)">${a.days} days</b> · ${a.ver} versions<br>${esc(a.hook)}</small></button>`).join('')}</div>`}
+  <p class="fine">Sample results. Ranked by days running and live versions, because Meta doesn't publish spend or results for commercial ads.</p>`;}
+ else if(S.refTab==='uploads')tray=`<label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose files<input type="file" id="upl" accept="video/mp4,image/jpeg,image/png" multiple hidden></label> <span class="fine">MP4, JPG or PNG. Up to 3 references in total.</span>${S.ups.length?`<div class="row" style="margin-top:10px">${S.ups.map((u,i)=>`<span class="pill">${esc(u)} <button type="button" data-unup="${i}" aria-label="Remove ${esc(u)}" style="border:0;background:none;padding:0 2px">×</button></span>`).join('')}</div>`:''}`;
+ else tray=`<p class="fine" style="margin:0">Click a section to jump to it. The format is locked. Facebook Ad Library and Uploads add market proof on top of it.</p>`;
+ return `<h2>Select reference</h2><div class="zone">${top}</div>
+  <div class="tray"><div class="tabs">${[['house','House template'],['fb','Facebook Ad Library'],['uploads','Uploads']].map(([k,n])=>`<button type="button" data-rtab="${k}" class="${S.refTab===k?'on':''}">${n}</button>`).join('')}</div>${tray}</div>`;
 }
-let timer=null;
+function renderScript(t){
+ let h=esc(t);
+ h=h.replace(/\[([a-z][^\]]*)\]/g,'<span class="dir">[$1]</span>').replace(/&lt;(emphasis|soft|slow)&gt;(.*?)&lt;\/\1&gt;/g,'<span class="emp">$2</span>');
+ if(S.explicit)h=h.replace(/\b(fucking|fuck|bullshit|goddamn|shit)\b/gi,'<span class="sw2">$1</span>');
+ return h.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:`<p style="margin:0">${l}</p>`).join('');
+}
+function flagHtml(t){const f=flags(t);return f.length?`<div class="flags">${f.map(x=>`<div class="flag"><b>${esc(x[0].split(' · ')[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`:`<span class="clean">Tone check: no flags</span>`;}
+function howHtml(){const [t,rows]=HOW[S.step];return `<div class="how" id="howbox"><h3>How it works: ${t}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`;}
+
+/* ---------- render loop ---------- */
+let timer=null,rtimer=null;
+function footer(){
+ const n=$('#next'),why=blockReason();
+ $('#back').disabled=S.step===0||S.render==='running';
+ n.textContent=S.step===5?'Generate video':S.step===6?({idle:'Start render',running:'Rendering…',review:'Approve and create link',shared:'New video'})[S.render]:'Continue';
+ n.disabled=!!why||(S.step===6&&S.render==='running');
+ $('#note').textContent=why;
+ $('#how').setAttribute('aria-expanded',S.how);$('#how').textContent=S.how?'Hide how it works':'How it works';
+}
 function render(){
- rail();$('#main').innerHTML=V[S.step]();
- $('#back').disabled=S.step===0;
- const n=$('#next');
- n.textContent=S.step===5?'Generate video':S.step===6?(S.done?'New video':S.render>=0?'Rendering…':'Start render'):'Continue';
- n.disabled=S.step===6&&S.render>=0&&!S.done;
+ rail();$('#main').innerHTML=V[S.step]()+(S.how?howHtml():'');footer();
  if(S.step===4)drawWave();
 }
-function go(i){S.step=Math.max(0,Math.min(6,i));if(S.step!==4)stopAudio();render();}
-function runRender(){S.render=0;render();clearInterval(timer);timer=setInterval(()=>{S.render++;if(S.render>=STAGES.length){clearInterval(timer);S.done=true;}render();},700);}
-const aud=$('#aud');
-function stopAudio(){aud.pause();}
-let ro=null;
+function go(i){S.step=Math.max(0,Math.min(6,i));aud.pause();render();$('#main').scrollTop=0;}
+function runRender(){S.render='running';S.ri=0;render();clearInterval(timer);timer=setInterval(()=>{S.ri++;if(S.ri>=STAGES.length){clearInterval(timer);S.render='review';}render();},650);}
+function runResearch(){S.rs=0;S.rok=false;render();clearInterval(rtimer);rtimer=setInterval(()=>{S.rs++;if(S.rs>=RSTAGES.length){clearInterval(rtimer);S.f={...BRANDS[0].f};S.brandId='web';}render();},700);}
+
+/* ---------- audio + wave ---------- */
+const aud=$('#aud');let stopAt=null,ro=null;
+function setIcon(playing){const pi=$('#pi');if(pi)pi.innerHTML=playing?'<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" fill="#ffffff"/>':'<path d="M6 3.5v13l11-6.5z" fill="#ffffff"/>';}
 function drawWave(){
  const s=$('#wave');if(!s)return;
  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=Math.floor(W/5);let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
-  const env=x=>{const beats=[[0,.38,.35,.75],[.38,.62,.4,.8],[.62,1,.45,1]];for(const[a,b,lo,hi]of beats)if(x<b){const t=(x-a)/(b-a);return lo+(hi-lo)*t*t}return 1};
+  const env=x=>{for(const[a,b,lo,hi]of[[0,.38,.35,.75],[.38,.62,.4,.8],[.62,1,.45,1]])if(x<b){const t=(x-a)/(b-a);return lo+(hi-lo)*t*t}return 1};
   const p=aud.duration?aud.currentTime/aud.duration:0;let bars='';
-  for(let i=0;i<n;i++){const x=i/n,h=Math.max(3,(H-34)*env(x)*(.45+.55*r()));bars+=`<rect x="${i*5}" y="${(H-24-h)/2}" width="3" height="${h}" rx="1.5" fill="${x<=p?'var(--acc)':'#e2e0ee'}"/>`}
-  const lab=[[.02,'smooth, close'],[.3,'coach'],[.4,'sly'],[.66,'rally']];
-  s.innerHTML=bars+lab.map(([x,t])=>`<text x="${Math.min(x*W,W-50)}" y="${H-4}" fill="#69686d" font-size="12">${t}</text>`).join('');};
+  for(let i=0;i<n;i++){const x=i/n,h=Math.max(3,(H-34)*env(x)*(.45+.55*r()));bars+=`<rect x="${i*5}" y="${(H-24-h)/2}" width="3" height="${h}" rx="1.5" fill="${x<=p?'#7d3bee':'#e2e0ee'}"/>`}
+  s.innerHTML=bars+[[.02,'smooth, close'],[.3,'coach'],[.4,'sly'],[.66,'rally']].map(([x,t])=>`<text x="${Math.min(x*W,W-50)}" y="${H-4}" fill="#69686d" font-size="12">${t}</text>`).join('');};
  if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();s._d=draw;
 }
-aud.addEventListener('timeupdate',()=>{const s=$('#wave');s&&s._d&&s._d();});
-aud.addEventListener('ended',()=>{const pi=$('#pi');if(pi)pi.innerHTML='<path d="M6 3.5v13l11-6.5z" fill="#ffffff"/>';});
+aud.addEventListener('timeupdate',()=>{const s=$('#wave');s&&s._d&&s._d();if(stopAt!==null&&aud.currentTime>=stopAt){aud.pause();stopAt=null;setIcon(false);}});
+aud.addEventListener('ended',()=>setIcon(false));
+
+/* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.i!==undefined)return go(+t.dataset.i);
- if(t.dataset.use){S.use=t.dataset.use;return render();}
- if(t.dataset.brand){const b=BRANDS.find(x=>x.id===t.dataset.brand);S.brand=b.id;S.explicit=b.explicit;S.thread=b.id==='summit'?'hoops_jordan':'fight_mcgregor';return render();}
- if(t.id==='exp'){S.explicit=!S.explicit;return render();}
- if(t.dataset.thread){S.thread=t.dataset.thread;return render();}
- if(t.dataset.tab){S.tab=t.dataset.tab;return render();}
- if(t.dataset.rtab){S.refTab=t.dataset.rtab;return render();}
- if(t.dataset.ad){const id=t.dataset.ad;S.refs=S.refs.includes(id)?S.refs.filter(x=>x!==id):[...S.refs,id].slice(-3);return render();}
- if(t.id==='reroll'){const free=THREADS.filter(x=>!x.used&&x.id!==S.thread&&(S.explicit||!x.tags.includes('explicit')));S.thread=(free[0]||THREADS[0]).id;return render();}
- if(t.id==='play'){const pi=$('#pi');if(aud.paused){aud.play().then(()=>{pi.innerHTML='<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" fill="#ffffff"/>'}).catch(()=>{});}else{aud.pause();pi.innerHTML='<path d="M6 3.5v13l11-6.5z" fill="#ffffff"/>';}return;}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.i!==undefined)return go(+d.i);
+ if(d.use){S.use=d.use;return render();}
+ if(d.brand){if(d.brand==='new'){S.brandId='new';S.f={...BLANK};S.explicit=true;}else{const b=BRANDS.find(x=>x.id===d.brand);S.brandId=b.id;S.f={...b.f};S.explicit=b.explicit;S.thread=b.id==='summit'?'hoops_jordan':'fight_mcgregor';}S.text=null;return render();}
+ if(d.btab){S.bTab=d.btab;return render();}
+ if(t.id==='research'){if(!S.url.trim()){$('#url').focus();return;}return runResearch();}
+ if(t.id==='exp'){S.explicit=!S.explicit;S.text=null;return render();}
+ if(d.thread){S.thread=d.thread;return render();}
+ if(d.ctab){S.cTab=d.ctab;return render();}
+ if(d.rtab){S.refTab=d.rtab;return render();}
+ if(d.seek!==undefined){const v=$('#hv');if(v){v.currentTime=+d.seek;v.play().catch(()=>{});}return;}
+ if(t.id==='fbgo'){S.fb='loading';render();setTimeout(()=>{S.fb='done';render();},900);return;}
+ if(d.ad){const id=d.ad;if(S.refs.includes(id))S.refs=S.refs.filter(x=>x!==id);else if(S.refs.length+S.ups.length<3)S.refs=[...S.refs,id];return render();}
+ if(d.unup!==undefined){S.ups.splice(+d.unup,1);return render();}
+ if(t.id==='reroll'){const order=THREADS.filter(x=>threadOk(x)&&(!x.used||x.used===brandName())&&x.cuts.every(Boolean));const i=order.findIndex(x=>x.id===S.thread);S.thread=order[(i+1)%order.length].id;return render();}
+ if(t.id==='play'){stopAt=null;if(aud.paused){aud.play().then(()=>setIcon(true)).catch(()=>{});}else{aud.pause();setIcon(false);}return;}
+ if(t.id==='saytest'){aud.currentTime=0;stopAt=2.8;aud.play().then(()=>setIcon(true)).catch(()=>{});return;}
+ if(d.stab){S.sTab=d.stab;return render();}
+ if(t.id==='resetscript'){S.text=null;return render();}
+ if(t.id==='sendback'){S.render='idle';return go(5);}
+ if(t.id==='copy'){navigator.clipboard?.writeText($('.link').textContent).then(()=>{t.textContent='Copied';}).catch(()=>{t.textContent='Select the link to copy';});return;}
+ if(t.id==='how'){S.how=!S.how;render();if(S.how)$('#howbox')?.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
  if(t.id==='back')return go(S.step-1);
- if(t.id==='next'){if(S.step===5){go(6);return runRender();}if(S.step===6){if(S.done){S.done=false;S.render=-1;return go(0);}return runRender();}return go(S.step+1);}
+ if(t.id==='next'){
+  if(S.step===5){go(6);return runRender();}
+  if(S.step===6){if(S.render==='idle')return runRender();if(S.render==='review'){S.render='shared';return render();}if(S.render==='shared'){S.render='idle';S.refs=[];S.ups=[];S.text=null;return go(0);}return;}
+  return go(S.step+1);}
 });
-document.addEventListener('input',e=>{if(e.target.id==='fbq')S.q=e.target.value;});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'&&S.step<5)go(S.step+1);if(e.key==='ArrowLeft')go(S.step-1);});
-$('#wall').innerHTML=['mma','film','nfl','space','chef','hoop','gold','film','mma','nfl','space','hoop'].map(g=>`<div style="background:${G[g]}"></div>`).join('');
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.f){S.f[el.dataset.f]=el.value;el.parentElement.classList.toggle('bad',!el.value.trim());S.text=null;rail();footer();}
+ if(el.id==='url')S.url=el.value;
+ if(el.id==='fbq')S.q=el.value;
+ if(el.id==='ed'){S.text=el.value;$('#flagbox').innerHTML=flagHtml(S.text);footer();}
+});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.id==='rok'){S.rok=el.checked;footer();}
+ if(el.id==='upl'){for(const f of el.files){if(S.refs.length+S.ups.length<3)S.ups.push(f.name)}render();}
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,video'))return;if(e.key==='ArrowRight'&&!blockReason()&&S.step<5)go(S.step+1);if(e.key==='ArrowLeft'&&S.step>0&&S.render!=='running')go(S.step-1);});
+$('#wall').innerHTML=Array.from({length:12},(_,i)=>`<div style="background:#0e0e10 url(frames/f${String(i%14+1).padStart(2,'0')}.jpg) center/cover"></div>`).join('');
 render();
 }
 </script>

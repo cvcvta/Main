@@ -89,3 +89,14 @@ the top of that file for every field.
 Taken from the original cut: each clip sits on a rounded card with one big
 white word on it, runs 1–3 seconds, then hard-cuts back to the slides. Aim for
 a clip every 30–45 seconds, and never put one over a slide that carries numbers.
+
+## Wizard prototype
+
+`workflow/` is the clickable prototype of the website wizard (published as the
+Pitch Studio Wizard artifact). Each step has a "How it works" panel with the
+build spec. `workflow/house.mp4` is not in git; rebuild it from the original
+Canyon Air cut:
+
+```bash
+ffmpeg -i canyon-air-original.mp4 -vf scale=540:960 -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 64k -ac 1 workflow/house.mp4
+```
