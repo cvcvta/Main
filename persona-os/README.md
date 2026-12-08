@@ -11,6 +11,8 @@ version on our own stack and brand. Copy their flow, not their copy or assets.
 
 | File | What it is | Who reads it |
 | --- | --- | --- |
+| `KIE.md` | **How it runs on Kie**: which Kie model does each step, prompt directions per call, every input the website must collect (all formats + per format), routing per format, costs | Website engineer (read right after SPEC) |
+| `kie/` | TypeScript Kie client (`client.ts`), one file with every model name and request builder (`models.ts`), tests | Backend |
 | `SPEC.md` | Product and system spec: user flow, screens, pipeline, data model, API, jobs, costs, milestones, acceptance criteria | Website engineer (start here) |
 | `formats/formats.json` | Machine-readable registry of the 12 launch formats: pipeline type, cast rules, style lock, durations, models, QA rules | Backend. Load at boot; drives the format picker and the pipeline. |
 | `formats/FORMATS.md` | Human-readable version of the registry, with the creative rules for each format | Engineer + Ethan (creative review) |
@@ -18,8 +20,8 @@ version on our own stack and brand. Copy their flow, not their copy or assets.
 | `workflows/*.md` | **Step-by-step per format**: the filled-in prompt at every step for one example product, what to check, common failures and fixes | Ethan (testing) + engineer |
 | `schemas/pipeline.schema.json` | JSON Schemas for every stage's output. Claude must return JSON that validates against these. | Backend |
 
-The repo root also has `seedance25/`, a working Python client for Higgsfield's Seedance 2.5 reference-to-video
-endpoint (submit, poll, cost estimate). Use it as the video render adapter, or port it.
+**Engine: Kie.** All images, video, voice, music and transcription run through Kie (see `KIE.md`). The
+`seedance25/` client at the repo root targets Higgsfield and is no longer the main route.
 
 ## The 12 launch formats
 

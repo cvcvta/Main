@@ -33,6 +33,20 @@ CTA:      "Get it at brightside.co"
 Photo:    product.jpg (customer upload, bottle on white)
 ```
 
+## Running these on Kie (read first)
+
+The step 7 prompts in each format file were written for a single Seedance call that carries every reference
+(`@image1`, `@audio1`). On Kie, every shot is **two calls** (see `../KIE.md` section 3). Convert each step 7
+prompt like this:
+
+| Part of the step 7 prompt | Goes to | Kie call |
+| --- | --- | --- |
+| Style lock + "@imageN is …" lines + "First frame: …" | **Start frame prompt** ("Image 1 is …", same order as `image_input`) | `nano-banana-pro` |
+| Timed action, performance, camera, audio, locks | **Video prompt** (no face descriptions, no `@` tags) | lip-sync model if the shot has a spoken or sung line (`audio_url` = the line), else image-to-video |
+
+Approval gates on Kie: **cast** → **storyboard frames** (all start frames, before any video) → final cut.
+The inputs each format needs from the user are listed in `../KIE.md` section 5.
+
 ## The 10 steps every format runs
 
 Every format runs these steps in this order. The format files only spell out what changes.

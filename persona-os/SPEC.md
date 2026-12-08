@@ -97,6 +97,9 @@ Use a durable workflow engine. Renders take minutes, fail randomly and get re-ro
 backend will lose state.
 
 ### 4.2 Model adapters
+> **Superseded for v1 by `KIE.md`:** Kie runs every image, video, TTS, music and STT call, and shots use the
+> two-call route (start frame, then lip-sync or image-to-video). The adapter interface below still applies.
+
 Put every vendor behind an interface so we can swap engines per format and per customer.
 
 | Adapter | Interface | v1 provider | Alternatives |

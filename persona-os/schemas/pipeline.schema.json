@@ -227,6 +227,20 @@
         },
         "purpose": {
           "type": "string"
+        },
+        "shot_type": {
+          "type": "string",
+          "enum": [
+            "talk",
+            "sing",
+            "action",
+            "insert"
+          ],
+          "description": "Decides the Kie route: talk/sing = start frame + lip-sync model; action/insert = start frame + image-to-video"
+        },
+        "start_frame_prompt": {
+          "type": "string",
+          "description": "Image prompt for the shot's first frame (KIE.md 4.1)"
         }
       },
       "required": [
@@ -242,7 +256,9 @@
         "camera_move",
         "action",
         "duration_s",
-        "purpose"
+        "purpose",
+        "shot_type",
+        "start_frame_prompt"
       ]
     },
     "Storyboard": {
