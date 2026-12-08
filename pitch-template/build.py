@@ -32,6 +32,19 @@ OUT = ROOT / "out"
 VAR_RE = re.compile(r"\{\{(join_or:|join:)?([\w.]+)\}\}")
 SLOT_LINE_RE = re.compile(r"^\{\{slot:(\w+)(?:\.(\w+))?(?:\|(.*))?\}\}$")
 PROFANITY_RE = re.compile(r"\[\[([^|\]]*)\|([^\]]*)\]\]")
+# Fish Audio s3-pro delivery tags: [free-text direction] and paired tags.
+DIRECTION_RE = re.compile(r"\[([a-z][a-z ,'\-]*)\](?!\()")
+PAIR_RE = re.compile(r"<(emphasis|forceful|fast|slow|soft|stress|whisper)>(.*?)</\1>", re.S)
+
+# Words that soften a pitch. TONE.md explains the rule.
+HEDGES = [
+    "might", "maybe", "perhaps", "potentially", "possibly", "hopefully", "somewhat",
+    "we think", "we believe", "we feel", "we'd love", "feel free", "just wanted",
+    "could help", "may help", "solutions", "leverage", "synergy", "seamless", "robust",
+]
+LONG_SENTENCE = 22  # words
+# The voice is the devil on the owner's shoulder: smooth, sly, never shouting.
+LOUD_DELIVERY = re.compile(r"<forceful>|\[[^\]]*\b(angry|yell\w*|shout\w*|scream\w*|aggressive|intense|loud)\b[^\]]*\]", re.I)
 
 # Slots that use many sources are picked first so the smaller slots work
 # around them.
@@ -79,6 +92,49 @@ def fill_vars(text: str, brand: dict, missing: set) -> str:
 
 def fill_profanity(text: str, explicit: bool) -> str:
     return PROFANITY_RE.sub(lambda m: m.group(1) if explicit else m.group(2), text)
+
+
+def strip_delivery(text: str) -> str:
+    """The words as spoken and captioned, without delivery tags."""
+    text = PAIR_RE.sub(r"\2", DIRECTION_RE.sub("", text))
+    return re.sub(r"[ \t]{2,}", " ", text).strip()
+
+
+def show_delivery(text: str) -> str:
+    """Delivery tags as the director reads them: hits in bold, directions in italics."""
+    return DIRECTION_RE.sub(r"*[\1]*", PAIR_RE.sub(r"**\2**", text))
+
+
+def spoken_sections(script: str):
+    """(section, text with delivery tags) for every section, cue cards left out."""
+    sections, name, buf = [], None, []
+    for ln in script.splitlines():
+        if ln.startswith("## "):
+            if name and buf:
+                sections.append((name, " ".join(buf)))
+            name, buf = ln[3:].strip(), []
+        elif name and ln.strip() and not ln.startswith((">", "#")):
+            buf.append(ln.strip())
+    if name and buf:
+        sections.append((name, " ".join(buf)))
+    return sections
+
+
+def tone_check(sections) -> list[str]:
+    notes = []
+    for name, text in sections:
+        for m in LOUD_DELIVERY.finditer(text):
+            notes.append(f"{name}: shouty delivery tag '{m.group(0)}' (keep it smooth, see TONE.md)")
+        plain = strip_delivery(text)
+        low = plain.lower()
+        for h in HEDGES:
+            if re.search(rf"\b{re.escape(h)}\b", low):
+                notes.append(f"{name}: soft word '{h}'")
+        for sent in re.split(r"(?<=[.?!])\s+", plain):
+            n = len(sent.split())
+            if n > LONG_SENTENCE:
+                notes.append(f"{name}: {n}-word sentence: \"{sent[:60]}…\"")
+    return notes
 
 
 # ───────────────────────────── picking ─────────────────────────────
@@ -233,10 +289,15 @@ def build(brand_path: Path, reroll=False, dry_run=False):
     script = fill_profanity(fill_vars(script, brand, missing), explicit)
     for c in cues:
         for k in ("vo", "clip", "caption"):
-            c[k] = fill_profanity(fill_vars(c[k], brand, missing), explicit)
+            c[k] = strip_delivery(fill_profanity(fill_vars(c[k], brand, missing), explicit))
 
     if missing:
         raise BuildError("brand file is missing: " + ", ".join(sorted(missing)))
+
+    sections = spoken_sections(script)
+    tone_notes = tone_check(sections)
+    vo_text = "\n\n".join(f"## {name}\n{text}" for name, text in sections) + "\n"
+    script = show_delivery(script)
 
     summary = ["", "---", "", "## Clip picks for this brand", "", "| Slot | Pick |", "|---|---|"]
     for slot in slot_order:
@@ -248,6 +309,7 @@ def build(brand_path: Path, reroll=False, dry_run=False):
     out_dir = OUT / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "script.md").write_text(script)
+    (out_dir / "vo.txt").write_text(vo_text)
     with open(out_dir / "cue_sheet.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(cues[0].keys()))
         w.writeheader()
@@ -267,6 +329,7 @@ def build(brand_path: Path, reroll=False, dry_run=False):
         }
         REGISTRY.write_text(json.dumps(registry, indent=2) + "\n")
 
+    warnings += [f"tone: {n}" for n in tone_notes]
     return out_dir, len(cues), picks, overlaps, warnings, slot_order
 
 
@@ -283,6 +346,7 @@ def main(argv=None):
         return 1
     print(f"wrote {out_dir / 'script.md'}")
     print(f"wrote {out_dir / 'cue_sheet.csv'} ({n} clip cues)")
+    print(f"wrote {out_dir / 'vo.txt'} (voiceover text with Fish delivery tags)")
     print(f"hero thread: {picks['thread'].get('label', picks['thread']['id'])}")
     for other, same in overlaps.items():
         print(f"shared with {other}: {len(same)}/{len(order)} slots" + (f" ({', '.join(same)})" if same else ""))

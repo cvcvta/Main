@@ -7,12 +7,15 @@ Every brand keeps the same tone and structure, and gets its own clips.
 
 | File | What it is |
 |---|---|
-| `script_template.md` | The full voiceover, with `{{fields}}` for the brand and `{{slot:...}}` where a clip goes |
+| `TONE.md` | How the script reads and the voice sounds: the devil on your shoulder giving a Super Bowl speech. Read before writing a line |
+| `script_template.md` | The full voiceover, with `{{fields}}` for the brand, `{{slot:...}}` where a clip goes, and Fish Audio delivery tags |
 | `library/clips.yaml` | 23 clip slots, each with 3–6 interchangeable picks (clip, YouTube search, caption, sound effect) |
 | `brands/*.yaml` | One file per brand: name, offer, towns, competitors, tone settings |
 | `build.py` | Fills the template for one brand and picks its clips |
 | `out/<brand>/script.md` | The brand's finished script with every clip cue inline |
 | `out/<brand>/cue_sheet.csv` | The same cues as a spreadsheet for the editor |
+| `out/<brand>/vo.txt` | The voiceover text by section, with delivery tags, ready for Fish Audio |
+| `samples/` | Test reads of sections 02–03 in the house voice (v3 is the target) |
 | `library/registry.json` | Which clips each brand got, so new brands get different ones |
 
 ## Make a video for a new brand
@@ -24,7 +27,11 @@ Every brand keeps the same tone and structure, and gets its own clips.
    python3 build.py brands/<new-brand>.yaml
    ```
 
-3. Open `out/<new-brand>/script.md`. Record the voiceover from it and hand
+3. Fix any tone warnings it prints (hedge words, long sentences, shouty
+   delivery tags).
+4. Render `out/<new-brand>/vo.txt` with Fish Audio: voice
+   `2a43b7f8098e45fc94bde2ff4170530c`, model `s3-pro`, speed 1.05. Send one
+   section per call, starting with the direction that's active there. Hand
    `cue_sheet.csv` to the editor.
 
 Building the same brand again keeps its clips. To get a fresh set:
