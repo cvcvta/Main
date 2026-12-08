@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "persona-os/pipeline.schema.json",
+  "title": "Persona OS ad pipeline stage outputs",
+  "$defs": {
+    "BriefAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "is_script": {
+          "type": "boolean"
+        },
+        "angle": {
+          "type": "string",
+          "enum": [
+            "problem_solution",
+            "us_vs_them",
+            "transformation",
+            "social_proof",
+            "curiosity"
+          ]
+        },
+        "audience": {
+          "type": "string"
+        },
+        "desire": {
+          "type": "string"
+        },
+        "objection": {
+          "type": "string"
+        },
+        "offer": {
+          "type": "string"
+        },
+        "cta": {
+          "type": "string"
+        },
+        "must_say": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claims_to_flag": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "is_script",
+        "angle",
+        "audience",
+        "desire",
+        "objection",
+        "offer",
+        "cta",
+        "must_say",
+        "claims_to_flag",
+        "assumptions"
+      ]
+    },
+    "Line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "dialogue",
+            "vo",
+            "lyric",
+            "direction"
+          ]
+        },
+        "speaker": {
+          "type": "string",
+          "description": "character id, 'narrator', or '' for direction"
+        },
+        "text": {
+          "type": "string"
+        },
+        "delivery": {
+          "type": "string",
+          "description": "how it is said; empty for direction"
+        },
+        "est_seconds": {
+          "type": "number"
+        },
+        "section": {
+          "type": "string",
+          "description": "song section label or ''"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "speaker",
+        "text",
+        "delivery",
+        "est_seconds",
+        "section"
+      ]
+    },
+    "Script": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "hook": {
+          "type": "string"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "heading": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Line"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "heading",
+              "lines"
+            ]
+          }
+        },
+        "total_est_seconds": {
+          "type": "number"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "hook",
+        "scenes",
+        "total_est_seconds",
+        "flags"
+      ]
+    },
+    "Shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scene_id": {
+          "type": "string"
+        },
+        "line_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lipsync_line_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cast_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "location_id": {
+          "type": "string"
+        },
+        "product_visible": {
+          "type": "boolean"
+        },
+        "framing": {
+          "type": "string",
+          "enum": [
+            "ECU",
+            "CU",
+            "MCU",
+            "MS",
+            "WS"
+          ]
+        },
+        "camera_move": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 15
+        },
+        "purpose": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idx",
+        "scene_id",
+        "line_ids",
+        "lipsync_line_ids",
+        "cast_ids",
+        "location_id",
+        "product_visible",
+        "framing",
+        "camera_move",
+        "action",
+        "duration_s",
+        "purpose"
+      ]
+    },
+    "Storyboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shot"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "shots"
+      ]
+    },
+    "Character": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "age_range": {
+          "type": "string"
+        },
+        "look": {
+          "type": "string"
+        },
+        "wardrobe": {
+          "type": "string"
+        },
+        "voice": {
+          "type": "string"
+        },
+        "personality": {
+          "type": "string"
+        },
+        "face_plate_prompt": {
+          "type": "string"
+        },
+        "sheet_prompt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "age_range",
+        "look",
+        "wardrobe",
+        "voice",
+        "personality",
+        "face_plate_prompt",
+        "sheet_prompt"
+      ]
+    },
+    "CastPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character"
+          }
+        },
+        "creator_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Character"
+          },
+          "description": "ugc only: 4 options; else empty"
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "prompt"
+            ]
+          }
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "prompt"
+            ]
+          }
+        },
+        "product_plate_prompt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "characters",
+        "creator_options",
+        "locations",
+        "props",
+        "product_plate_prompt"
+      ]
+    },
+    "ShotPrompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shot_id": {
+          "type": "string"
+        },
+        "image_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "asset_id": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slot",
+              "asset_id",
+              "role"
+            ]
+          },
+          "maxItems": 6
+        },
+        "audio_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "line_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slot",
+              "line_id"
+            ]
+          }
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 15
+        },
+        "generate_audio": {
+          "type": "boolean"
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 1800
+        }
+      },
+      "required": [
+        "shot_id",
+        "image_refs",
+        "audio_refs",
+        "duration_s",
+        "generate_audio",
+        "prompt"
+      ]
+    },
+    "Check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "identity",
+            "count",
+            "product",
+            "anatomy",
+            "text",
+            "style",
+            "action",
+            "lipsync",
+            "format_extra"
+          ]
+        },
+        "pass": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "pass",
+        "evidence"
+      ]
+    },
+    "QAReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shot_id": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "fix": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "shot_id",
+        "checks",
+        "verdict",
+        "fix"
+      ]
+    },
+    "Revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note_id": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "finish_only",
+            "revoice",
+            "rerender",
+            "recast"
+          ]
+        },
+        "shot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "new_line_text": {
+          "type": "string",
+          "description": "'' if no spoken line changes"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "revised shot prompt; '' unless rerender"
+        },
+        "asset_changes": {
+          "type": "string",
+          "description": "'' unless recast"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "note_id",
+        "scope",
+        "shot_ids",
+        "new_line_text",
+        "prompt",
+        "asset_changes",
+        "summary"
+      ]
+    }
+  }
+}

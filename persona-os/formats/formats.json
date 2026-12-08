@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "defaults": {
+    "aspect_ratios": ["9:16", "4:5", "1:1", "16:9"],
+    "default_aspect": "9:16",
+    "resolution": "720p",
+    "video_model": "seedance-2.5-ref2video",
+    "image_model": "nano-banana-pro",
+    "max_auto_rerolls": 2,
+    "shot_seconds": { "min": 4, "max": 15 },
+    "negative_rules": [
+      "no on-screen text, subtitles, logos or watermarks unless the shot calls for the product label",
+      "no extra fingers, limbs or faces",
+      "no real people, celebrities or copyrighted characters",
+      "no brand names except the customer's product"
+    ]
+  },
+  "formats": [
+    {
+      "slug": "drama",
+      "name": "Drama",
+      "tagline": "A scene with real stakes",
+      "pipeline": "dialogue",
+      "render_style": "photoreal",
+      "durations": [30, 60, 90],
+      "cast": { "characters": [2, 4], "narrator": false },
+      "script_rules": [
+        "One live-action scene or a short run of scenes with a clear conflict in the first 3 seconds",
+        "The product solves the conflict or is the turn; it is never a commercial break",
+        "Dialogue only, no narrator; lines short enough to say in under 6 seconds",
+        "End on a resolution beat plus a visual product moment"
+      ],
+      "style_lock": "Photorealistic live-action film still, shot on a cinema camera with a 35mm lens, natural motivated light, shallow depth of field, subtle film grain, real skin texture with pores, grounded wardrobe, no beauty retouching.",
+      "camera": "Handheld or slow dolly, coverage of singles and over-the-shoulder, 1 wide establishing shot",
+      "audio": { "dialogue": "tts_per_line_lipsync", "music": "light_score_optional", "sfx": "diegetic" },
+      "qa_extra": ["emotion on faces matches the line", "eyelines consistent across reverse shots"],
+      "source_skill": "drama-ad-machine + plot-compendium + shotcaller-v1"
+    },
+    {
+      "slug": "singing",
+      "name": "Singing ad",
+      "tagline": "Your pitch as a story song",
+      "pipeline": "song",
+      "render_style": "animated_3d",
+      "durations": [30, 60],
+      "cast": { "characters": [1, 3], "narrator": false },
+      "script_rules": [
+        "Whole ad is one original song sung in first person by the customer character",
+        "Verse states the problem, pre-chorus the discovery, chorus names the product and the payoff",
+        "Genre matched to the audience; lyrics rhyme and scan; product name lands on a strong beat",
+        "1 to 2 on-camera singing shots, everything else B-roll cut to the beat"
+      ],
+      "style_lock": "Stylised 3D animated feature-film look, soft global illumination, expressive oversized eyes, rounded appealing shapes, rich saturated colour, subsurface skin scattering, cinematic depth of field.",
+      "camera": "Music-video coverage: push-ins on the chorus, cuts on downbeats",
+      "audio": { "dialogue": "none", "music": "generated_song_is_only_audio", "sfx": "none" },
+      "qa_extra": ["mouth shapes follow the sung syllables in singing shots", "cuts land within 2 frames of a beat"],
+      "source_skill": "song-style-ad"
+    },
+    {
+      "slug": "story3d",
+      "internal_name": "Pixar story",
+      "name": "3D Story",
+      "tagline": "Stylised 3D, big feelings",
+      "pipeline": "dialogue",
+      "render_style": "animated_3d",
+      "durations": [30, 60, 90],
+      "cast": { "characters": [1, 3], "narrator": "optional" },
+      "script_rules": [
+        "A short animated film with a grown-up cast and an emotional arc",
+        "Big readable emotions; a visual gag or heart moment every 8 to 10 seconds",
+        "Product appears as a natural object in the world, rendered in the same 3D style but with its real shape and label"
+      ],
+      "style_lock": "Stylised 3D animated feature-film look, soft global illumination, expressive oversized eyes, rounded appealing shapes, rich saturated colour, subsurface skin scattering, cinematic depth of field. Original characters only.",
+      "camera": "Animated-film staging: clear silhouettes, motivated camera moves",
+      "audio": { "dialogue": "tts_per_line_lipsync", "music": "orchestral_bed", "sfx": "cartoon_light" },
+      "qa_extra": ["no resemblance to existing animated characters"],
+      "source_skill": "talking-object + 3d-animation"
+    },
+    {
+      "slug": "episode",
+      "name": "Episode",
+      "tagline": "A show, not an ad",
+      "pipeline": "dialogue",
+      "render_style": "photoreal",
+      "durations": [60, 90],
+      "cast": { "characters": [2, 5], "narrator": false },
+      "script_rules": [
+        "A titled episode of an ongoing drama series, about 90 seconds",
+        "Open cold on tension, title card beat at 5 to 8 seconds, end on a cliffhanger",
+        "Product is woven into the plot, not pitched; the cliffhanger makes viewers want part 2",
+        "Keep a series bible (characters, world) so later episodes reuse the cast"
+      ],
+      "style_lock": "Prestige streaming-drama look, photorealistic, moody low-key lighting, teal-and-amber grade, anamorphic lens character, fine film grain, real skin texture.",
+      "camera": "Slow push-ins, close-ups on reactions, one stylish establishing shot",
+      "audio": { "dialogue": "tts_per_line_lipsync", "music": "tension_score", "sfx": "diegetic" },
+      "qa_extra": ["title card text exact if used"],
+      "series": true,
+      "source_skill": "drama-ad-machine + plot-compendium"
+    },
+    {
+      "slug": "ugc",
+      "name": "AI UGC",
+      "tagline": "One creator, phone-shot",
+      "pipeline": "ugc",
+      "render_style": "photoreal_phone",
+      "durations": [15, 30, 60],
+      "cast": { "characters": [1, 1], "narrator": false, "creator_picker": 4 },
+      "script_rules": [
+        "One creator talking to their own phone, first person, casual spoken language with small fillers",
+        "Hook in the first 2 seconds, problem, discovery, proof or demo, soft CTA",
+        "Creator holds or uses the product on camera at least twice",
+        "Camera changes are written as the creator's actions (flips camera, props phone on the counter)"
+      ],
+      "style_lock": "Shot on an iPhone front camera, vertical, handheld selfie framing, slight wide-angle distortion, auto exposure, natural home lighting, real unretouched skin, everyday clothes, lived-in background.",
+      "camera": "Selfie arm's length, occasional prop-up on a surface, quick jump cuts",
+      "audio": { "dialogue": "tts_per_line_lipsync_phone_eq", "music": "none", "sfx": "room_tone" },
+      "qa_extra": ["looks like a real phone video, not a commercial", "product label readable at least once"],
+      "source_skill": "ugc + ai-ugc-realism + seedance25-ugc-yapper"
+    },
+    {
+      "slug": "babydrama",
+      "name": "Baby drama",
+      "tagline": "Adult story, toddler cast",
+      "pipeline": "dialogue",
+      "render_style": "photoreal",
+      "durations": [30, 60],
+      "cast": { "characters": [2, 4], "narrator": false, "age": "toddlers_1_to_3" },
+      "script_rules": [
+        "A full adult story (workplace, relationship, business deal) played completely straight by toddlers",
+        "Adult voices, adult vocabulary, zero winking at the camera; the comedy is the contrast",
+        "Toddlers wear miniature adult wardrobe; sets are adult-scale or toddler-scale replicas",
+        "Wholesome only: no romance, violence, alcohol or anything sexualised"
+      ],
+      "style_lock": "Photorealistic live-action, cinematic lighting, toddlers in tailored miniature adult outfits, serious expressions, shallow depth of field, real skin texture.",
+      "camera": "Played like a serious drama: singles, slow push-ins",
+      "audio": { "dialogue": "tts_per_line_lipsync_adult_voices", "music": "dramatic_score", "sfx": "diegetic" },
+      "qa_extra": ["characters read as toddlers age 1 to 3", "content is family-safe"],
+      "source_skill": "drama-ad-machine"
+    },
+    {
+      "slug": "clay",
+      "name": "Claymation",
+      "tagline": "Hand-made clay world",
+      "pipeline": "voiceover",
+      "render_style": "claymation",
+      "durations": [30, 60],
+      "cast": { "characters": [1, 3], "narrator": true },
+      "script_rules": [
+        "Voice-over sales story told by a warm narrator over a handmade clay world",
+        "Problem shown as a small clay disaster, product arrives as the fix",
+        "Product is rendered as a clay version that keeps its real shape, colours and label"
+      ],
+      "style_lock": "Stop-motion claymation, handmade plasticine characters and sets, visible fingerprints and tool marks, slightly uneven surfaces, miniature practical lighting, shallow depth of field like a tabletop set, motion on twos.",
+      "camera": "Tabletop miniature camera, gentle slides and tilts",
+      "audio": { "dialogue": "none", "vo": "narrator_track", "music": "playful_bed", "sfx": "foley_squish" },
+      "qa_extra": ["material reads as clay, not CG plastic"],
+      "source_skill": "claymation"
+    },
+    {
+      "slug": "whiteboard",
+      "name": "Whiteboard",
+      "tagline": "Marker explainer",
+      "pipeline": "voiceover",
+      "render_style": "whiteboard",
+      "durations": [30, 60, 90],
+      "cast": { "characters": [0, 2], "narrator": true },
+      "script_rules": [
+        "Narrated explainer drawn live in marker on a whiteboard",
+        "One idea per drawing; short headline words written by hand are allowed and must be spelled exactly",
+        "Product drawn as a recognisable sketch, then the real product photo may pop in at the end"
+      ],
+      "style_lock": "Hand-drawn black and coloured marker on a clean white board, a hand holding a marker draws the lines in real time, simple confident strokes, light paper-white background, slight marker bleed.",
+      "camera": "Locked-off top-down or straight-on, occasional zoom to the next drawing",
+      "audio": { "dialogue": "none", "vo": "narrator_track", "music": "light_bed", "sfx": "marker_squeak" },
+      "qa_extra": ["any handwritten words spelled exactly as in the storyboard"],
+      "allow_text": true,
+      "source_skill": "vox-animation / motion-design"
+    },
+    {
+      "slug": "rubberhose",
+      "name": "Rubber hose",
+      "tagline": "1930s cartoon",
+      "pipeline": "voiceover",
+      "render_style": "rubberhose_2d",
+      "durations": [30, 60],
+      "cast": { "characters": [1, 3], "narrator": true },
+      "script_rules": [
+        "A 1930s black-and-white cartoon story with an old-radio-style narrator",
+        "Bouncy slapstick, exaggerated squash and stretch, sight gags",
+        "Original characters only; no resemblance to any existing cartoon character"
+      ],
+      "style_lock": "1930s black-and-white rubber-hose cartoon, hand-inked lines, bendy limbs without elbows, pie-cut eyes, white gloves, film scratches, gate weave, slight flicker, grainy monochrome.",
+      "camera": "Flat 2D staging, side-scrolling pans",
+      "audio": { "dialogue": "none", "vo": "narrator_track_vintage_eq", "music": "ragtime_bed", "sfx": "cartoon_vintage" },
+      "qa_extra": ["frame stays monochrome", "no resemblance to existing cartoon characters"],
+      "source_skill": "shorts-animator"
+    },
+    {
+      "slug": "storybook",
+      "name": "Storybook",
+      "tagline": "History, explained simply",
+      "pipeline": "voiceover",
+      "render_style": "storybook_ink",
+      "durations": [30, 60, 90],
+      "cast": { "characters": [1, 4], "narrator": true },
+      "script_rules": [
+        "An explain-like-I'm-five history lesson that leads to the product",
+        "Opens with a curious question about the past, answers it with a true historical fact, bridges to the product",
+        "Facts must be real; flag any claim the writer is not sure of"
+      ],
+      "style_lock": "Hand-inked sepia storybook illustration, crosshatched pen lines, aged paper texture, muted earth tones, gentle parallax motion like a turning picture book.",
+      "camera": "Slow parallax push-ins and pans across illustrations",
+      "audio": { "dialogue": "none", "vo": "storyteller_track", "music": "period_bed", "sfx": "light" },
+      "qa_extra": ["no anachronistic objects except the product in the bridge"],
+      "source_skill": "vox-animation + paper-animation"
+    },
+    {
+      "slug": "gamecut",
+      "name": "Game cutscene",
+      "tagline": "Your product, in-game",
+      "pipeline": "dialogue",
+      "render_style": "game_ps2",
+      "durations": [30, 60],
+      "cast": { "characters": [2, 3], "narrator": false },
+      "script_rules": [
+        "A deadpan dialogue scene that looks like a cutscene from an early-2000s open-world console game",
+        "Stiff delivery, dry humour, mission-briefing structure; the product is the mission item",
+        "Original characters and world; no real game names, logos or characters"
+      ],
+      "style_lock": "Early-2000s console game cutscene, low-poly character models, simple textures, baked lighting, slightly stiff animation, limited facial movement, fixed cinematic camera angles, 4:3 safe framing inside the vertical frame.",
+      "camera": "Static cutscene angles, hard cuts between speakers",
+      "audio": { "dialogue": "tts_per_line_lipsync_flat_delivery", "music": "game_ambient", "sfx": "game_ui_light" },
+      "qa_extra": ["looks like a game render, not photoreal"],
+      "source_skill": "talking-object + shotcaller-v1"
+    },
+    {
+      "slug": "podcast",
+      "name": "Podcast",
+      "tagline": "Two mics, one pitch",
+      "pipeline": "dialogue",
+      "render_style": "photoreal",
+      "durations": [30, 60, 90],
+      "cast": { "characters": [2, 2], "narrator": false },
+      "script_rules": [
+        "A clip from a video podcast: host and guest, natural back-and-forth",
+        "Opens mid-conversation on a bold claim; the guest tells a story where the product is the answer",
+        "Product on the table and handled at least once; feels like a clip, not an ad"
+      ],
+      "style_lock": "Video podcast studio, two people at a table with broadcast microphones on boom arms, warm practical lights, dark acoustic-panel background, photorealistic, real skin texture, 3-camera podcast coverage.",
+      "camera": "Wide two-shot plus a single on each speaker; cut to whoever talks",
+      "audio": { "dialogue": "tts_per_line_lipsync_studio_eq", "music": "none", "sfx": "room_tone" },
+      "qa_extra": ["microphones and table consistent across shots"],
+      "source_skill": "seedance25-ugc-yapper + shotcaller-v1"
+    }
+  ]
+}
