@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Studio Wizard</title>
+<meta name="claude:search" content="A clickable prototype of a seven-step wizard for making a brand's pitch video: use case, brand, reference (including a Facebook Ad Library search), clips, voice, script and render. A dark modal with a step rail on the left, a large preview on the right, tabs and selectable thumbnails, and Back and Continue buttons. Sample data comes from one HVAC brand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and exact, with one loud accent where the pitch lives
+   IDEA a studio wizard: one decision per screen, a rail that ticks off, a big preview on top
+   PICTURE the preview zone of each step: brand card, three clip cards in caption style, the voice arc, the script
+   COLOUR near-black studio, smoke panels, one hot red for selection and action
+   TYPE Inter for the interface, Anton for clip captions only
+   LAYOUT modal 1080 wide: rail 220 left, step right, footer actions; phone: rail becomes a scrolling row on top */
+:root{color-scheme:dark;--bg:#0a090b;--modal:#141316;--panel:#1c1b1f;--panel2:#232227;--line:#2e2c33;--ink:#f3f0ea;--mute:#9e9891;--acc:#ff4a2b;--acc2:#ff7a5c;--ok:#ff4a2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wall{position:fixed;inset:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;padding:90px 4vw;opacity:.22;filter:blur(6px);pointer-events:none}
+.wall div{border-radius:16px;aspect-ratio:9/16}
+.stage{position:relative;min-height:100vh;display:grid;place-items:center;padding:28px max(3vw,12px)}
+.modal{width:min(1080px,100%);background:var(--modal);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px #000a;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px}
+.top h1{font-size:17px;font-weight:600;margin:0}
+.top small{color:var(--mute);font-size:13px;margin-left:10px;font-weight:400}
+.x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.body{display:grid;grid-template-columns:220px minmax(0,1fr);margin:0 8px;background:var(--panel);border-radius:16px;min-height:560px}
+.rail{padding:12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.rail button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid transparent;background:none;text-align:left;font-weight:500;color:var(--mute)}
+.rail button.done{color:var(--ink)}
+.rail button.on{background:var(--panel2);border-color:var(--acc);color:var(--ink)}
+.rail svg{flex:none}
+.rail .meta{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.main{padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.main h2{font-size:19px;margin:0;font-weight:600;letter-spacing:-.01em}
+.main p.lead{margin:-8px 0 0;color:var(--mute);font-size:14px}
+.zone{position:relative;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2228 0%,var(--panel2) 60%);padding:18px;border:1px dashed #3d3a42;min-height:260px;display:grid;place-items:center}
+.tray{border-radius:14px;background:var(--panel2);padding:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:0;border-radius:999px;padding:6px 14px;background:none;color:var(--mute);font-size:13px;font-weight:500}
+.tabs button.on{background:#34323a;color:var(--ink)}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.row>*{scroll-snap-align:start}
+.foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px 16px}
+.foot .note{margin-right:auto;color:var(--mute);font-size:13px;padding-left:6px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 20px;font-weight:600;min-height:44px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.go:hover{background:#ff5f43}
+.btn[disabled]{opacity:.4;cursor:default}
+/* use case */
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1}
+.choice{border:1.5px solid transparent;border-radius:14px;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px}
+.choice .zone{min-height:300px;border-style:solid;border-color:transparent}
+.choice.on .zone{border-color:var(--acc)}
+.choice b{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:0 4px}
+.choice span{color:var(--mute);font-size:13px;padding:0 4px}
+.fan{position:relative;width:250px;height:200px}
+.fan .card{position:absolute;top:10px;width:110px}
+/* clip card */
+.card{aspect-ratio:9/16;border-radius:12px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;box-shadow:0 10px 24px #0008;border:1px solid #ffffff14}
+.card .cap{font-family:Anton,Impact,sans-serif;font-size:22px;line-height:1.02;color:#fff;text-transform:uppercase;text-shadow:0 2px 0 #0006;position:relative}
+.card .chip{position:absolute;top:8px;left:8px;font-size:11px;background:#000a;padding:3px 8px;border-radius:999px;color:#fff}
+.card .src{position:absolute;bottom:8px;left:8px;right:8px;font-size:11px;color:#ffffffcc;text-align:left;line-height:1.3}
+.card .fx{position:absolute;top:34px;left:8px;font-size:11px;background:var(--acc);padding:3px 7px;border-radius:999px;color:#fff}
+.thumb{flex:none;width:118px;border-radius:12px;border:2px solid transparent;background:none;padding:0;position:relative}
+.thumb.on{border-color:var(--acc)}
+.thumb .card{box-shadow:none;border-radius:10px}
+.thumb .card .cap{font-size:17px}
+.thumb .tick{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:6px;background:var(--acc);display:none;place-items:center;z-index:2}
+.thumb.on .tick{display:grid}
+.thumb small{display:block;font-size:12px;color:var(--mute);padding:6px 2px 2px;text-align:left;line-height:1.3}
+.beats{display:flex;gap:14px;align-items:flex-end}
+.beats .card{width:150px}
+.beats .card:nth-child(2){width:170px}
+.beats.eq .card,.beats.eq .card:nth-child(2){width:140px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:#34323a;color:var(--ink)}
+.fbbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.fbq{display:flex;align-items:center;gap:8px;background:#0f0e11;border:1px solid var(--line);border-radius:10px;padding:0 12px;flex:1 1 220px;color:var(--mute)}
+.fbq input{border:0;background:none;color:var(--ink);font:16px Inter,sans-serif;padding:10px 0;width:100%;outline:0}
+.fbq:focus-within{border-color:var(--acc)}
+.fine{margin:10px 2px 0;font-size:12px;color:var(--mute)}
+.pill.warn{background:#3a2420;color:#ffb3a3}
+.zone .corner{position:absolute;bottom:12px;left:14px;display:flex;gap:6px;flex-wrap:wrap}
+.zone .reroll{position:absolute;top:12px;right:12px}
+/* brand */
+.brandcard{width:min(420px,100%);background:#0f0e11;border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px}
+.brandcard h3{margin:0;font-size:24px;letter-spacing:-.02em}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.brandtile{flex:none;width:170px;border-radius:12px;border:2px solid transparent;background:#0f0e11;padding:12px;text-align:left;display:grid;gap:4px;min-height:110px}
+.brandtile.on{border-color:var(--acc)}
+.brandtile b{font-size:15px}
+.brandtile span{font-size:12px;color:var(--mute)}
+.brandtile.new{border:1.5px dashed #4a4650;place-items:center;text-align:center;color:var(--mute)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--panel2)}
+.toggle span{font-size:13px;color:var(--mute);display:block}
+.sw{width:48px;height:28px;border-radius:999px;border:0;background:#3a3840;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--acc)}
+.sw[aria-checked=true]::after{left:23px}
+/* voice */
+.voice{width:100%;display:grid;gap:12px}
+.vhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.play{width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);display:grid;place-items:center;flex:none}
+.vhead b{display:block;font-size:16px}
+.vhead span{font-size:13px;color:var(--mute)}
+.vhead .pill{margin-left:auto}
+.fig{position:relative;height:150px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.arcs{display:grid;gap:6px;max-height:210px;overflow:auto;padding-right:4px}
+.arc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;font-size:13px;padding:7px 10px;border-radius:8px;background:#ffffff06}
+.arc b{font-weight:500}
+.arc i{color:var(--mute);font-style:normal}
+.arc i em{color:var(--acc2);font-style:normal}
+/* script */
+.script{width:100%;align-self:stretch;max-height:330px;overflow:auto;font-size:15px;line-height:1.7;text-align:left;padding:4px 6px}
+.script h4{margin:14px 0 4px;font-size:12px;color:var(--mute);font-weight:500}
+.script h4:first-child{margin-top:0}
+.script .dir{color:var(--acc2);font-style:italic;font-size:13px}
+.script .emp{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.script .sw2{background:#ff4a2b22;border-radius:4px;padding:0 3px}
+.script .slot{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:0 2px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px}
+.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.stat span{font-size:12px;color:var(--mute)}
+/* render */
+.stages{width:100%;display:grid;gap:6px;align-self:stretch}
+.stg{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#ffffff06;font-size:14px}
+.stg i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.stg .dot{width:20px;height:20px;border-radius:50%;border:2px solid #4a4650}
+.stg.run .dot{border-color:var(--acc);border-top-color:transparent;animation:spin .8s linear infinite}
+.stg.ok .dot{border:0;background:var(--acc);display:grid;place-items:center}
+@keyframes spin{to{transform:rotate(1turn)}}
+.share{width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.share .card{width:150px}
+.link{display:flex;gap:8px;align-items:center;background:#0f0e11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+.ctas{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.stg.run .dot{animation:none}.sw::after{transition:none}}
+@media (max-width:760px){
+ .body{grid-template-columns:minmax(0,1fr)}
+ .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+ .rail button{flex:none}
+ .rail .meta{display:none}
+ .choices{grid-template-columns:minmax(0,1fr)}
+ .choice .zone{min-height:220px}
+ .beats .card{width:96px}.beats .card:nth-child(2){width:110px}.beats.eq .card,.beats.eq .card:nth-child(2){width:100px}
+ .card .cap{font-size:16px}
+ .arc{grid-template-columns:minmax(0,1fr)}
+ .share{grid-template-columns:minmax(0,1fr)}
+ .wall{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:480px){.main{padding:16px 12px}.foot .note{display:none}.fan{transform:scale(.85)}}
+</style>
+</head>
+<body>
+<div class="wall" id="wall" aria-hidden="true"></div>
+<div class="stage">
+ <section class="modal" aria-labelledby="mt">
+  <header class="top"><h1 id="mt">New pitch video<small>Pitch Studio</small></h1>
+   <button class="x" aria-label="Close" type="button"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header>
+  <div class="body">
+   <nav class="rail" id="rail" aria-label="Steps"></nav>
+   <div class="main" id="main" aria-live="polite"></div>
+  </div>
+  <footer class="foot"><span class="note">Prototype. The sample data comes from the Canyon Air build.</span><button class="btn" id="back" type="button">Back</button><button class="btn go" id="next" type="button">Continue</button></footer>
+ </section>
+</div>
+<audio id="aud" src="voice.mp3" preload="metadata"></audio>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const check='<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9.2l2.3 2.3 4.7-4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ring='<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const tickSvg='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const G={mma:'linear-gradient(160deg,#4a0f0b,#1a0706 60%,#000)',chef:'linear-gradient(160deg,#5a3a12,#1c1206 60%,#000)',hoop:'linear-gradient(160deg,#5e1f0b,#24110a 60%,#050505)',space:'linear-gradient(160deg,#0f2b52,#081426 60%,#000)',nfl:'linear-gradient(160deg,#1d4a1c,#0b1c0b 60%,#000)',film:'linear-gradient(160deg,#2b2b34,#111116 60%,#000)',gold:'linear-gradient(160deg,#6b4c12,#261a06 60%,#000)'};
+const card=(cap,bg,chip,src,fx)=>`<div class="card" style="background:${G[bg]}">${chip?`<span class="chip">${esc(chip)}</span>`:''}${fx?`<span class="fx">${esc(fx)}</span>`:''}<span class="cap">${esc(cap)}</span>${src?`<span class="src">${esc(src)}</span>`:''}</div>`;
+const THREADS=[
+ {id:'fight_mcgregor',name:'McGregor',bg:'mma',tags:['violence'],used:'Canyon Air',beats:[['No left hook','Setup','McGregor vs Aldo, 13 seconds','Rewind + scratch'],['The king is back','Payoff','"Surprise, surprise"'],['Here to take over','Callback','Press conference']]},
+ {id:'kitchen_ramsay',name:'Ramsay',bg:'chef',tags:['explicit'],used:'',beats:[['No plate','Setup','Wellington on the floor','Slow-mo'],['Finally, some good food','Payoff','Hell\'s Kitchen'],['Shut it down','Callback','Kitchen Nightmares']]},
+ {id:'hoops_jordan',name:'Jordan',bg:'hoop',tags:[],used:'Summit Roofing',beats:[['No rim','Setup','In the air, somebody stole the rim','Freeze'],['The shrug','Payoff','1992 Finals'],['I took that personally','Callback','Hall of Fame speech']]},
+ {id:'launch_spacex',name:'SpaceX',bg:'space',tags:[],used:'',beats:[['Nowhere to land','Setup','Booster explosions','Rewind'],['Double landing','Payoff','Falcon Heavy side boosters'],['Liftoff','Callback','Apollo 11']]},
+ {id:'football_original',name:'Football',bg:'nfl',tags:[],used:'',beats:[['No receivers','Setup','Pro Bowl QB, nobody open','Scratch'],['One hand','Payoff','Odell\'s catch'],['Lights out','Callback','Ray Lewis pregame']]}
+];
+const BRANDS=[{id:'canyon',name:'Canyon Air',ind:'Heating & Cooling',area:'Temecula Valley',offer:'$79 tune-up',towns:'Temecula, Murrieta, Menifee',comp:'All Affordable, Spring Grove Plumbing',explicit:true},{id:'summit',name:'Summit Roofing',ind:'Roofing',area:'Sample brand',offer:'Free roof inspection',towns:'Three service towns',comp:'Five local roofers',explicit:false}];
+const ARC=[['01 Cold open','smooth, sly, like the devil on your shoulder, <em>building to hype</em>'],['02 Hello','smooth and close, in the owner\'s ear, then <em>picking up, hyped</em>'],['03 The offer','smooth and sly, letting you in on the deal, then <em>building to a rally</em>'],['04 The team','smooth and sly, a secret weapon'],['05 Ads','smooth, grinning, <em>hyped to show it off</em>'],['06 Why the feed','smooth and knowing, how the game really works'],['07 Why now','slower, quiet, dead serious, then <em>rallying before kickoff</em>'],['08 Volume','<em>hyped, drawing up the winning play</em>'],['09 Social','smooth and amused, then <em>building hype</em>'],['10 Landing pages','sly and confident, then <em>rallying</em>'],['11 Google','smooth and close, the long game'],['12 Speed to lead','<em>hyped, two-minute warning</em>'],['13 Dashboard','smooth, cool and certain'],['14 Competition','sly and amused, then <em>firing up the team</em>'],['15 Close','<em>big locker-room rally</em>, then a knowing grin']];
+const SCRIPT=`## 02 · Hello, Canyon Air
+[smooth and close, talking right into the owner's ear] Alright, Canyon Air. <soft>Listen.</soft> You keep the whole Temecula Valley comfortable. That's real work. {Hard fucking work.} But great work doesn't sell itself. {It never fucking has.} (the_play) So here's the play. [picking up, hyped, like a coach] We already built you a full marketing campaign. One offer, start to finish, built to show you exactly how we put new customers on your schedule. It's <emphasis>done</emphasis>. {No bullshit.} You say the word, we launch it.
+## 03 · The offer
+[smooth and sly, letting you in on the deal] The offer: the $79 tune-up. Low ticket. On purpose. Because it's an easy yes. A stranger books, and now you've got their name, their number, and a tech in their home. {That is the cheapest goddamn way on earth to win a new customer.} Then you upsell a repair, a replacement. One cheap visit turns into a customer for life. [building to a rally] And the offer? Interchangeable. This one's just for this proposal. Don't like it? Swap it out. We build unlimited offers and test them until we find the one that prints {fucking money}.`;
+const CLEAN={'Hard fucking work.':'Hard work.','It never fucking has.':'It never has.','No bullshit.':'No fluff.','That is the cheapest goddamn way on earth to win a new customer.':'That is the cheapest way on earth to win a new customer.','fucking money':'money'};
+const STAGES=[['Voice: Fish house voice, 15 sections','~2 min'],['Align words to audio','~40 s'],['Cut 34 clips from the vault','~1 min'],['Slides and captions','~3 min'],['Sound: scratches, drops, music bed','~20 s'],['Assemble and render 1080p','~4 min'],['QA: -14 LUFS, range 5 to 8 LU, clip gaps','~15 s']];
+const STEPS=['Use case','Brand','Reference','Clips','Voice','Script','Render'];
+const S={step:0,use:'new',brand:'canyon',explicit:true,thread:'fight_mcgregor',tab:'thread',refTab:'fb',refs:['fb1','fb4'],q:'AC tune-up',render:-1,done:false};
+
+function rail(){
+ $('#rail').innerHTML=STEPS.map((n,i)=>`<button type="button" data-i="${i}" class="${i===S.step?'on':''} ${i<S.step||(S.done&&i===6)?'done':''}">${i<S.step||(S.done&&i===6)?check:ring}${n}</button>`).join('')+`<div class="meta">${esc(BRANDS.find(b=>b.id===S.brand).name)} · ${S.explicit?'Explicit':'Clean'}<br>Thread: ${esc(THREADS.find(t=>t.id===S.thread).name)}<br>References: ${S.refs.length}</div>`;
+}
+function fan(){return `<div class="fan"><div class="card" style="left:0;transform:rotate(-9deg);background:${G.film}"><span class="cap">Titanic</span></div><div class="card" style="left:140px;transform:rotate(9deg);background:${G.nfl}"><span class="cap">Duolingo</span></div><div class="card" style="left:70px;top:0;z-index:2;background:${G.mma}"><span class="chip">Any brand</span><span class="cap">The king is back</span></div></div>`}
+const V={
+ 0:()=>`<h2>What do you want to make?</h2><div class="choices">
+  <button type="button" class="choice ${S.use==='new'?'on':''}" data-use="new"><div class="zone">${fan()}</div><b>New pitch video ${S.use==='new'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Start from the house template. Any brand, same structure and tone, its own clips.</span></button>
+  <button type="button" class="choice ${S.use==='recut'?'on':''}" data-use="recut"><div class="zone"><div class="beats" style="transform:scale(.8)">${card('Before','film','Current','')}${card('After','mma','Re-cut','','New clips')}</div></div><b>Re-cut a brand's video ${S.use==='recut'?'<span class="pill" style="background:var(--acc)">'+tickSvg+'</span>':''}</b><span>Keep the script and voice, reroll the clips or fix a line. Only changed lines are re-voiced.</span></button></div>`,
+ 1:()=>{const b=BRANDS.find(x=>x.id===S.brand);return `<h2>Who's the pitch for?</h2><div class="zone"><div class="brandcard"><h3>${esc(b.name)}</h3><dl class="kv"><dt>Industry</dt><dd>${esc(b.ind)}</dd><dt>Area</dt><dd>${esc(b.area)}</dd><dt>Offer</dt><dd>${esc(b.offer)}</dd><dt>Towns</dt><dd>${esc(b.towns)}</dd><dt>Competitors</dt><dd>${esc(b.comp)}</dd></dl></div></div>
+  <div class="toggle"><div><b>Explicit</b><span>Swearing on, and clips tagged explicit allowed. Off swaps in the clean wording.</span></div><button type="button" class="sw" role="switch" id="exp" aria-checked="${S.explicit}" aria-label="Explicit"></button></div>
+  <div class="tray"><div class="tabs"><button type="button" class="on">Brand files</button><button type="button">From website</button></div><div class="row">${BRANDS.map(x=>`<button type="button" class="brandtile ${x.id===S.brand?'on':''}" data-brand="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.ind)}</span><span>${esc(x.offer)}</span><span>${x.explicit?'Explicit':'Clean'}</span></button>`).join('')}<button type="button" class="brandtile new">+ New brand<br><span>Paste a website and research fills it in</span></button></div></div>`},
+ 2:()=>refStep(),
+ 3:()=>{const t=THREADS.find(x=>x.id===S.thread);const blocked=t.tags.filter(g=>g==='explicit'&&!S.explicit);return `<h2>Pick the hero thread</h2><p class="lead">One icon runs through the landing-page section and comes back at the close. The other 22 clip slots are filled automatically.</p>
+  <div class="zone"><div class="beats">${t.beats.map(b=>card(b[0],t.bg,b[1],b[2],b[3])).join('')}</div><div class="corner">${t.tags.map(g=>`<span class="pill ${blocked.length?'warn':''}">${esc(g)}</span>`).join('')}<span class="pill">${t.used?'Used by '+esc(t.used):'Not used by any brand yet'}</span></div><button type="button" class="btn reroll" id="reroll">Reroll</button></div>
+  <div class="tray"><div class="tabs">${[['thread','Hero thread'],['slots','All 23 slots'],['vault','Vault']].map(([k,n])=>`<button type="button" data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}</div><div class="row">${S.tab==='thread'?THREADS.map(x=>`<button type="button" class="thumb ${x.id===S.thread?'on':''}" data-thread="${x.id}"><span class="tick">${tickSvg}</span>${card(x.beats[0][0],x.bg,'')}<small>${esc(x.name)}${x.used&&x.id!==S.thread?' · taken':''}</small></button>`).join(''):S.tab==='slots'?[['Cold open','Titanic','film'],['Hold up','Morpheus','film'],['First place','Ricky Bobby','gold'],['Lost','Nick Young','film'],['Burned money','Narcos','gold'],['Speed','Bolt 9.58','nfl']].map(s=>`<button type="button" class="thumb">${card(s[1],s[2],'')}<small>${s[0]}</small></button>`).join(''):`<div style="padding:18px;color:var(--mute);font-size:14px">Your clip folder goes here once the Drive link is in. Search by quote or by what's on screen, and each cut is confirmed once.</div>`}</div></div>`},
+ 4:()=>`<h2>House voice</h2><p class="lead">One voice for every video. The delivery is the devil on your shoulder building into a Super Bowl speech.</p>
+  <div class="zone"><div class="voice"><div class="vhead"><button type="button" class="play" id="play" aria-label="Play sample"><svg id="pi" width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="#fff"/></svg></button><div><b>Fish Audio · s3-pro · speed 1.05</b><span>Sample: sections 02 and 03 for Canyon Air, 58 s</span></div><span class="pill">Locked</span></div><div class="fig"><svg id="wave"></svg></div></div></div>
+  <div class="tray"><div class="tabs"><button type="button" class="on">Delivery by section</button></div><div class="arcs">${ARC.map(a=>`<div class="arc"><b>${a[0]}</b><i>${a[1]}</i></div>`).join('')}</div></div>`,
+ 5:()=>`<h2>Turn the brand into a pitch</h2><div class="zone" style="place-items:stretch"><div class="script">${renderScript()}</div></div>
+  <div class="stats"><div class="stat"><b>0</b><span>Tone flags</span></div><div class="stat"><b>${S.explicit?35:0}</b><span>Swears</span></div><div class="stat"><b>2,251</b><span>Words</span></div><div class="stat"><b>~13:30</b><span>Run time at 167 wpm</span></div></div>`,
+ 6:()=>S.done?`<h2>Ready to send</h2><div class="zone"><div class="share">${card('The king is back','mma','Canyon Air','13:31 · 1080p')}<div style="display:grid;gap:12px"><b style="font-size:18px">Canyon Air pitch is live</b><div class="link">pitch.youragency.com/canyon-air-7Kq2</div><span style="color:var(--mute);font-size:13px">Private link, hidden from search. The page has a play button and the call-to-action buttons.</span><div class="ctas"><button type="button" class="btn go">Copy link</button><button type="button" class="btn">Open share page</button><button type="button" class="btn">Download MP4</button></div></div></div></div>`:
+  `<h2>Render</h2><p class="lead">Every stage runs on our workers. Nothing reaches the client until QA passes.</p><div class="zone" style="place-items:stretch"><div class="stages">${STAGES.map((s,i)=>`<div class="stg ${i<S.render?'ok':i===S.render?'run':''}"><span class="dot">${i<S.render?tickSvg:''}</span><span>${s[0]}</span><i>${i<S.render?'Done':s[1]}</i></div>`).join('')}</div></div>`
+};
+function renderScript(){
+ let t=esc(SCRIPT);
+ t=t.replace(/\{([^}]*)\}/g,(m,a)=>{const raw=a.replace(/&#39;/g,"'");const c=S.explicit?a:esc(CLEAN[raw]??raw);return `<span class="sw2">${c}</span>`});
+ t=t.replace(/\[([a-z][^\]]*)\]/g,'<span class="dir">[$1]</span>').replace(/&lt;(emphasis|soft)&gt;(.*?)&lt;\/\1&gt;/g,'<span class="emp">$2</span>').replace(/\((\w+)\)/g,'<span class="slot">clip: $1</span>');
+ return t.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:`<p style="margin:0">${l}</p>`).join('');
+}
+const ADS=[
+ {id:'fb1',cap:'$79 tune-up',bg:'nfl',hook:'"Your AC is lying to you"',days:214,ver:12,fmt:'Video'},
+ {id:'fb2',cap:'AC died?',bg:'mma',hook:'"Same-day or it\'s free"',days:161,ver:7,fmt:'Image'},
+ {id:'fb3',cap:'No membership',bg:'space',hook:'"No contracts, no upsell games"',days:98,ver:5,fmt:'Image'},
+ {id:'fb4',cap:'Tech selfie',bg:'hoop',hook:'Phone video from the van',days:76,ver:9,fmt:'UGC video'},
+ {id:'fb5',cap:'Summer bill',bg:'gold',hook:'"$412 electric bill?"',days:52,ver:3,fmt:'Carousel'}
+];
+const score=a=>Math.round(a.days/2.2+a.ver*4);
+function refStep(){
+ const sel=ADS.filter(a=>S.refs.includes(a.id));
+ const top=sel.length&&S.refTab!=='house'?`<div class="beats eq">${sel.map(a=>card(a.cap,a.bg,'Running '+a.days+' days','',a.ver+' versions')).join('')}</div><div class="corner"><span class="pill">${sel.length} of 3 picked</span><span class="pill">Feeds the ads and competition sections</span></div>`:
+  `<div class="beats">${card('The king is back','mma','House template','Canyon Air original, 13:30')}</div><div class="corner"><span class="pill">Pacing, captions and clip rhythm from the original cut</span></div>`;
+ let tray='';
+ if(S.refTab==='fb'){const list=[...ADS].sort((a,b)=>score(b)-score(a));
+  tray=`<div class="fbbar"><label class="fbq"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="fbq" value="${esc(S.q)}" aria-label="Search the Facebook Ad Library"></label><span class="pill">United States</span><span class="pill">Active only</span><span class="pill">Ranked: days running + versions</span></div>
+  <div class="row">${list.map((a,i)=>`<button type="button" class="thumb ${S.refs.includes(a.id)?'on':''}" data-ad="${a.id}"><span class="tick">${tickSvg}</span>${card(a.cap,a.bg,i<2?'Top':a.fmt)}<small><b style="color:var(--ink)">${a.days} days</b> · ${a.ver} versions<br>${esc(a.hook)}</small></button>`).join('')}</div>
+  <p class="fine">Sample results. Meta doesn't publish spend or results for commercial ads, so ads are ranked by how long they've stayed active and how many versions the advertiser runs.</p>`;}
+ else if(S.refTab==='house')tray=`<div class="row"><button type="button" class="thumb on"><span class="tick">${tickSvg}</span>${card('The king is back','mma','')}<small>Canyon Air original</small></button></div>`;
+ else tray=`<div style="padding:18px;color:var(--mute);font-size:14px">Drop a video or paste a link. We measure its pacing, captions and cut rhythm and use it as the style reference.</div>`;
+ return `<h2>Select reference</h2><p class="lead">The house template sets the format. Add what's already working in this brand's market.</p><div class="zone">${top}</div>
+  <div class="tray"><div class="tabs">${[['house','House template'],['uploads','Uploads'],['fb','Facebook Ad Library']].map(([k,n])=>`<button type="button" data-rtab="${k}" class="${S.refTab===k?'on':''}">${n}</button>`).join('')}</div>${tray}</div>`;
+}
+let timer=null;
+function render(){
+ rail();$('#main').innerHTML=V[S.step]();
+ $('#back').disabled=S.step===0;
+ const n=$('#next');
+ n.textContent=S.step===5?'Generate video':S.step===6?(S.done?'New video':S.render>=0?'Rendering…':'Start render'):'Continue';
+ n.disabled=S.step===6&&S.render>=0&&!S.done;
+ if(S.step===4)drawWave();
+}
+function go(i){S.step=Math.max(0,Math.min(6,i));if(S.step!==4)stopAudio();render();}
+function runRender(){S.render=0;render();clearInterval(timer);timer=setInterval(()=>{S.render++;if(S.render>=STAGES.length){clearInterval(timer);S.done=true;}render();},700);}
+const aud=$('#aud');
+function stopAudio(){aud.pause();}
+let ro=null;
+function drawWave(){
+ const s=$('#wave');if(!s)return;
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=Math.floor(W/5);let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  const env=x=>{const beats=[[0,.38,.35,.75],[.38,.62,.4,.8],[.62,1,.45,1]];for(const[a,b,lo,hi]of beats)if(x<b){const t=(x-a)/(b-a);return lo+(hi-lo)*t*t}return 1};
+  const p=aud.duration?aud.currentTime/aud.duration:0;let bars='';
+  for(let i=0;i<n;i++){const x=i/n,h=Math.max(3,(H-34)*env(x)*(.45+.55*r()));bars+=`<rect x="${i*5}" y="${(H-24-h)/2}" width="3" height="${h}" rx="1.5" fill="${x<=p?'var(--acc)':'#5a5660'}"/>`}
+  const lab=[[.02,'smooth, close'],[.3,'coach'],[.4,'sly'],[.66,'rally']];
+  s.innerHTML=bars+lab.map(([x,t])=>`<text x="${Math.min(x*W,W-50)}" y="${H-4}" fill="#9e9891" font-size="12">${t}</text>`).join('');};
+ if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw();s._d=draw;
+}
+aud.addEventListener('timeupdate',()=>{const s=$('#wave');s&&s._d&&s._d();});
+aud.addEventListener('ended',()=>{const pi=$('#pi');if(pi)pi.innerHTML='<path d="M6 3.5v13l11-6.5z" fill="#fff"/>';});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.i!==undefined)return go(+t.dataset.i);
+ if(t.dataset.use){S.use=t.dataset.use;return render();}
+ if(t.dataset.brand){const b=BRANDS.find(x=>x.id===t.dataset.brand);S.brand=b.id;S.explicit=b.explicit;S.thread=b.id==='summit'?'hoops_jordan':'fight_mcgregor';return render();}
+ if(t.id==='exp'){S.explicit=!S.explicit;return render();}
+ if(t.dataset.thread){S.thread=t.dataset.thread;return render();}
+ if(t.dataset.tab){S.tab=t.dataset.tab;return render();}
+ if(t.dataset.rtab){S.refTab=t.dataset.rtab;return render();}
+ if(t.dataset.ad){const id=t.dataset.ad;S.refs=S.refs.includes(id)?S.refs.filter(x=>x!==id):[...S.refs,id].slice(-3);return render();}
+ if(t.id==='reroll'){const free=THREADS.filter(x=>!x.used&&x.id!==S.thread&&(S.explicit||!x.tags.includes('explicit')));S.thread=(free[0]||THREADS[0]).id;return render();}
+ if(t.id==='play'){const pi=$('#pi');if(aud.paused){aud.play().then(()=>{pi.innerHTML='<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" fill="#fff"/>'}).catch(()=>{});}else{aud.pause();pi.innerHTML='<path d="M6 3.5v13l11-6.5z" fill="#fff"/>';}return;}
+ if(t.id==='back')return go(S.step-1);
+ if(t.id==='next'){if(S.step===5){go(6);return runRender();}if(S.step===6){if(S.done){S.done=false;S.render=-1;return go(0);}return runRender();}return go(S.step+1);}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fbq')S.q=e.target.value;});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'&&S.step<5)go(S.step+1);if(e.key==='ArrowLeft')go(S.step-1);});
+$('#wall').innerHTML=['mma','film','nfl','space','chef','hoop','gold','film','mma','nfl','space','hoop'].map(g=>`<div style="background:${G[g]}"></div>`).join('');
+render();
+}
+</script>
+</body>
+</html>
