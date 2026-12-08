@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drama Ad Workflow</title>
+<meta name="claude:search" content="A step-by-step walkthrough of how one 30-second drama video ad is made on a website, from the brief to the downloaded file. A swimlane diagram shows which step the user, Claude, Kie or the server does, followed by each step's screen, request, output and checks. Reads like a production call sheet or an engineering handoff.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering handoff that a non-engineer can also follow
+   IDEA a film production call sheet: one shoot, every department, in order
+   PICTURE a swimlane of the whole run: who acts at each step, gates in red
+   COLOUR white ground, near-black ink, record red for human gates, slate for Claude, ochre for Kie, grey for our server
+   TYPE Archivo for titles, Inter for text, Courier Prime for script and requests
+   LAYOUT title + summary across the top, swimlane full width below; steps as two columns (text | artefact), stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141414,#ececea);--mute:light-dark(#5b5d61,#a4a6aa);--rule:light-dark(#deddd8,#2d2f32);--panel:light-dark(#f5f4f1,#1b1d20);--user:light-dark(#d1231b,#ff6157);--claude:light-dark(#2f5d7c,#86b8db);--kie:light-dark(#9a6200,#e3a83f);--srv:light-dark(#62666c,#a0a5ab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;text-wrap:balance}
+h3{font-size:17px;font-weight:700;letter-spacing:0}
+p{margin:.5em 0}
+.lede{font-size:18px;max-width:62ch;color:var(--ink)}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.facts div{background:var(--bg);padding:12px 14px}
+.facts b{display:block;font:700 26px/1.1 Archivo,sans-serif;white-space:nowrap}
+.facts span{font-size:13px;color:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 8px;font-size:14px}
+.keys i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;height:620px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:Inter,sans-serif}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:6px;background:var(--panel)}
+.nav a:hover{background:var(--rule)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.step{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,48px);padding-block:clamp(28px,3.5vw,48px);border-top:1px solid var(--rule)}
+.who{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:10px}
+.who i{width:10px;height:10px;border-radius:50%}
+.num{font:800 15px Archivo,sans-serif;color:var(--mute);margin-right:4px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0 0;font-size:15px}
+dt{color:var(--mute)}
+dd{margin:0}
+.check{margin-top:14px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--panel);font-size:15px}
+.gate{border-left-color:var(--user)}
+.gate b{color:var(--user)}
+.art{display:grid;gap:12px;align-content:start}
+.cap{font-size:13px;color:var(--mute);margin:0 0 4px}
+.code{position:relative;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.5 "Courier Prime",ui-monospace,monospace;white-space:pre}
+.code button{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;padding:6px 10px;min-height:32px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.code button:focus-visible{outline:2px solid var(--claude);outline-offset:2px}
+.script{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;font:15px/1.5 "Courier Prime",monospace}
+.script .sl{font-weight:700;text-transform:uppercase}
+.script .dir{margin:10px 0}
+.script .ch{margin:12px 0 0 32%;text-transform:uppercase}
+.script .par{margin-left:24%;color:var(--mute)}
+.script .ln{margin:0 12% 0 18%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:99px;color:#fff;white-space:nowrap}
+.talk{background:var(--claude)}
+.act{background:var(--kie)}
+.tl{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--rule)}
+.tl div{display:flex;align-items:center;justify-content:center;font:600 12px Inter,sans-serif;color:#fff;border-right:1px solid var(--bg)}
+.form{display:grid;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.form .v{font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:9px 11px}
+.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--bg)}
+.card svg{display:block;width:100%;height:auto}
+.card div{padding:8px 10px;font-size:13px}
+.card b{display:block;font-size:14px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.btns span{font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--rule)}
+.btns .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.sum ul{margin:8px 0 0;padding-left:18px}
+.foot{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.head,.step,.sum{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:700px}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.script .ch{margin-left:22%}.script .ln{margin:0 4% 0 10%}.script .par{margin-left:14%}}
+@media(prefers-reduced-motion:no-preference){.tok{animation:run 9s linear infinite}}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>How one drama ad gets made, start to finish</h1>
+      <p class="lede">The user makes three decisions: approve the cast, approve the storyboard frames, approve the cut. Everything else runs on its own. Claude writes and checks the ad, Kie generates the images, voices and video, and our server stitches it together.</p>
+    </div>
+    <div class="facts">
+      <div><b>31 s</b><span>finished ad, 9:16</span></div>
+      <div><b>8</b><span>shots (5 talking, 3 action)</span></div>
+      <div><b>3</b><span>user decisions</span></div>
+      <div><b>~35 min</b><span>brief to first cut (estimate)</span></div>
+    </div>
+  </div>
+  <div class="keys">
+    <span><i style="background:var(--user)"></i>User decision (gate)</span>
+    <span><i style="background:var(--claude)"></i>Claude writes or checks</span>
+    <span><i style="background:var(--kie)"></i>Kie generates</span>
+    <span><i style="background:var(--srv)"></i>Persona OS server</span>
+  </div>
+  <figure style="margin:0">
+    <div class="fig"><svg id="lanes" role="img" aria-label="Swimlane of the drama ad pipeline: the user writes a brief, Claude analyses it and writes the script, storyboard and cast, Kie makes cast stills, the user approves the cast, Kie makes voice lines and start frames, the user approves the frames, Kie renders clips, Claude checks them, the server cuts the ad and the user approves it."></svg></div>
+    <figcaption class="foot">Each box is one step below. Red boxes are where the run pauses for the user. Nothing that costs video money runs before the second red box.</figcaption>
+  </figure>
+</div></header>
+
+<nav class="nav" aria-label="Steps">
+  <a href="#s0">Brief</a><a href="#s1">Analyse</a><a href="#s2">Script</a><a href="#s3">Storyboard</a><a href="#s4">Cast design</a><a href="#s5">Cast stills</a><a href="#s6">Voices</a><a href="#s7">Start frames</a><a href="#s8">Video</a><a href="#s9">QA</a><a href="#s10">Cut</a><a href="#s11">Review</a><a href="#totals">Totals</a>
+</nav>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="step" id="s0">
+  <div>
+    <div class="who"><i style="background:var(--user)"></i>User</div>
+    <h2><span class="num">0</span>The user fills in the brief</h2>
+    <p>The user picks the Drama card, then fills in one screen. The brand and product are saved from onboarding, so on later ads only the brief changes.</p>
+    <dl>
+      <dt>Required</dt><dd>Format, product (photo + label text typed exactly), brief or script, length, aspect ratio</dd>
+      <dt>Optional</dt><dd>Offer, call to action, must-say lines, setting or genre, reference ad</dd>
+      <dt>Server does</dt><dd>Creates the <code>ad</code> row, shows the estimate, starts the workflow</dd>
+    </dl>
+    <div class="check">The product photo is the most important upload. It needs a clean front view with the label readable, at least 1024 px.</div>
+  </div>
+  <div class="art">
+    <p class="cap">Brief screen, filled in (sample product)</p>
+    <div class="form">
+      <div class="row2">
+        <label>Format<span class="v">Drama</span></label>
+        <label>Length<span class="v">30 s</span></label>
+        <label>Aspect<span class="v">9:16</span></label>
+      </div>
+      <label>Product<span class="v">Brightside Cold Brew Concentrate · product.jpg</span></label>
+      <label>Label text, exactly as printed<span class="v">BRIGHTSIDE / COLD BREW CONCENTRATE / 32 FL OZ</span></label>
+      <label>Brief<span class="v">A couple finds out how much they spend on café lattes. Funny, not preachy. Product saves the morning. Mention 20% off the first order.</span></label>
+      <label>Call to action<span class="v">Get it at brightside.co</span></label>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s1">
+  <div>
+    <div class="who"><i style="background:var(--claude)"></i>Claude (Haiku) · about 5 s</div>
+    <h2><span class="num">1</span>Claude turns the brief into a creative brief</h2>
+    <p>One call with <code>prompts/01-brief.md</code> as the system prompt. It decides whether the user pasted a finished script, picks one angle, and lists anything risky.</p>
+    <dl>
+      <dt>Input</dt><dd>Brief, brand profile, product, format entry from <code>formats.json</code></dd>
+      <dt>Output</dt><dd><code>BriefAnalysis</code> JSON (validated against the schema)</dd>
+    </dl>
+    <div class="check">Check: one angle only, the offer is in <code>must_say</code>, no flagged claims.</div>
+  </div>
+  <div class="art">
+    <p class="cap">What comes back</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "is_script": false,
+  "angle": "transformation",
+  "audience": "Couples 25-40 who buy café coffee daily",
+  "desire": "Café-quality coffee without the cost",
+  "objection": "Home coffee never tastes as good",
+  "offer": "20% off first order",
+  "cta": "Get it at brightside.co",
+  "must_say": ["20% off your first order"],
+  "claims_to_flag": [],
+  "assumptions": ["Setting: their apartment kitchen, weekday morning"]
+}</pre></div>
+  </div>
+</section>
+
+<section class="step" id="s2">
+  <div>
+    <div class="who"><i style="background:var(--claude)"></i>Claude (Opus) · about 30 s</div>
+    <h2><span class="num">2</span>Claude writes the scene</h2>
+    <p>System prompt: <code>prompts/02-script.md</code> plus the Drama rules. There's a conflict in the first 3 seconds, dialogue only, every line under 6 seconds, the product is set up before the turn, and the ad ends on emotion and then the product.</p>
+    <dl>
+      <dt>Output</dt><dd><code>Script</code> JSON. The site shows it as a screenplay the user can edit.</dd>
+      <dt>User can</dt><dd>Edit any line, or click "Looks good" to move to casting</dd>
+    </dl>
+    <div class="check">Check: total 28 to 33 s at 2.6 words per second. The offer goes on the end card here; for a spoken mention, add it to a line.</div>
+  </div>
+  <div class="art">
+    <p class="cap">Script screen</p>
+    <div class="script">
+      <div class="sl">Int. small apartment kitchen, 6:40 am</div>
+      <div class="dir">Maya (32) stares at a banking app. Jon (33) walks in, keys in hand.</div>
+      <div class="ch">Maya</div><div class="par">(quiet, stunned)</div><div class="ln">Two hundred and ten dollars. On coffee. In one month.</div>
+      <div class="ch">Jon</div><div class="par">(defensive)</div><div class="ln">That's... not all me.</div>
+      <div class="ch">Maya</div><div class="par">(deadpan)</div><div class="ln">Jon. There's a receipt from Tuesday. Two lattes. You were alone.</div>
+      <div class="dir">Jon freezes. He opens the fridge and takes out the Brightside bottle.</div>
+      <div class="ch">Jon</div><div class="par">(sheepish)</div><div class="ln">Okay. New rule. I make yours. Every morning.</div>
+      <div class="dir">He pours it over ice, adds milk, hands it over. She sips.</div>
+      <div class="ch">Maya</div><div class="par">(trying not to smile)</div><div class="ln">...Fine. You're forgiven. Partially.</div>
+      <div class="dir">The bottle on the counter in the sunbeam. They laugh behind it, out of focus.</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s3">
+  <div>
+    <div class="who"><i style="background:var(--claude)"></i>Claude (Opus) · about 30 s</div>
+    <h2><span class="num">3</span>Claude splits the scene into 8 shots</h2>
+    <p>System prompt: <code>prompts/03-storyboard.md</code> plus the Drama rules: one speaker per shot, Maya always on the left and Jon on the right, one wide shot to set the room.</p>
+    <p>Every shot gets a <b>type</b>, and the type decides how Kie makes it. A <span class="tag talk">talk</span> shot gets a start frame, then a lip-sync model with the voice line. An <span class="tag act">action</span> shot gets a start frame, then an image-to-video model.</p>
+    <div class="check">Check: no line split across two shots, the product is visible in at least 3 shots, shot 1 delivers the hook.</div>
+  </div>
+  <div class="art">
+    <p class="cap">Storyboard (lengths are final after step 6 measures the voice lines)</p>
+    <div class="tl" id="tl" aria-label="Shot timeline, 31 seconds"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Shot</th><th>Type</th><th>What we see</th><th>Line</th><th>Length</th></tr></thead>
+      <tbody id="shots"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="step" id="s4">
+  <div>
+    <div class="who"><i style="background:var(--claude)"></i>Claude (Opus) · about 40 s</div>
+    <h2><span class="num">4</span>Claude designs the cast, set and voices</h2>
+    <p>System prompt: <code>prompts/04-cast.md</code>. For each character Claude writes a look, a wardrobe, a voice description, and two image prompts (face plate and sheet). It also writes the kitchen plate and the product plate prompts.</p>
+    <p>Voices on Kie come from a <b>preset list</b>, so Claude also picks the closest preset for each character from our voice catalog.</p>
+    <dl>
+      <dt>Output</dt><dd><code>CastPlan</code> JSON: 2 characters, 1 location, 1 product plate, voice picks</dd>
+    </dl>
+  </div>
+  <div class="art">
+    <p class="cap">Part of the cast plan (voice names are examples; use Kie's real list)</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "id": "maya", "name": "Maya", "age_range": "30-34",
+  "look": "deep brown skin, close-cropped natural black hair,
+           sharp cheekbones, dark brown eyes, small gold hoops",
+  "wardrobe": "rust-coloured linen shirt",
+  "voice": "low warm voice, dry humour, measured pace",
+  "voice_pick": "Jessica",
+  "face_plate_prompt": "Photorealistic portrait photograph.
+    Chest-up, a 32-year-old woman, deep brown skin with natural
+    texture, close-cropped natural black hair, sharp cheekbones,
+    dark brown eyes, small gold hoop earrings, rust linen shirt.
+    Facing camera, neutral expression. Plain 18% grey seamless
+    background, flat shadowless light. Real skin pores."
+}</pre></div>
+  </div>
+</section>
+
+<section class="step" id="s5">
+  <div>
+    <div class="who"><i style="background:var(--kie)"></i>Kie (nano-banana-pro) · about 2 to 3 min</div>
+    <h2><span class="num">5</span>Kie makes the cast stills, then the user approves them</h2>
+    <p>Six image jobs, in this order. Each one waits for the one it needs:</p>
+    <dl>
+      <dt>1</dt><dd>Maya face plate, Jon face plate (text only)</dd>
+      <dt>2</dt><dd>Maya sheet, Jon sheet (each with its face plate attached)</dd>
+      <dt>3</dt><dd>Kitchen plate (no people)</dd>
+      <dt>4</dt><dd>Product plate (customer photo attached, label text quoted)</dd>
+    </dl>
+    <p>Results are copied from Kie into our storage straight away, because Kie's links expire.</p>
+    <div class="check gate"><b>Gate 1: approve the cast.</b> On each card the user can approve it, regenerate it, change it with a note, or upload their own image, and play the voice. Approving costs nothing. It unlocks the voices and start frames.</div>
+  </div>
+  <div class="art">
+    <p class="cap">Kie request: Jon's sheet, with his face plate attached</p>
+    <div class="code"><button type="button">Copy</button><pre>POST https://api.kie.ai/api/v1/jobs/createTask
+Authorization: Bearer $KIE_API_KEY
+
+{
+  "model": "nano-banana-pro",
+  "callBackUrl": "https://personaos.app/api/kie/callback",
+  "input": {
+    "prompt": "Using the reference image, keep this exact face,
+      hair and skin. Three panels side by side on plain 18% grey,
+      flat shadowless light: (1) full body front, (2) full body
+      back, (3) tight face close-up. Wardrobe: faded navy
+      t-shirt, grey joggers. Same person in all panels.",
+    "image_input": ["https://cdn.personaos.app/ads/123/jon_face.png"],
+    "aspect_ratio": "16:9",
+    "resolution": "2K"
+  }
+}</pre></div>
+    <p class="cap">Cast review screen</p>
+    <div class="cards" id="cast"></div>
+  </div>
+</section>
+
+<section class="step" id="s6">
+  <div>
+    <div class="who"><i style="background:var(--kie)"></i>Kie (ElevenLabs TTS) · about 30 s</div>
+    <h2><span class="num">6</span>Kie voices every line, and the shots get re-timed</h2>
+    <p>One TTS job per line, five in all, run in parallel. We always ask for word timestamps, because captions and the final word check need them.</p>
+    <p>The server measures each line and sets each talking shot's length to the line plus 0.5 s. Each line file is trimmed to 0.2 s of silence before and 0.3 s after.</p>
+    <div class="check">Check: play each line. If one sounds read rather than acted, regenerate just that line with a stronger delivery note.</div>
+  </div>
+  <div class="art">
+    <p class="cap">Kie request: Maya's third line</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "model": "elevenlabs/text-to-speech-multilingual-v2",
+  "callBackUrl": "https://personaos.app/api/kie/callback",
+  "input": {
+    "text": "Jon. There's a receipt from Tuesday. Two lattes. You were alone.",
+    "voice": "Jessica",
+    "stability": 0.4, "similarity_boost": 0.75,
+    "style": 0.4, "speed": 1.0,
+    "timestamps": true,
+    "previous_text": "That's... not all me.",
+    "language_code": "en"
+  }
+}</pre></div>
+  </div>
+</section>
+
+<section class="step" id="s7">
+  <div>
+    <div class="who"><i style="background:var(--kie)"></i>Claude writes, Kie draws · about 3 min</div>
+    <h2><span class="num">7</span>Every shot gets its first frame as a still</h2>
+    <p>Claude (Sonnet, <code>prompts/05-shot-prompts.md</code>) writes two prompts per shot: the start frame and the motion. Kie draws the 8 start frames from the approved cast images.</p>
+    <p>This is where the faces, the room and the label get locked. A redo here costs cents and takes seconds. A redo in video costs much more.</p>
+    <div class="check gate"><b>Gate 2: approve the storyboard frames.</b> The user sees all 8 frames in order and approves them or leaves a note on any frame. <b>No video is made until this is approved.</b></div>
+  </div>
+  <div class="art">
+    <p class="cap">Kie request: start frame for shot 4 (at most 4 references, named in order)</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "model": "nano-banana-pro",
+  "input": {
+    "image_input": [
+      "https://cdn.personaos.app/ads/123/maya_sheet.png",
+      "https://cdn.personaos.app/ads/123/jon_sheet.png",
+      "https://cdn.personaos.app/ads/123/kitchen.png"
+    ],
+    "prompt": "Photorealistic live-action film still, 35mm lens,
+      natural motivated light, shallow depth of field, subtle
+      film grain, real skin texture. Image 1 is Maya: keep her
+      exact face, hair and rust linen shirt. Image 2 is Jon: only
+      his out-of-focus shoulder, frame-right foreground. Image 3
+      is the kitchen: window frame-left, morning sun.
+      Over-the-shoulder medium close-up on Maya, frame-left facing
+      right, phone in hand, one eyebrow raised, mouth closed and
+      fully visible. Warm sunbeam across her cheek.
+      No text, no watermark, no extra people.",
+    "aspect_ratio": "9:16",
+    "resolution": "2K"
+  }
+}</pre></div>
+  </div>
+</section>
+
+<section class="step" id="s8">
+  <div>
+    <div class="who"><i style="background:var(--kie)"></i>Kie (lip-sync + image-to-video) · 10 to 20 min, in parallel</div>
+    <h2><span class="num">8</span>Kie turns each frame into a clip</h2>
+    <p>All 8 shots are sent at once. Each type goes to a different model:</p>
+    <dl>
+      <dt><span class="tag talk">talk</span></dt><dd>Lip-sync model with the start frame and that line's audio. The prompt only directs performance and camera.</dd>
+      <dt><span class="tag act">action</span></dt><dd>Image-to-video model with the start frame and the timed motion. Duration rounds up to what the model allows, and the cut trims it.</dd>
+    </dl>
+    <p>When a clip finishes, Kie calls our webhook. The server copies the clip into storage and starts QA on it. If the webhook is late, the server polls every 10 s instead.</p>
+  </div>
+  <div class="art">
+    <p class="cap">Talk shot 4: lip-sync</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "model": "kling/ai-avatar-pro",
+  "callBackUrl": "https://personaos.app/api/kie/callback",
+  "input": {
+    "image_url": "https://cdn.personaos.app/ads/123/s4_frame.png",
+    "audio_url": "https://cdn.personaos.app/ads/123/line_3.mp3",
+    "prompt": "Maya speaks to Jon, deadpan, holding eye contact,
+      one eyebrow up, small tilt of the head on 'alone'. Very slow
+      push-in. Natural blinking. Jon is silent."
+  }
+}</pre></div>
+    <p class="cap">Action shot 6: image-to-video</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "model": "kling-2.6/image-to-video",
+  "callBackUrl": "https://personaos.app/api/kie/callback",
+  "input": {
+    "image_urls": ["https://cdn.personaos.app/ads/123/s6_frame.png"],
+    "prompt": "Photorealistic film look. 0-2 s: Jon pours dark
+      cold brew from the amber bottle over ice, label facing camera.
+      2-4 s: he adds milk and hands the glass to Maya. Slow dolly
+      right. Characters keep the same face and clothes as the first
+      frame. Mouths closed, no speech, no on-screen text.",
+    "duration": "5",
+    "sound": false
+  }
+}</pre></div>
+    <p class="foot">Model names are candidates. Confirm each on its Kie market page before building (KIE.md, section 2).</p>
+  </div>
+</section>
+
+<section class="step" id="s9">
+  <div>
+    <div class="who"><i style="background:var(--claude)"></i>Claude (Sonnet, vision) + Kie speech-to-text · about 30 s per clip</div>
+    <h2><span class="num">9</span>Every clip is checked before anyone sees it</h2>
+    <p>The server pulls 6 frames from each clip and sends them to Claude with the cast images and the shot prompt (<code>prompts/06-qa.md</code>). For talk shots, it also transcribes the clip and compares the words to the line.</p>
+    <dl>
+      <dt>Checks</dt><dd>Same face as the cast image, right number of people, label correct, hands and faces normal, no stray text, film look, the action happened, lips in sync, Jon silent while Maya talks</dd>
+      <dt>On fail</dt><dd>Claude writes the smallest prompt fix, and the clip re-renders automatically, at most twice. If it still fails, the shot is flagged for the user.</dd>
+    </dl>
+  </div>
+  <div class="art">
+    <p class="cap">QA report for a failed first try of shot 4</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "shot_id": "s4",
+  "checks": [
+    {"name": "identity", "pass": true,  "evidence": "Maya matches sheet"},
+    {"name": "count",    "pass": true,  "evidence": "Maya + Jon's shoulder"},
+    {"name": "lipsync",  "pass": false,
+     "evidence": "Jon turns and his mouth moves during Maya's line"}
+  ],
+  "verdict": "fail",
+  "fix": "add: Jon stays turned away, back of head only, silent"
+}</pre></div>
+  </div>
+</section>
+
+<section class="step" id="s10">
+  <div>
+    <div class="who"><i style="background:var(--srv)"></i>Persona OS server (ffmpeg) · about 2 min</div>
+    <h2><span class="num">10</span>The server cuts the ad</h2>
+    <dl>
+      <dt>Assemble</dt><dd>Trim each clip to its storyboard length and join them, starting each line about 6 frames before its picture so cuts feel natural (J-cuts)</dd>
+      <dt>Mix</dt><dd>Clean voice lines on top. A light piano score comes in at the reaction beat, 18 dB under dialogue. Room tone from the clips.</dd>
+      <dt>Captions</dt><dd>From the script, timed by the voice timestamps. Cinema style, low. Exports with captions, without captions, and an SRT file.</dd>
+      <dt>End card</dt><dd>Product plate + "20% off your first order · brightside.co"</dd>
+      <dt>Loudness</dt><dd>−14 LUFS, −1 dBTP</dd>
+      <dt>Word check</dt><dd>Kie speech-to-text on the final mix, compared with the script. Any missed word flags its shot.</dd>
+    </dl>
+  </div>
+  <div class="art">
+    <p class="cap">The finished 31 s, shot by shot</p>
+    <div class="tl" id="tl2" aria-hidden="true"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Layer</th><th>0 to 8 s</th><th>8 to 20 s</th><th>20 to 31 s</th></tr></thead>
+      <tbody>
+        <tr><td>Picture</td><td>Wide, Maya's line</td><td>Jon, Maya, Jon with bottle</td><td>Pour, sip, product beat</td></tr>
+        <tr><td>Voice</td><td>Line 1</td><td>Lines 2, 3, 4</td><td>Line 5</td></tr>
+        <tr><td>Music</td><td>None</td><td>None</td><td>Piano in at 20 s</td></tr>
+        <tr><td>Captions</td><td>Yes</td><td>Yes</td><td>Yes, then end card</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="step" id="s11">
+  <div>
+    <div class="who"><i style="background:var(--user)"></i>User</div>
+    <h2><span class="num">11</span>The user reviews, fixes and downloads</h2>
+    <p>The review screen shows a player, the shots as a strip under it, and a notes box pinned to the current time.</p>
+    <dl>
+      <dt>Note on a shot</dt><dd>"Make Jon look more guilty here" re-renders <b>only shot 3</b> (new start frame, then new clip). The cost is shown first, and every other shot is reused.</dd>
+      <dt>Free changes</dt><dd>Caption style, size and position, hook text, music volume, logo. These only re-run the cut and finish in under a minute.</dd>
+      <dt>Bigger changes</dt><dd>New hook (re-does shot 1 only), or extend the ending (+5 to 15 s)</dd>
+    </dl>
+    <div class="check gate"><b>Gate 3: approve the cut.</b> Then download the captioned MP4, the clean MP4 and the SRT file.</div>
+  </div>
+  <div class="art">
+    <p class="cap">What a note does, by kind</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Note says</th><th>What runs</th><th>Video cost</th></tr></thead>
+      <tbody>
+        <tr><td>"Bigger captions"</td><td>Cut only</td><td>None</td></tr>
+        <tr><td>"Say Brightside slower"</td><td>Re-voice that line, then re-render its talk shot (new lip-sync)</td><td>1 shot</td></tr>
+        <tr><td>"She should smile here"</td><td>New start frame, then re-render that shot</td><td>1 shot</td></tr>
+        <tr><td>"Different actor for Jon"</td><td>New Jon cast, then every shot he is in</td><td>6 shots (shown first)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="step" id="totals" style="display:block">
+  <h2>Totals for this ad</h2>
+  <p class="foot">Counts follow from the 8-shot storyboard above. Times are estimates. Kie credit prices aren't listed here; add them from each model's page.</p>
+  <div class="sum" style="margin-top:16px">
+    <div>
+      <h3>Claude calls</h3>
+      <div class="scroll"><table><tbody>
+        <tr><td>Brief, script, storyboard, cast</td><td class="n">4</td></tr>
+        <tr><td>Shot prompts</td><td class="n">1</td></tr>
+        <tr><td>QA, one per clip</td><td class="n">8</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>Kie jobs (before re-rolls)</h3>
+      <div class="scroll"><table><tbody>
+        <tr><td>Cast and product stills</td><td class="n">6</td></tr>
+        <tr><td>Voice lines</td><td class="n">5</td></tr>
+        <tr><td>Start frames</td><td class="n">8</td></tr>
+        <tr><td>Lip-sync clips</td><td class="n">5</td></tr>
+        <tr><td>Image-to-video clips</td><td class="n">3</td></tr>
+        <tr><td>Speech-to-text</td><td class="n">6</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>What the user does</h3>
+      <ul>
+        <li>Fill in the brief (about 2 min)</li>
+        <li>Approve the cast and voices</li>
+        <li>Approve 8 storyboard frames</li>
+        <li>Watch, leave notes, approve, download</li>
+      </ul>
+      <p class="foot">The files behind this page: <code>persona-os/KIE.md</code>, <code>workflows/drama.md</code>, <code>prompts/</code>, <code>kie/models.ts</code>.</p>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const shots=[
+ {id:1,t:"action",see:"Wide: Maya at the counter with her phone, Jon walks in",line:"",s:4},
+ {id:2,t:"talk",see:"Maya, frame-left, looking up from the phone",line:"Two hundred and ten dollars...",s:4},
+ {id:3,t:"talk",see:"Jon, frame-right, keys still in hand",line:"That's... not all me.",s:3},
+ {id:4,t:"talk",see:"Over Jon's shoulder onto Maya",line:"Jon. There's a receipt...",s:5},
+ {id:5,t:"talk",see:"Jon at the open fridge, holds up the bottle",line:"Okay. New rule...",s:4},
+ {id:6,t:"action",see:"Pour over ice, milk, hands her the glass",line:"",s:4},
+ {id:7,t:"talk",see:"Maya sips, fighting a smile",line:"...Fine. You're forgiven.",s:3},
+ {id:8,t:"action",see:"Bottle sharp in the sunbeam, the two laughing behind",line:"",s:4}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const total=shots.reduce((a,b)=>a+b.s,0);
+document.getElementById("shots").innerHTML=shots.map(x=>`<tr><td class="n">${x.id}</td><td><span class="tag ${x.t==="talk"?"talk":"act"}">${x.t}</span></td><td>${esc(x.see)}</td><td>${esc(x.line)}</td><td class="n">${x.s} s</td></tr>`).join("");
+const bar=shots.map(x=>`<div class="${x.t==="talk"?"talk":"act"}" style="width:${x.s/total*100}%" title="Shot ${x.id}, ${x.s} s">${x.id}</div>`).join("");
+document.getElementById("tl").innerHTML=bar;
+document.getElementById("tl2").innerHTML=bar;
+
+const cast=[
+ {name:"Maya",kind:"Character",c:"#8a4a2f",voice:"Voice: Jessica"},
+ {name:"Jon",kind:"Character",c:"#2f4a6a",voice:"Voice: Chris"},
+ {name:"Kitchen",kind:"Location",c:"#c9a15a",voice:"Window left, 6:40 am"},
+ {name:"Brightside",kind:"Product",c:"#6b3a12",voice:"Label checked"}
+];
+const face=c=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#9a9a96"/><ellipse cx="60" cy="118" rx="40" ry="26" fill="${c}"/><circle cx="60" cy="56" r="22" fill="${c}"/><circle cx="60" cy="56" r="22" fill="#000" opacity=".12" clip-path="inset(0 0 0 50%)"/></svg>`;
+const room=`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#e9e2d4"/><rect x="10" y="18" width="34" height="44" fill="#f6e6b3"/><path d="M10 18 L44 62 L110 90 L110 70 Z" fill="#f6d98a" opacity=".55"/><rect y="84" width="120" height="36" fill="#a9825a"/><rect y="84" width="120" height="5" fill="#c39a6d"/></svg>`;
+const bottle=`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#f2efe9"/><ellipse cx="60" cy="108" rx="24" ry="5" fill="#000" opacity=".15"/><rect x="52" y="12" width="16" height="18" rx="3" fill="#6b3a12"/><rect x="38" y="30" width="44" height="78" rx="10" fill="#8a4b14"/><rect x="38" y="50" width="44" height="36" fill="#151515"/><text x="60" y="66" text-anchor="middle" font-size="7" fill="#fff" font-family="Georgia,serif">BRIGHTSIDE</text><text x="60" y="76" text-anchor="middle" font-size="4" fill="#fff" font-family="Georgia,serif">COLD BREW</text><rect x="44" y="34" width="5" height="68" rx="2" fill="#fff" opacity=".25"/></svg>`;
+document.getElementById("cast").innerHTML=cast.map(x=>`<div class="card">${x.kind==="Character"?face(x.c):x.kind==="Location"?room:bottle}<div><b>${esc(x.name)}</b>${esc(x.voice)}<div class="btns"><span class="ok">Approve</span><span>Redo</span></div></div></div>`).join("");
+
+for(const b of document.querySelectorAll(".code button")){
+  b.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent="Copied"}catch(e){b.textContent="Select and copy"}
+    setTimeout(()=>{b.textContent="Copy"},1600);
+  });
+}
+
+const steps=[
+ {l:"Brief",s:"Brief",lane:0},{l:"Analyse brief",s:"Analyse",lane:1},{l:"Write script",s:"Script",lane:1},
+ {l:"Storyboard",s:"Shots",lane:1},{l:"Cast design",s:"Cast",lane:1},{l:"Cast stills",s:"Stills",lane:2},
+ {l:"Approve cast",s:"Approve",lane:0,g:1},{l:"Voice lines",s:"Voices",lane:2},{l:"Start frames",s:"Frames",lane:2},
+ {l:"Approve frames",s:"Approve",lane:0,g:1},{l:"Video clips",s:"Clips",lane:2},{l:"QA each clip",s:"QA",lane:1},
+ {l:"Cut and mix",s:"Cut",lane:3},{l:"Review, approve",s:"Approve",lane:0,g:1}
+];
+const lanes=[["User","User","--user"],["Claude","Claude","--claude"],["Kie","Kie","--kie"],["Persona OS server","Server","--srv"]];
+const svg=document.getElementById("lanes");
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const narrow=W<520,top=40,lw=W/4,rh=(H-top-8)/steps.length,bw=Math.min(lw-12,170),bh=Math.min(rh-8,30),fs=narrow?11:13;
+  let o="";
+  lanes.forEach((ln,i)=>{
+    o+=`<rect x="${i*lw}" y="0" width="${lw}" height="${H}" fill="var(${ln[2]})" opacity="${i%2?.06:.1}"/>`;
+    o+=`<text x="${i*lw+lw/2}" y="24" text-anchor="middle" font-size="${narrow?12:14}" font-weight="700" fill="var(${ln[2]})">${narrow?ln[1]:ln[0]}</text>`;
+  });
+  const pts=steps.map((st,i)=>({x:st.lane*lw+lw/2,y:top+i*rh+rh/2,st,i}));
+  let d=`M${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a.y+b.y)/2;d+=` C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`}
+  o+=`<path id="route" d="${d}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>`;
+  pts.forEach(p=>{
+    const c=`var(${lanes[p.st.lane][2]})`,g=p.st.g;
+    o+=`<rect x="${p.x-bw/2}" y="${p.y-bh/2}" width="${bw}" height="${bh}" rx="6" fill="${g?c:"var(--bg)"}" stroke="${c}" stroke-width="2"/>`;
+    o+=`<text x="${p.x}" y="${p.y+fs*0.36}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${g?"#fff":"currentColor"}">${narrow?p.st.s:p.st.l}</text>`;
+  });
+  o+=`<circle class="tok" r="5" fill="var(--user)" style="offset-path:path('${d}')"/>`;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
