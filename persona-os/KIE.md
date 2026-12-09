@@ -192,10 +192,14 @@ timings, start frames, clips, QA reports, captions, final mix.
 
 ## 6. Format-by-format routing on Kie
 
+> **Drama uses its own route** (`workflows/drama-kie.md`): Higgsfield's Short Drama method on Kie. Clips of
+> 4 to 30 s with several shots, where the characters speak natively. There are no start frames, separate voice lines or lip-sync.
+> Builders: `stillInput()`, `dramaClipInput()`, `clipSeconds()`, `speechWindow()` in `kie/models.ts`.
+
 | Format | Talk/sing shots | Action shots: first choice → fallback | Notes |
 | --- | --- | --- | --- |
 | AI UGC | lip-sync (`kling/ai-avatar-pro`) | Kling i2v → Seedance i2v | Prompt "handheld phone wobble" in both; pour/insert shots are action |
-| Drama | lip-sync | Kling i2v → Veo 3.1 first-frame | Reaction shots are action shots with "mouth closed" |
+| Drama | **No lip-sync route.** Whole multi-shot clips with native speech: `bytedance/seedance-2-5` | none | See `workflows/drama-kie.md`: sheets + voice samples as scoped @Image/@Audio refs, 2 s black reference clip, pilot clip first |
 | Episode | lip-sync | Kling i2v → Veo 3.1 | Title card is an action insert with no people; the text is added in the cut |
 | Baby drama | lip-sync, **lines ≤ 4 s** | Kling i2v | Lip-sync on toddlers is weakest; more reactions, fewer talking shots |
 | 3D Story | lip-sync | Seedance i2v → Kling i2v | Check the lip-sync model keeps the 3D style (some go photoreal) **[test]** |

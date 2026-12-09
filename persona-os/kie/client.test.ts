@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KieClient, KieError } from "./client.ts";
-import { i2vInput, imageInput, lipsyncInput, pickDuration, songBody, ttsInput } from "./models.ts";
+import { clipSeconds, dramaClipInput, i2vInput, imageInput, lipsyncInput, pickDuration, songBody, speechWindow, stillInput, ttsInput } from "./models.ts";
 
 function fakeFetch(responses: Array<{ status?: number; json: any }>, calls: any[]) {
   return async (url: string, init?: any) => {
@@ -68,4 +68,28 @@ test("builders", () => {
   const s = songBody({ title: "t", style: "pop", instrumental: true, vocalGender: "f", callBackUrl: "c" });
   assert.equal(s.prompt, "");
   assert.equal("vocalGender" in s, false);
+});
+
+test("drama clip: scoped refs, black clip, voices, limits", () => {
+  const prompt = "Use @Image1 only for the kitchen. Ignore the reference video entirely.";
+  const job = dramaClipInput({ prompt, images: ["k", "m", "j"], voices: ["vm", "vj"], blackClipUrl: "black", seconds: 13.9 });
+  assert.equal(job.model, "bytedance/seedance-2-5");
+  assert.deepEqual(job.input.reference_video_urls, ["black"]);
+  assert.equal(job.input.duration, 14);
+  assert.equal(job.input.resolution, "720p");
+  assert.equal(job.input.generate_audio, true);
+  assert.throws(() => dramaClipInput({ prompt, images: ["1", "2", "3", "4", "5", "6"], voices: [], blackClipUrl: "b", seconds: 10 }));
+  assert.throws(() => dramaClipInput({ prompt, images: ["1"], voices: ["a", "b", "c"], blackClipUrl: "b", seconds: 10 }));
+  assert.throws(() => dramaClipInput({ prompt: "no ignore line", images: ["1"], voices: [], blackClipUrl: "b", seconds: 10 }));
+  assert.throws(() => dramaClipInput({ prompt, images: ["1"], voices: [], blackClipUrl: "b", seconds: 31 }));
+});
+
+test("drama timing rules and stills", () => {
+  assert.equal(clipSeconds(11.9), 14);
+  assert.equal(speechWindow("Two hundred and ten dollars. On coffee. In one month."), 3.8);
+  assert.equal(stillInput({ prompt: "p", aspect: "3:4" }).model, "gpt-image-2-text-to-image");
+  const sheet = stillInput({ prompt: "p", aspect: "16:9", refs: ["face", "outfit"] });
+  assert.equal(sheet.model, "gpt-image-2-image-to-image");
+  assert.deepEqual(sheet.input.input_urls, ["face", "outfit"]);
+  assert.throws(() => stillInput({ prompt: "p", aspect: "16:9", refs: ["1", "2", "3", "4"] }));
 });

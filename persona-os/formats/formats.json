@@ -29,7 +29,7 @@
       "slug": "drama",
       "name": "Drama",
       "tagline": "A scene with real stakes",
-      "pipeline": "dialogue",
+      "pipeline": "native_multishot",
       "render_style": "photoreal",
       "durations": [
         30,
@@ -52,7 +52,7 @@
       "style_lock": "Photorealistic live-action film still, shot on a cinema camera with a 35mm lens, natural motivated light, shallow depth of field, subtle film grain, real skin texture with pores, grounded wardrobe, no beauty retouching.",
       "camera": "Handheld or slow dolly, coverage of singles and over-the-shoulder, 1 wide establishing shot",
       "audio": {
-        "dialogue": "tts_per_line_lipsync",
+        "dialogue": "native_in_clip_with_voice_sample",
         "music": "light_score_optional",
         "sfx": "diegetic"
       },
@@ -60,7 +60,15 @@
         "emotion on faces matches the line",
         "eyelines consistent across reverse shots"
       ],
-      "source_skill": "drama-ad-machine + plot-compendium + shotcaller-v1"
+      "source_skill": "drama-ad-machine + plot-compendium + shotcaller-v1",
+      "kie_route": {
+        "clip_model": "bytedance/seedance-2-5",
+        "clips": "one place per clip, 4-30 s, several shots, characters speak in it",
+        "refs": "<=5 @Image (location, sheets, product) + <=2 @Audio voice samples + 2 s black reference video",
+        "resolution": "720p",
+        "pilot_first": true,
+        "doc": "workflows/drama-kie.md"
+      }
     },
     {
       "slug": "singing",

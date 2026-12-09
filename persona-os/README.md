@@ -17,6 +17,7 @@ version on our own stack and brand. Copy their flow, not their copy or assets.
 | `formats/formats.json` | Machine-readable registry of the 12 launch formats: pipeline type, cast rules, style lock, durations, models, QA rules | Backend. Load at boot; drives the format picker and the pipeline. |
 | `formats/FORMATS.md` | Human-readable version of the registry, with the creative rules for each format | Engineer + Ethan (creative review) |
 | `prompts/*.md` | System prompts for each pipeline stage (brief → script → cast → storyboard → shot prompts → QA → revise) | Backend (Claude API calls) |
+| `workflows/drama-kie.md` + `drama-walkthrough.html` | **Drama on Kie, end to end**: Higgsfield's Short Drama method rebuilt for Kie, with every prompt and request for one example ad | Engineer + Ethan |
 | `workflows/*.md` | **Step-by-step per format**: the filled-in prompt at every step for one example product, what to check, common failures and fixes | Ethan (testing) + engineer |
 | `schemas/pipeline.schema.json` | JSON Schemas for every stage's output. Claude must return JSON that validates against these. | Backend |
 

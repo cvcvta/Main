@@ -2,7 +2,7 @@
 // [verify] endpoint paths and response shapes against docs.kie.ai (see KIE.md section 1).
 
 export type KieState = "waiting" | "queuing" | "generating" | "success" | "fail";
-export interface KieTask { taskId: string; state: KieState; resultUrls: string[]; failCode?: string; failMsg?: string; raw: unknown }
+export interface KieTask { taskId: string; state: KieState; resultUrls: string[]; creditsConsumed?: number; failCode?: string; failMsg?: string; raw: unknown }
 
 export class KieError extends Error {
   code?: number;
@@ -70,7 +70,7 @@ export class KieClient {
       const parsed = typeof d.resultJson === "string" ? JSON.parse(d.resultJson) : d.resultJson;
       resultUrls = parsed.resultUrls ?? [];
     }
-    return { taskId, state: d.state, resultUrls, failCode: d.failCode ?? undefined, failMsg: d.failMsg ?? undefined, raw: d };
+    return { taskId, state: d.state, resultUrls, creditsConsumed: d.creditsConsumed ?? undefined, failCode: d.failCode ?? undefined, failMsg: d.failMsg ?? undefined, raw: d };
   }
 
   /** Polling fallback for when the webhook is late. Throws on fail. */

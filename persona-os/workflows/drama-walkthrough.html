@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drama Ad Workflow</title>
-<meta name="claude:search" content="A step-by-step walkthrough of how a 30-second drama video ad is made on a website using the Higgsfield Short Drama method: plan, character pictures, multi-shot talking clips, a draft film and a 1080p final. A swimlane diagram shows who does each step, followed by each step's screen, prompt, request and checks. Reads like a production call sheet or an engineering handoff.">
+<meta name="claude:search" content="A step-by-step walkthrough of how a 30-second drama video ad is made on Persona OS with Kie: plan, character sheets and voice samples, multi-shot Seedance 2.5 talking clips with scoped references, a pilot clip, then the rest, join and fixes. A swimlane diagram shows who does each step, then each step's screen, prompt, Kie request and checks. Reads like a production call sheet or an engineering handoff.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: an engineering handoff that a non-engineer can also follow
    IDEA a film production call sheet: one shoot, every department, in order
    PICTURE a swimlane of the whole run with its three stops in red, then the two clips drawn shot by shot
-   COLOUR white ground, near-black ink, record red for user stops, slate for Claude, ochre for the image/video engine, grey for our server
+   COLOUR white ground, near-black ink, record red for user stops, slate for Claude, ochre for Kie, grey for our server
    TYPE Archivo for titles, Inter for text, Courier Prime for script and prompts
    LAYOUT title + facts across the top, swimlane full width; steps as two columns (text | artefact), stacked on phones */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141414,#ececea);--mute:light-dark(#5b5d61,#a4a6aa);--rule:light-dark(#deddd8,#2d2f32);--panel:light-dark(#f5f4f1,#1b1d20);--user:light-dark(#d1231b,#ff6157);--claude:light-dark(#2f5d7c,#86b8db);--kie:light-dark(#9a6200,#e3a83f);--srv:light-dark(#62666c,#a0a5ab)}
@@ -97,30 +97,30 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <header class="band"><div class="wrap">
   <div class="head">
     <div>
-      <h1>How one drama ad gets made, the Higgsfield Short Drama way</h1>
-      <p class="lede">Each clip is up to 30 seconds with several shots inside it, and the characters speak in it. Character sheets keep the faces the same, and a written voice card keeps the voices the same. The user stops three times: to approve the plan, the pictures and the draft film. Nothing is made at 1080p until they've watched the cheap 480p draft.</p>
+      <h1>How one drama ad gets made on Persona OS, running on Kie</h1>
+      <p class="lede">This uses Higgsfield's Short Drama method with every generation on Kie. Each clip is up to 30 seconds and has several shots, and the characters speak in it. Character sheets keep the faces the same, and a short voice sample keeps the voices the same. One pilot clip is approved before anything else is made.</p>
     </div>
     <div class="facts">
-      <div><b>29 s</b><span>finished ad, 9:16</span></div>
-      <div><b>2</b><span>clips (5 + 7 shots)</span></div>
+      <div><b>29 s</b><span>finished ad, 9:16, 720p</span></div>
+      <div><b>2</b><span>Seedance clips (5 + 7 shots)</span></div>
       <div><b>3</b><span>user stops</span></div>
-      <div><b>~576</b><span>credits at 1080p (Higgsfield rates)</span></div>
+      <div><b>15</b><span>Kie jobs in all</span></div>
     </div>
   </div>
   <div class="keys">
     <span><i style="background:var(--user)"></i>User stop</span>
     <span><i style="background:var(--claude)"></i>Claude writes or checks</span>
-    <span><i style="background:var(--kie)"></i>Image and video models</span>
+    <span><i style="background:var(--kie)"></i>Kie</span>
     <span><i style="background:var(--srv)"></i>Persona OS server</span>
   </div>
   <figure style="margin:0">
-    <div class="fig"><svg id="lanes" role="img" aria-label="Swimlane: the user answers the setup questions, Claude writes the plan, the user approves it, the image model makes the pictures, the user approves them, Claude writes the clip prompts, Seedance makes 480p draft clips, the server checks and joins them, the user approves the draft, Seedance makes the 1080p final, the server edits and adds the end card, and the user downloads."></svg></div>
-    <figcaption class="foot">Red boxes are where the run waits for the user. Each one says what the next step costs before anything is charged.</figcaption>
+    <div class="fig"><svg id="lanes" role="img" aria-label="Swimlane: the user answers setup questions; Claude writes the plan; the user approves it; Kie makes faces, outfits and voice samples, then sheets and the location; the user approves the cast; Claude writes the clip prompts; Kie renders the pilot clip; the server checks words and frames; the user approves the pilot; Kie renders the remaining clip; the server joins and edits; the user downloads."></svg></div>
+    <figcaption class="foot">Red boxes are where the run waits for the user. Each one quotes the next step's cost before anything is charged.</figcaption>
   </figure>
 </div></header>
 
 <nav class="nav" aria-label="Steps">
-  <a href="#s0">Setup</a><a href="#s1">Plan</a><a href="#s2">Pictures</a><a href="#s3">Clips</a><a href="#s4">Draft film</a><a href="#s5">1080p final</a><a href="#s6">Edit and close</a><a href="#build">Building it</a><a href="#totals">Totals</a>
+  <a href="#s0">Setup</a><a href="#s1">Plan</a><a href="#s2">Cast + voices</a><a href="#s3">Clip prompts</a><a href="#s4">Pilot</a><a href="#s5">Rest + join</a><a href="#s6">Fixes</a><a href="#build">Kie vs Higgsfield</a><a href="#totals">Jobs + cost</a>
 </nav>
 
 <main class="band" style="padding-top:0"><div class="wrap">
@@ -129,95 +129,88 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <div>
     <div class="who"><i style="background:var(--user)"></i>User · about 1 min</div>
     <h2><span class="num">0</span>Two short screens of setup</h2>
-    <p>Screen 1 is asked before anything is read. Screen 2 comes right after Claude has read the script, so it only asks what the script doesn't already answer.</p>
+    <p>These are Higgsfield's questions without the quality question: on Kie every clip is made once, at 720p.</p>
     <dl>
-      <dt>Screen 1</dt><dd>What do you have, quality, mode, edit</dd>
-      <dt>Screen 2</dt><dd>Look (a gallery of 15), format, subtitles, and ages, only for people the script gives no age</dd>
-      <dt>Persona OS adds</dt><dd>Brand and product from onboarding. The product photo is used as is, as the product's picture.</dd>
+      <dt>Screen 1</dt><dd>What they have, how to work, whether to edit the film</dd>
+      <dt>Screen 2</dt><dd>Look (15 looks), format, subtitles, ages the script doesn't give</dd>
+      <dt>From onboarding</dt><dd>Brand, product photo, offer and link</dd>
     </dl>
-    <div class="check">Full auto still shows every stop but doesn't wait at them. It only stops if something would cost more than the plan, or a lead character has no usable picture.</div>
+    <div class="check">Full auto skips the waits but always checks the pilot clip before rendering the rest.</div>
   </div>
   <div class="art">
     <p class="cap">The setup questions (recommended answer outlined)</p>
     <div class="screen">
       <div class="q">What do you have?</div>
       <div class="opts"><span class="rec">A script</span><span>An idea</span><span>Show me story ideas</span></div>
-      <div class="q">Which quality?</div>
-      <div class="opts"><span class="rec">480p draft · about 400 cr for 2 min</span><span>720p · about 900</span><span>1080p · about 2,300</span></div>
       <div class="q">How should I work?</div>
       <div class="opts"><span class="rec">Step by step</span><span>Full auto</span></div>
       <div class="q">Edit the finished film?</div>
-      <div class="opts"><span class="rec">Tighter cut (free)</span><span>Plus music · about 8 cr for 2 min</span><span>No</span></div>
+      <div class="opts"><span class="rec">Tighter cut (free)</span><span>Plus music (Suno)</span><span>No</span></div>
       <div class="q">Look</div>
-      <div class="opts"><span class="rec">Higgsfield Cinematic</span><span>Romantic comedy</span><span>K-Drama</span><span>Anime</span><span>Classic 3D</span><span>+10 more</span></div>
+      <div class="opts"><span class="rec">Cinematic</span><span>Romantic comedy</span><span>K-Drama</span><span>Anime</span><span>+11 more</span></div>
       <div class="q">Format · Subtitles</div>
-      <div class="opts"><span class="rec">Vertical 9:16</span><span>16:9</span><span>1:1</span><span class="rec">No subtitles</span><span>Burn in subtitles (free)</span></div>
+      <div class="opts"><span class="rec">Vertical 9:16</span><span>16:9</span><span>1:1</span><span class="rec">No subtitles</span><span>Burn in (free)</span></div>
     </div>
-    <p class="foot">Prices on these buttons are Higgsfield's rough figures for a 2-minute film. The plan screen quotes the real price.</p>
   </div>
 </section>
 
 <section class="step" id="s1">
   <div>
     <div class="who"><i style="background:var(--claude)"></i>Claude · about 1 min · free</div>
-    <h2><span class="num">1</span>Claude stages the whole script into a plan</h2>
+    <h2><span class="num">1</span>Claude stages the script into a plan</h2>
     <ul class="t">
-      <li><b>People:</b> each gets an age taken only from the script or the user, a role, and a <b>voice card</b> such as "a woman's voice of about 32, a low warm alto, dry, American".</li>
-      <li><b>Places</b> get their light sources and a map of the walls. <b>Props</b> are only objects the story turns on; the product is always one.</li>
-      <li><b>Blocking and staging:</b> who stands where, holding what, at each line. Staging never adds a moment or a second.</li>
-      <li><b>Hook, turns and clip outline:</b> at most one clip for each started 15 s of film.</li>
-      <li><b>Screen time</b> = words ÷ 3 + 0.3 s a line. The whole script is made; nothing is cut to fit a length.</li>
+      <li><b>People:</b> each has an age, a role and a <b>voice card</b>, for example "a woman's voice of about 32, a low warm alto, dry, American".</li>
+      <li><b>Places</b> have their light sources and a map of the walls. <b>Props</b> are the product plus any object the story turns on.</li>
+      <li><b>Clip outline:</b> one place per clip, and at most one clip for each 15 s started.</li>
+      <li><b>Screen time</b> = words ÷ 3 + 0.3 s a line. The whole script is made.</li>
     </ul>
-    <div class="check gate"><b>Stop 1: the plan and its price.</b> Nothing has been charged yet. "Yes" pays only for the pictures.</div>
+    <div class="check gate"><b>Stop 1: the plan and its price.</b> Nothing has been charged. "Yes" pays only for the cast pictures and voices.</div>
   </div>
   <div class="art">
-    <p class="cap">The plan screen the user sees</p>
-    <div class="code"><button type="button">Copy</button><pre>Brightside, "The Receipt": about 29 s, 2 clips.
-Making it takes about 25-35 min. Nothing is charged yet.
+    <p class="cap">The plan screen</p>
+    <div class="code"><button type="button">Copy</button><pre>Brightside, "The Receipt": about 29 s, 2 clips, 720p.
 People: Maya (32), Jon (33).
 Places: the apartment kitchen.
-Things: the Brightside bottle, Maya's phone.
+Things: the Brightside bottle (your photo), Maya's phone.
 1. Kitchen, 14 s: Maya confronts Jon with the latte bill
    and the Tuesday receipt.
 2. Kitchen, 15 s: Jon makes her a Brightside cold brew;
    she forgives him, partially.
-Opens on: "Two hundred and ten dollars."
 Ends on: the bottle in the sunbeam, the two laughing.
 Edit: tighter cut; end card with the 20% offer.
-Cost at 1080p: pictures about 25 credits, 480p drafts
-about 87, 1080p final about 464: about 576 credits in all.
 
-Make it? I'll show you the pictures (about 25 credits)
-before any clip is made.
-[Yes, make the pictures]  [Change something]</pre></div>
+Next: 7 pictures + 2 voice samples (about [N] credits).
+Nothing is charged yet.
+[Yes, make the cast]  [Change something]</pre></div>
   </div>
 </section>
 
 <section class="step" id="s2">
   <div>
-    <div class="who"><i style="background:var(--kie)"></i>Image models · about 7 min</div>
-    <h2><span class="num">2</span>Pictures: a face, an outfit, then one sheet per person</h2>
+    <div class="who"><i style="background:var(--kie)"></i>Kie · about 5 min</div>
+    <h2><span class="num">2</span>Cast: a face, an outfit, one sheet per person, and a voice</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Picture</th><th>Model</th><th>Size</th><th>Built from</th></tr></thead>
+      <thead><tr><th>Asset</th><th>Kie model</th><th>Size</th></tr></thead>
       <tbody>
-        <tr><td>Face</td><td>soul_2</td><td>3:4</td><td>text</td></tr>
-        <tr><td>Outfit flat-lay</td><td>soul_2</td><td>3:4</td><td>text</td></tr>
-        <tr><td><b>Sheet</b>: front, back, head</td><td>seedream_v5_pro</td><td>16:9</td><td>face + outfit</td></tr>
-        <tr><td>Location, empty</td><td>seedream_v5_pro</td><td>16:9</td><td>text (in Chinese)</td></tr>
-        <tr><td>Product</td><td>user's photo</td><td>as is</td><td>never redrawn</td></tr>
+        <tr><td>Face</td><td>gpt-image-2-text-to-image</td><td>3:4</td></tr>
+        <tr><td>Outfit flat-lay</td><td>gpt-image-2-text-to-image</td><td>3:4</td></tr>
+        <tr><td><b>Sheet</b> (face + outfit)</td><td>gpt-image-2-image-to-image</td><td>16:9</td></tr>
+        <tr><td>Location, empty</td><td>gpt-image-2-text-to-image</td><td>9:16</td></tr>
+        <tr><td>Product</td><td>user's photo, uploaded once</td><td>as is</td></tr>
+        <tr><td><b>Voice sample</b>, 6–9 s</td><td>elevenlabs/text-to-speech-multilingual-v2</td><td>preset voice</td></tr>
       </tbody>
     </table></div>
     <ul class="t">
-      <li>Only <b>sheets, locations and props</b> are attached to clips. Faces and outfits only build the sheet.</li>
-      <li>The <b>role</b> picks the fixed face wording and the clothing colour tone, so the hero and the villain never share colours.</li>
-      <li><b>Line-up check:</b> people in the same scene must differ by hair or facial hair, not just by clothes.</li>
+      <li>Only <b>sheets, the location, the product and the voice samples</b> go into clips.</li>
+      <li>Voice samples contain the <b>hard words</b> ("Brightside"), so the user hears a mispronunciation now, not in the film.</li>
+      <li><b>One-room law:</b> any other angle of the kitchen is made from this picture, never from text again.</li>
     </ul>
-    <div class="check gate"><b>Stop 2: the pictures.</b> Each person looks the same in every picture, the clothes fit the story, and people in the same scene are easy to tell apart. "Go" pays for the 480p draft clips (about 87 credits).</div>
+    <div class="check gate"><b>Stop 2: the cast.</b> Is each face the same in every picture, are the two people easy to tell apart, and does each voice fit and say the brand right? "Go" pays for the 14 s pilot clip only.</div>
   </div>
   <div class="art">
     <p class="cap">What the user approves</p>
     <div class="cards" id="cast"></div>
-    <p class="cap">Maya's face prompt (only the bracketed slots of Higgsfield's template change)</p>
+    <p class="cap">Maya's face prompt</p>
     <div class="code"><button type="button">Copy</button><pre>front-view shot, face close up of a stunningly beautiful 32 years old African American woman, with model
 facial features, deep brown skin, dark brown eyes, natural skin texture, and short, coily black hair worn
 naturally and brushed back from the face. She has a glamorous appearance and a natural, self-assured
@@ -225,27 +218,37 @@ expression, wearing a simple neckline outfit. Head-and-shoulders, whole head and
 white studio backdrop, soft even light on both sides of her face, neutral colour, true-to-life realism, gaze
 locked on the lens. Cinematic live action, natural skin and motivated lighting. Restrained warm practical
 lights and cool shadows.</pre></div>
-    <p class="cap">Kitchen location prompt (their template is Chinese prose and must end "no people in the frame")</p>
-    <div class="code"><button type="button">Copy</button><pre>电影剧照，都市家庭喜剧电影，画面明亮温暖，约三分之一处于柔和阴影中，主光源是左墙窗户射入的清晨暖金色阳光。一间现代小公寓厨房，约四米宽、三米深：左墙是一扇白色窗框的大窗户，窗外是对面楼和淡蓝色天空；远处墙面铺着白色地铁砖，前面是浅色木质台面和不锈钢水槽，台面上放着电热水壶和一盆绿植，台面上方挂着开放式木搁架，摆着几只白色马克杯；右侧远处是一台银色双门冰箱，门关着；近处右侧是通往走廊的门口，门关着。画面中景是空旷的浅色木地板，可自由走动。镜头为站立视线高度的广角全景，从近处门口一侧望向窗户和台面。清晨的阳光在台面上投下一道清晰的光带，天花板吸顶灯关闭，冰箱一角处于柔和阴影中。画面中没有任何人，没有人影。</pre></div>
-    <p class="foot">The outfit flat-lay and the 3-panel sheet prompts are in full in <code>workflows/drama-higgsfield-method.md</code>.</p>
+    <p class="cap">Kitchen location prompt (vertical, matching the clip frame)</p>
+    <div class="code"><button type="button">Copy</button><pre>A candid iPhone photo of an empty small modern apartment kitchen in the early morning, vertical 9:16, shot from standing eye height near the doorway, looking toward the window and the counter. The kitchen is about four metres wide and three deep. On the left wall, one large white-framed window showing the building opposite and a pale blue sky; low warm-gold morning sun comes through it and lays one clear band of light across the counter. The far wall has white subway tiles above a light wood counter with a steel sink, an electric kettle and one potted plant; an open wooden shelf above holds a few white mugs. Far right, a closed silver two-door fridge, its corner in soft shade. Near right, the doorway to the hall. The middle of the frame is open light wood floor. Ceiling light off. Natural light only, flat contrast, fine sensor grain, no retouching. NOBODY in frame, no people, no shadows of people, no text, no readable labels.</pre></div>
+    <p class="cap">Maya's voice sample request</p>
+    <div class="code"><button type="button">Copy</button><pre>{
+  "model": "elevenlabs/text-to-speech-multilingual-v2",
+  "input": {
+    "text": "Two hundred and ten dollars. On coffee. Brightside cold brew? ...Fine. You're forgiven. Partially.",
+    "voice": "&lt;preset picked for: woman about 32, low warm alto, dry, American&gt;",
+    "stability": 0.4, "similarity_boost": 0.75, "style": 0.4, "speed": 1.0,
+    "timestamps": true, "language_code": "en"
+  }
+}</pre></div>
   </div>
 </section>
 
 <section class="step" id="s3">
   <div>
-    <div class="who"><i style="background:var(--claude)"></i>Claude writes · <i style="background:var(--kie)"></i>Seedance 2.5 renders · about 4 min</div>
-    <h2><span class="num">3</span>Two clips, several shots each, the characters speaking in them</h2>
+    <div class="who"><i style="background:var(--claude)"></i>Claude · about 1 min</div>
+    <h2><span class="num">3</span>One prompt per clip: 12 parts, with references scoped for Kie</h2>
     <ul class="t">
-      <li><b>A clip is one place, 4 to 30 s.</b> Its length is the last line's end + 2 s. Clip 1: 14 s. Clip 2: 15 s.</li>
-      <li><b>Silent shots are 1 to 2.5 s; a speaking shot lasts as long as its line.</b> Faces are close and cut at the collarbones in 9:16. People keep their side of the screen across cuts.</li>
-      <li><b>Speech window</b> = words ÷ 3 + up to 0.5 s. Spare seconds get filled with invented words, so timing is tight.</li>
-      <li><b>Voice card, word for word, in every clip</b>, on each speaker's first line. That is the only thing that keeps a voice the same.</li>
-      <li>Clip 2 opens on Maya because clip 1 ended on Jon.</li>
-      <li>Both clips render <b>in parallel</b> as 480p drafts.</li>
+      <li><b>A clip is one place, 4 to 30 s</b>: last line's end + 2 s. Clip 1: 14 s. Clip 2: 15 s.</li>
+      <li><b>Silent shots run 1 to 2.5 s; a speaking shot lasts as long as its line.</b> Faces stay close, cut at the collarbones.</li>
+      <li><b>Speech window</b> = words ÷ 3 + up to 0.5 s.</li>
+      <li><b>Scope lines</b> say what each reference is for: "Use @Image2 only for Maya … ignore its grey backdrop and panel layout."</li>
+      <li><b>Fixed slots</b> for the whole film: Maya = @Image2 / @Audio1, Jon = @Image3 / @Audio2.</li>
+      <li><b>The 2 s black clip</b> rides along as the reference video, which makes each take much cheaper. The prompt must say "Ignore the reference video entirely."</li>
+      <li>Extra rules from failed takes: lines said once and only by the right mouth; the speaker looks just past the lens, never into it; props never float; a gap between body and counter.</li>
     </ul>
-    <p class="cap" style="margin-top:14px">Every clip prompt has 12 parts, always in this order:</p>
+    <p class="cap" style="margin-top:14px">The 12 parts, always in this order:</p>
     <ol style="margin:0;padding-left:20px;font-size:15px;columns:2;column-gap:24px">
-      <li>Sound rule</li><li>Style + scene light</li><li>Lens look</li><li>Picture references</li><li>Cast + where</li><li>Opening state</li><li>Who speaks when</li><li>What each wants</li><li>Pace</li><li>Timed shots</li><li>Timed lines</li><li>Restrictions</li>
+      <li>Sound rule</li><li>Style + scene light</li><li>Lens look</li><li>Scoped @Image / @Audio lines</li><li>Cast + where</li><li>Opening state</li><li>Who speaks when</li><li>What each wants</li><li>Pace</li><li>Timed shots</li><li>Timed lines</li><li>Restrictions</li>
     </ol>
   </div>
   <div class="art">
@@ -255,9 +258,11 @@ lights and cool shadows.</pre></div>
     <div class="code"><button type="button">Copy</button><pre>STRICT RULE: Absolutely no music, only diegetic sounds.
 Realism cinematic, real skin with pores and small marks, natural eyes, people and set lit only by this place's named sources: the tall window on the left wall, low early-morning sun falling across the counter and onto the faces from the left, the far corner by the fridge in soft shade; soft contrast, warm muted palette; still, clear air.
 Framed on the rule of thirds, with a light anamorphic lens character: softly oval out-of-focus highlights in the background, and a fine 35mm film grain.
-Image reference 1 (location Kitchen): the Kitchen 100% as in the reference.
-Image reference 2 (character Maya): Maya, face, hair, body and clothes 100% as in the reference.
-Image reference 3 (character Jon): Jon, face, hair, body and clothes 100% as in the reference.
+Use @Image1 only for the kitchen: walls, window, counter, fridge and doorway 100% as in it; ignore anything else in it.
+Use @Image2 only for Maya: face, hair, body and clothes 100% as in it; ignore its grey backdrop and panel layout.
+Use @Image3 only for Jon: face, hair, body and clothes 100% as in it; ignore its grey backdrop and panel layout.
+Use @Audio1 only for Maya's voice timbre and accent. Use @Audio2 only for Jon's voice timbre and accent; never their words.
+Ignore the reference video entirely.
 Continuity: Maya is clean and unchanged from the reference, with no stain, mark or damage; Jon is clean and unchanged from the reference, with no stain, mark or damage.
 In frame only: Maya and Jon. The window on the left wall, the counter and sink along the far wall, the fridge far right, the doorway near right. Maya at the counter, viewer-left, near; Jon by the doorway, viewer-right, far, three steps from her. Eyelines never at the camera.
 Opening: Maya leaning on the counter, her phone in both hands; Jon mid-stride through the doorway, car keys in his right hand, three steps from her.
@@ -280,9 +285,22 @@ Restrictions:
 - No music of any kind: no score, no soundtrack, no background music, no melody, no drone, no pad, no sting, no swell.
 - No added sound effects: no whoosh, no boom, no impact hit, no riser.
 - Only diegetic sound: the characters' voices and the natural sounds of this place.
-- No words but the quoted lines, each only inside its own Audio window; outside them no one on screen speaks, whispers or mouths a word.</pre></div>
-    <p class="cap">Clip 2: shots and lines (same header parts as clip 1, plus the bottle as reference 4)</p>
-    <div class="code"><button type="button">Copy</button><pre>S1 0.0-1.5s · medium, eye level · Maya, near left, arms folded, watches Jon; Jon soft far right pulls the fridge door open.
+- Each quoted line is spoken once, in the order written, by the named speaker only; while one person speaks the other's mouth stays closed. Accurate lip sync.
+- No words but the quoted lines; outside their windows no one on screen speaks, whispers or mouths a word.
+- In every close single the speaker is seen in three-quarter view, looking at the other person just off-frame beside the lens; never into the lens.
+- The phone is always held in a hand or lying flat on the counter; it never floats or appears twice. A clear gap between Maya's body and the counter.
+- No subtitles, captions or on-screen text. No identity drift, no face or clothing changes.</pre></div>
+    <p class="cap">Clip 2: what changes</p>
+    <div class="code"><button type="button">Copy</button><pre>STRICT RULE: Absolutely no music, only diegetic sounds.
+[style line + light sentence + look line: word for word as in clip 1]
+Use @Image1 only for the kitchen ... (same as clip 1)
+Use @Image2 only for Maya ... (same as clip 1)
+Use @Image3 only for Jon ... (same as clip 1)
+Use @Image4 only for the Brightside bottle: shape, cap, label and lettering 100% as in it; ignore its background.
+Use @Audio1 only for Maya's voice timbre and accent. Use @Audio2 only for Jon's voice timbre and accent; never their words.
+Ignore the reference video entirely.
+[cast/where, opening state, speech budgets, intentions, pace]
+S1 0.0-1.5s · medium, eye level · Maya, near left, arms folded, watches Jon; Jon soft far right pulls the fridge door open.
 S2 1.5-4.8s · medium, from beside the counter, slightly low · Jon lifts the Brightside bottle out of the fridge and holds it up at chest height toward Maya; his voice begins at 1.6s.
 S3 4.8-7.0s · close insert, high · Jon's hand tilts the bottle over a glass of ice on the counter, label toward camera; dark coffee pours over the ice.
 S4 7.0-9.0s · medium · Jon pours milk in, the coffee clouding, and slides the glass across the counter to Maya.
@@ -291,170 +309,168 @@ S6 10.6-12.6s · close, cut at the collarbones, slow push-in · Maya lowers the 
 S7 12.6-15.0s · medium_wide, slow push-in toward the bottle · the Brightside bottle sharp on the counter in the sunbeam, near centre; Maya and Jon soft behind it, Maya laughing, Jon's hand on the back of his neck.
 S2 (1.6-4.7s) Jon to Maya, a man's voice of about 33, a light tenor, quick, American, sheepish: "Okay. New rule. I make yours. Every morning."
 S6 (10.7-12.5s) Maya to Jon, a woman's voice of about 32, a low warm alto, dry, American, half laughing: "...Fine. You're forgiven. Partially."
-No speech in S1, S3, S4, S5, S7.</pre></div>
-    <p class="cap">The request for each clip</p>
+No speech in S1, S3, S4, S5, S7.
+Restrictions: as clip 1, plus: the bottle keeps its exact shape and label in every shot; it is always held or standing on the counter, never floating, never two bottles.</pre></div>
+    <p class="cap">The Kie request (clip 1)</p>
     <div class="code"><button type="button">Copy</button><pre>{
-  "model": "seedance_2_5",
-  "mode": "omni_reference",
-  "aspect_ratio": "9:16",
-  "duration": 14,
-  "resolution": "480p",
-  "draft": true,
-  "generate_audio": true,
-  "bitrate_mode": "high",
-  "prompt": "&lt;the 12-part prompt above&gt;",
-  "medias": [
-    {"role": "image_references", "value": "&lt;kitchen job id&gt;"},
-    {"role": "image_references", "value": "&lt;maya sheet job id&gt;"},
-    {"role": "image_references", "value": "&lt;jon sheet job id&gt;"}
-  ]
+  "model": "bytedance/seedance-2-5",
+  "callBackUrl": "https://personaos.example/api/kie/callback",
+  "input": {
+    "prompt": "&lt;the clip 1 prompt above&gt;",
+    "reference_image_urls": [
+      "&lt;kitchen.png&gt;",
+      "&lt;maya_sheet.png&gt;",
+      "&lt;jon_sheet.png&gt;"
+    ],
+    "reference_audio_urls": [
+      "&lt;maya_voice.mp3&gt;",
+      "&lt;jon_voice.mp3&gt;"
+    ],
+    "reference_video_urls": [
+      "&lt;black_2s_916.mp4&gt;"
+    ],
+    "duration": 14,
+    "resolution": "720p",
+    "aspect_ratio": "9:16",
+    "generate_audio": true
+  }
 }</pre></div>
   </div>
 </section>
 
 <section class="step" id="s4">
   <div>
-    <div class="who"><i style="background:var(--srv)"></i>Persona OS server · about 2 min</div>
-    <h2><span class="num">4</span>Check, join, and show the draft film</h2>
+    <div class="who"><i style="background:var(--kie)"></i>Kie renders · <i style="background:var(--srv)"></i>server checks · about 5 min</div>
+    <h2><span class="num">4</span>The pilot: clip 1 first, checked before anything else</h2>
+    <p>Kie has no cheap draft that can be turned into a final, because a re-render is a new performance. So the longest two-hander goes first. It tests both voices, the room and the shot style in one take.</p>
     <dl>
-      <dt>File check</dt><dd>Length within 0.5 s of the request, right shape, sound present</dd>
-      <dt>Safety look</dt><dd>Only for people under 18 or with no stated age: their frames are checked before use</dd>
-      <dt>Join</dt><dd>Every clip scaled to the first clip's frame at 24 fps, loudness levelled, hard cuts. No music, no titles.</dd>
-      <dt>A bad take</dt><dd>Left out and the user is told. It's never re-rolled automatically; a remake happens only when the user asks for it.</dd>
+      <dt>Saved at once</dt><dd>The taskId is stored the moment Kie returns it. After a crash, the server resumes from it and never resubmits.</dd>
+      <dt>Word check</dt><dd>elevenlabs/speech-to-text on the clip, compared with the quoted lines</dd>
+      <dt>Frame check</dt><dd>1 frame a second, tiled: face drift, lens looks, floating phone, wrong mouth moving</dd>
+      <dt>Misheard once</dt><dd>Flagged for the user to listen. Not re-rolled automatically.</dd>
     </dl>
-    <div class="check gate"><b>Stop 3: the draft film.</b> The message is honest about what was checked: lengths and still frames, not the sound or the lip-sync.</div>
+    <div class="check gate"><b>Stop 3: the pilot.</b> The user's notes go into every remaining prompt, not just clip 1's.</div>
   </div>
   <div class="art">
-    <p class="cap">The message under the draft film</p>
-    <div class="code"><button type="button">Copy</button><pre>Your draft film is ready: 29 s, 2 clips, 480p.
-About 112 credits so far.
-I checked each clip's length and shape and looked at
-still frames, but I can't hear it or see it move.
-Please watch for wrong words, a missing moment,
-a changed face or a broken body.
+    <p class="cap">The message under the pilot</p>
+    <div class="code"><button type="button">Copy</button><pre>Clip 1 is ready: 14 s, 720p.
+Words: all 3 lines heard as written.
+Frames: same faces, no lens looks, phone stays in hand.
+I can't judge voices or timing; please listen.
 
-[Make the 1080p final (about 464 credits)]
-[Fix clips (tell me the numbers and what's wrong)]
-[Keep this 480p film]</pre></div>
-    <p class="cap">What a fix costs</p>
-    <div class="scroll"><table>
-      <thead><tr><th>User says</th><th>What is made again</th></tr></thead>
-      <tbody>
-        <tr><td>"Make Jon more guilty in clip 1"</td><td>Clip 1's prompt is rewritten and only clip 1 re-renders (14 s). The earlier take is kept.</td></tr>
-        <tr><td>"Maya's face changes in clip 2"</td><td>Clip 2 again. If it keeps happening, remake Maya's sheet, then both clips.</td></tr>
-        <tr><td>A change after the final</td><td>That clip's draft and its 1080p, quoted together</td></tr>
-      </tbody>
-    </table></div>
+[Make the rest (clip 2, 15 s, about [N] credits)]
+[Fix clip 1 (tell me what's wrong)]
+[Stop here]</pre></div>
   </div>
 </section>
 
 <section class="step" id="s5">
   <div>
-    <div class="who"><i style="background:var(--kie)"></i>Seedance 2.5 · about 6 to 8 min</div>
-    <h2><span class="num">5</span>The 1080p final is the approved draft, made again</h2>
-    <p>Each kept draft is sent again with <b>the same request</b>, changing only three fields. The final follows the draft the user already approved, so there are no surprises at the expensive step.</p>
-    <p>If a final gets blocked after its draft passed, the film uses the draft scaled up, and says so.</p>
+    <div class="who"><i style="background:var(--kie)"></i>Kie · <i style="background:var(--srv)"></i>server · about 6 min</div>
+    <h2><span class="num">5</span>The rest of the clips, then the join and the edit</h2>
+    <dl>
+      <dt>Clips</dt><dd>All remaining clips render in parallel, with the same word and frame checks</dd>
+      <dt>Join</dt><dd>720×1280, 24 fps, AAC 48k audio, hard cuts, <code>loudnorm I=-14:TP=-1.5</code></dd>
+      <dt>Trim</dt><dd>Uses the speech-to-text word times. Clip 2's tail isn't trimmed: the bottle shot comes after the last line.</dd>
+      <dt>Edit</dt><dd>Tighter cut and subtitles (free), Suno instrumental music (paid), end card: product + 20% off + brightside.co</dd>
+      <dt>1080p</dt><dd>Optional: a Kie video upscale on the joined film [verify]</dd>
+    </dl>
   </div>
   <div class="art">
-    <p class="cap">The only fields that change</p>
-    <div class="code"><button type="button">Copy</button><pre>"draft": false,
-"draft_job_id": "&lt;clip 1 draft job id&gt;",
-"resolution": "1080p"</pre></div>
+    <p class="cap">Clip 2's request: only these fields change</p>
+    <div class="code"><button type="button">Copy</button><pre>"prompt": "&lt;clip 2 prompt&gt;",
+"reference_image_urls": ["&lt;kitchen&gt;", "&lt;maya_sheet&gt;",
+                         "&lt;jon_sheet&gt;", "&lt;brightside_photo&gt;"],
+"duration": 15</pre></div>
+    <p class="cap">The black reference clip, made once</p>
+    <div class="code"><button type="button">Copy</button><pre>ffmpeg -f lavfi -i color=c=black:s=720x1280:r=24 \
+  -f lavfi -i anullsrc=r=48000:cl=stereo -t 2 \
+  -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest \
+  black_2s_916.mp4</pre></div>
   </div>
 </section>
 
 <section class="step" id="s6">
   <div>
-    <div class="who"><i style="background:var(--srv)"></i>Persona OS server · about 5 to 10 min</div>
-    <h2><span class="num">6</span>Edit, end card, and the close</h2>
-    <dl>
-      <dt>Tighter cut</dt><dd>Free: removes the model's repeats and resets at the join, and run-on around lines</dd>
-      <dt>Subtitles</dt><dd>Free, only if the user said yes: the speech as heard, burned in</dd>
-      <dt>Music</dt><dd>Paid: an instrumental score made for the cut</dd>
-      <dt>End card</dt><dd>Our addition for ads: product picture + "20% off your first order" + brightside.co</dd>
-    </dl>
+    <h2><span class="num">6</span>Fixes after the film is shown</h2>
+    <p>Each fix re-renders one clip as a new version (<code>clip1_v2</code>). The old take is kept, and the film always uses the newest version.</p>
+    <div class="check"><b>Two-strike word rule:</b> if a word comes out wrong twice, rewrite the line (spell it the way it sounds, or use another word). Don't re-roll a third time.</div>
   </div>
   <div class="art">
-    <p class="cap">The close message</p>
-    <div class="code"><button type="button">Copy</button><pre>Done: The Receipt, 29 s, 1080p, 2 clips.
-Clips: 1 at 0:00 the latte bill,
-       2 at 0:14 the Brightside cold brew.
-Credits: about 576 (pictures 25, draft 87, 1080p 464).
-To change a clip, tell me its number and what to change.</pre></div>
+    <div class="scroll"><table>
+      <thead><tr><th>User says</th><th>What is made again</th></tr></thead>
+      <tbody>
+        <tr><td>"Jon should look more guilty in clip 1"</td><td>Clip 1's prompt is rewritten; only clip 1 re-renders (14 s)</td></tr>
+        <tr><td>"Maya's face changes in clip 2"</td><td>Clip 2 again; if it happens twice, remake Maya's sheet first</td></tr>
+        <tr><td>"She says 'Brightside' wrong"</td><td>One re-roll; then rewrite the line</td></tr>
+        <tr><td>"Jon's voice sounds different in clip 2"</td><td>Check his sample is in @Audio2 in both clips; re-roll clip 2</td></tr>
+      </tbody>
+    </table></div>
   </div>
 </section>
 
 <section class="step" id="build">
   <div>
-    <h2>What this means for building it</h2>
-    <p>Drama on Persona OS needs one model above all: <b>Seedance 2.x reference-to-video with speech</b> (several picture references plus generated audio). A cheap draft mode with a "final from draft" step is a bonus.</p>
-    <ul class="t">
-      <li><b>On Higgsfield</b> it is <code>seedance_2_5</code> in <code>omni_reference</code> mode. This repo's <code>seedance25/</code> client already calls Higgsfield's Seedance 2.5 reference-to-video API, at 480p and 720p with audio.</li>
-      <li><b>On Kie:</b> check that a Seedance 2.x reference-to-video model with audio is listed. If it is, drama runs fully on Kie. If not, drama clips go through Higgsfield and everything else stays on Kie.</li>
-      <li><b>Pictures</b> work on Kie as they are: Nano Banana Pro or Seedream for faces and outfits, Seedream with references for sheets and locations.</li>
-      <li><b>Dropped for drama:</b> separate voice lines, lip-sync and start frames. Keep those for UGC and Podcast, where one person talks to camera.</li>
-    </ul>
+    <h2>Higgsfield vs Persona OS on Kie</h2>
+    <p>The story logic, sheets, 12-part prompt and stops are the same. What changes is the request shape and how cost is controlled.</p>
+    <p class="foot">The Kie field names come from our drama-ad-machine SOP, which has run real drama ads on Kie. docs.kie.ai could not be reached from here, so prices and whether 480p is accepted still need checking on the Kie market page.</p>
   </div>
   <div class="art">
-    <p class="cap">Old route vs Higgsfield method, same 30 s ad</p>
     <div class="scroll"><table>
-      <thead><tr><th></th><th>Old route</th><th>Higgsfield method</th></tr></thead>
+      <thead><tr><th></th><th>Higgsfield</th><th>Kie</th></tr></thead>
       <tbody>
-        <tr><td>Video generations</td><td class="n">8 frames + 8 clips</td><td class="n">2 clips</td></tr>
-        <tr><td>Voices</td><td>One voice-line job per line, then lip-sync</td><td>Spoken in the clip; voice card</td></tr>
-        <tr><td>Smallest fix</td><td>1 shot (about 4 s)</td><td>1 clip (about 15 s)</td></tr>
-        <tr><td>Cost control</td><td>Approve start frames</td><td>480p draft before 1080p</td></tr>
-        <tr><td>Natural acting</td><td>Weaker (stills animated)</td><td>Stronger (shots flow in one take)</td></tr>
-        <tr><td>User stops</td><td class="n">3</td><td class="n">3</td></tr>
+        <tr><td>Clip model</td><td>seedance_2_5, omni_reference</td><td>bytedance/seedance-2-5</td></tr>
+        <tr><td>References</td><td>medias[] with roles</td><td>up to 5 images + 2 voices, as @Image / @Audio with scope lines</td></tr>
+        <tr><td>Same voice</td><td>Voice card text</td><td>Voice card + 6–9 s sample</td></tr>
+        <tr><td>Cost control</td><td>480p draft → 1080p of the same take</td><td>Black-clip discount + pilot clip first</td></tr>
+        <tr><td>Resolution</td><td>1080p final</td><td>720p (upscale optional)</td></tr>
+        <tr><td>Pictures</td><td>soul_2, seedream_v5_pro</td><td>gpt-image-2 (text and image-to-image)</td></tr>
+        <tr><td>Word check</td><td>none</td><td>speech-to-text on every clip</td></tr>
       </tbody>
     </table></div>
   </div>
 </section>
 
 <section class="step" id="totals" style="display:block">
-  <h2>Totals for this ad</h2>
-  <p class="foot">Higgsfield's stated rates: 480p draft 3 credits a second, 1080p final 16 a second on top. The pictures figure is an estimate. The live product quotes each step before it runs.</p>
-  <div class="money" aria-label="Credits: pictures 25, drafts 87, 1080p final 464">
-    <div style="width:4.3%;background:var(--claude)" title="Pictures 25"></div>
-    <div style="width:15.1%;background:var(--kie)">87</div>
-    <div style="width:80.6%;background:var(--user)">1080p final 464</div>
-  </div>
-  <p class="foot">Pictures 25 · 480p drafts 87 · 1080p final 464 · about 576 credits. Stopping at the 480p draft costs about 112.</p>
+  <h2>Kie jobs and cost for this ad</h2>
+  <p class="foot">Kie prices change, so none are hard-coded. Each price is stored on its model in <code>kie/models.ts</code>, the user sees a quote at every stop, and each job's real <code>creditsConsumed</code> is recorded.</p>
   <div class="sum" style="margin-top:16px">
     <div>
-      <h3>Generations</h3>
+      <h3>Jobs</h3>
       <div class="scroll"><table><tbody>
         <tr><td>Faces + outfits</td><td class="n">4</td></tr>
         <tr><td>Sheets</td><td class="n">2</td></tr>
         <tr><td>Location</td><td class="n">1</td></tr>
-        <tr><td>Product (user photo used)</td><td class="n">0</td></tr>
-        <tr><td>Draft clips, then 1080p finals</td><td class="n">2 + 2</td></tr>
+        <tr><td>Voice samples</td><td class="n">2</td></tr>
+        <tr><td>Seedance clips (pilot + 1)</td><td class="n">2</td></tr>
+        <tr><td>Word checks</td><td class="n">2</td></tr>
+        <tr><td>Music (optional)</td><td class="n">1</td></tr>
+        <tr><td>Upscale (optional)</td><td class="n">1</td></tr>
       </tbody></table></div>
     </div>
     <div>
-      <h3>Time</h3>
-      <div class="scroll"><table><tbody>
-        <tr><td>Pictures, then sheets</td><td class="n">~7 min</td></tr>
-        <tr><td>Draft clips</td><td class="n">~4 min</td></tr>
-        <tr><td>Join</td><td class="n">~1 min</td></tr>
-        <tr><td>1080p finals</td><td class="n">6–8 min</td></tr>
-        <tr><td>Edit</td><td class="n">5–10 min</td></tr>
-      </tbody></table></div>
-    </div>
-    <div>
-      <h3>What the user does</h3>
+      <h3>Where the money goes</h3>
       <ul>
-        <li>Answer two short setup screens</li>
-        <li>Approve the plan and its price</li>
-        <li>Approve the pictures</li>
-        <li>Watch the draft, then fix, finalise or keep it</li>
+        <li><b>Most of it:</b> 29 s of Seedance 2.5 at 720p, with the black reference clip</li>
+        <li>Small: 7 pictures and 2 voice samples</li>
+        <li>Very small: speech-to-text</li>
+        <li>Stopping after the pilot costs the cast + 14 s of video</li>
       </ul>
-      <p class="foot">Full detail: <code>persona-os/workflows/drama-higgsfield-method.md</code></p>
+    </div>
+    <div>
+      <h3>In the code</h3>
+      <ul>
+        <li><code>stillInput()</code>: faces, outfits, sheets, location</li>
+        <li><code>dramaClipInput()</code>: checks the 5-image, 2-voice and 30 s limits, the black clip and the "Ignore" line</li>
+        <li><code>clipSeconds()</code>, <code>speechWindow()</code>: the timing rules</li>
+      </ul>
+      <p class="foot">Full detail: <code>persona-os/workflows/drama-kie.md</code></p>
     </div>
   </div>
 </section>
 
 </div></main>
+
 
 <script>
 {
@@ -466,8 +482,8 @@ const clips=[
 document.getElementById("clips").innerHTML=clips.map(c=>`<div><div class="lab">${esc(c.label)}</div><div class="tl">${c.shots.map((x,i)=>`<div class="${x[2]?"sp":"si"}" style="width:${(x[1]-x[0])/c.s*100}%" title="S${i+1} ${x[0]}-${x[1]} s">S${i+1}</div>`).join("")}</div></div>`).join("");
 
 const cast=[
- {name:"Maya",kind:"Character",c:"#8a4a2f",sub:"Sheet · ally, warm tones"},
- {name:"Jon",kind:"Character",c:"#2f4a6a",sub:"Sheet · functional, quiet tones"},
+ {name:"Maya",kind:"Character",c:"#8a4a2f",sub:"Sheet + voice · low warm alto"},
+ {name:"Jon",kind:"Character",c:"#2f4a6a",sub:"Sheet + voice · light tenor"},
  {name:"Kitchen",kind:"Location",sub:"Empty · sun from the left"},
  {name:"Brightside",kind:"Product",sub:"The user's own photo"}
 ];
@@ -485,12 +501,12 @@ for(const b of document.querySelectorAll(".code button")){
 
 const steps=[
  {l:"Setup questions",s:"Setup",lane:0},{l:"Plan + price",s:"Plan",lane:1},{l:"Approve plan",s:"Approve",lane:0,g:1},
- {l:"Faces + outfits",s:"Faces",lane:2},{l:"Sheets + place",s:"Sheets",lane:2},{l:"Approve pictures",s:"Approve",lane:0,g:1},
- {l:"Clip prompts",s:"Prompts",lane:1},{l:"480p draft clips",s:"Drafts",lane:2},{l:"Check + join",s:"Join",lane:3},
- {l:"Approve draft",s:"Approve",lane:0,g:1},{l:"1080p final",s:"1080p",lane:2},{l:"Edit + end card",s:"Edit",lane:3},
+ {l:"Faces, outfits, voices",s:"Faces",lane:2},{l:"Sheets + kitchen",s:"Sheets",lane:2},{l:"Approve cast",s:"Approve",lane:0,g:1},
+ {l:"Clip prompts",s:"Prompts",lane:1},{l:"Pilot: clip 1",s:"Pilot",lane:2},{l:"Words + frames",s:"Check",lane:3},
+ {l:"Approve pilot",s:"Approve",lane:0,g:1},{l:"Clip 2",s:"Clip 2",lane:2},{l:"Join + edit",s:"Join",lane:3},
  {l:"Download",s:"Done",lane:0}
 ];
-const lanes=[["User","User","--user"],["Claude","Claude","--claude"],["Image + video models","Models","--kie"],["Persona OS server","Server","--srv"]];
+const lanes=[["User","User","--user"],["Claude","Claude","--claude"],["Kie","Kie","--kie"],["Persona OS server","Server","--srv"]];
 const svg=document.getElementById("lanes");
 const draw=()=>{
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
