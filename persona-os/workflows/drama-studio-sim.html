@@ -4,152 +4,235 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drama Studio Simulator</title>
-<meta name="claude:search" content="An interactive test bench for a drama video ad workflow running on Kie: edit the brand, cast and script, then click through plan, cast and voices, clip prompts, a pilot clip, the joined film and fixes. A console shows every simulated Kie job with its request, response, state and credits, and switches inject failures to test each branch. Looks like a video production app with a job queue beside it.">
+<meta name="claude:search" content="A clickable prototype of the Persona OS Ad Studio drama flow running on Kie: write the brief and script, approve the plan, approve the cast and voices, check a pilot clip, then watch and fix the film. A developer drawer shows every simulated Kie job with its request and response, plus switches that inject failures. Looks like a clean SaaS app in Persona OS ink and indigo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-/* VOICE a working production tool: calm, exact, every state visible
-   IDEA an editing suite: a stage rail on the left, the user's screen in the middle, Kie's job queue on the right like a render farm monitor
-   PICTURE the screen of each stage, drawn as the real product; on Film, a 9:16 monitor plays the cut shot by shot
-   COLOUR white ground, near-black ink, record red for user stops, slate for Claude, ochre for Kie, grey for our server
-   TYPE Archivo for titles, Inter for UI, Courier Prime for prompts and JSON
-   LAYOUT laptop: rail | screen | console; 720px: rail as a scroll row, console below; phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141414,#ececea);--mute:light-dark(#5b5d61,#a4a6aa);--rule:light-dark(#deddd8,#2d2f32);--panel:light-dark(#f5f4f1,#1b1d20);--user:light-dark(#d1231b,#ff6157);--claude:light-dark(#2f5d7c,#86b8db);--kie:light-dark(#9a6200,#e3a83f);--srv:light-dark(#62666c,#a0a5ab)}
+/* VOICE the real Persona OS product: calm, exact, one decision per screen
+   IDEA the Ad Studio app itself, as it would ship: a five-step flow with three approval gates, a dev drawer behind a button
+   PICTURE each step's working screen; on Film, a phone monitor plays the cut shot by shot
+   COLOUR Persona OS brand: ink #111827, indigo #4f46e5, indigo tints #818cf8 #c7d2fe #eef2ff, greys #f3f4f6 #6b7280 #d1d5db
+   TYPE Inter Tight for headings, Inter for UI, JetBrains Mono for prompts and JSON
+   LAYOUT ink app bar, stepper under it, one centred column (max 1040px) per step, a sticky action bar with the one main action; phone: one column, full-width buttons */
+:root{color-scheme:light dark;
+--bg:light-dark(#f9fafb,#0b0f19);--card:light-dark(#ffffff,#111827);--ink:light-dark(#111827,#f3f4f6);--mute:light-dark(#6b7280,#9ca3af);--rule:light-dark(#e5e7eb,#1f2937);--soft:light-dark(#f3f4f6,#1a2232);
+--acc:light-dark(#4f46e5,#818cf8);--acc-ink:light-dark(#ffffff,#0b0f19);--tint:light-dark(#eef2ff,#1e1b4b);--tint2:light-dark(#c7d2fe,#312e81);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#dc2626,#f87171);--ok:light-dark(#047857,#34d399);
+--r:12px;--sh:0 1px 2px rgb(17 24 39/.06),0 1px 3px rgb(17 24 39/.08)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
-h1{font-size:20px;font-weight:800}
-h2{font-size:clamp(24px,2.4vw,30px);font-weight:800;text-wrap:balance}
-h3{font-size:16px;font-weight:600;letter-spacing:0}
-p{margin:.4em 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.15}
+h2{font-size:clamp(26px,3vw,32px);font-weight:700;text-wrap:balance}
+h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;width:100%}
-textarea{resize:vertical;min-height:64px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--claude);outline-offset:1px}
-.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:600;max-width:100%;text-align:center}
-.btn:hover{background:var(--panel)}
-.btn.go{background:var(--user);border-color:var(--user);color:#fff}
-.btn.go:hover{filter:brightness(1.08)}
-.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:default}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px max(2vw,16px);border-bottom:1px solid var(--rule)}
-.top .sp{flex:1}
-.meter{font-size:13px;color:var(--mute)}
-.meter b{font:800 18px Archivo,sans-serif;color:var(--ink);margin-right:4px}
-.app{display:grid;grid-template-columns:210px minmax(0,1fr) 400px;min-height:calc(100% - 66px)}
-.rail{border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
-.rail button{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:6px 10px;border-radius:8px;border:0;background:none;cursor:pointer}
-.rail button:hover:not(:disabled){background:var(--panel)}
-.rail button[aria-current=step]{background:var(--panel);font-weight:600}
-.rail button:disabled{opacity:.4;cursor:default}
-.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:12px;font-weight:700}
-.dot.gate{border-color:var(--user);color:var(--user)}
-.dot.done{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.rail small{display:block;font-size:12px;color:var(--user);font-weight:500}
-main{padding:22px clamp(16px,2.4vw,32px) 48px}
-.lead{color:var(--mute);max-width:70ch}
-.card{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:14px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-label.f>span{font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;font-size:14px}
-.chips input{width:auto;margin:0}
-.chips label:has(input:checked){border-color:var(--ink);font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-.stop{border-left:3px solid var(--user);background:var(--panel);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:18px}
-.stop b{color:var(--user)}
-.warn{border-left:3px solid var(--kie);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14px}
-.err{color:var(--user);font-size:13px;font-weight:600}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);white-space:nowrap}
+input,select,textarea{font-size:16px;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:light-dark(#d1d5db,#374151)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+textarea{resize:vertical;min-height:72px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rule);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-align:center;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;box-shadow:var(--sh)}
+.btn:hover{transform:translateY(-1px);border-color:light-dark(#d1d5db,#374151)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{background:light-dark(#4338ca,#a5b4fc)}
+.btn.ghost{background:none;box-shadow:none;border-color:transparent;color:var(--mute)}
+.btn.ghost:hover{color:var(--ink);background:var(--soft)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.bar{background:#111827;color:#f9fafb;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px max(4vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px "Inter Tight",sans-serif;letter-spacing:.02em}
+.logo i{width:26px;height:26px;border-radius:7px;background:#4f46e5;display:grid;place-items:center;font-style:normal;font-size:13px}
+.crumb{color:#9ca3af;font-size:14px}
+.crumb b{color:#f9fafb;font-weight:500}
+.bar .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #374151;border-radius:99px;padding:5px 12px;font-size:13px;color:#d1d5db;white-space:nowrap}
+.pill b{color:#fff;font-weight:600}
+.bar .btn{background:#1f2937;border-color:#374151;color:#f9fafb;box-shadow:none}
+.bar .btn:hover{background:#273244}
+.badge{min-width:20px;height:20px;border-radius:99px;background:#4f46e5;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 6px}
+.steps{display:flex;gap:4px;overflow-x:auto;padding:10px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+.steps button{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px 4px 6px;border:0;border-radius:10px;background:none;cursor:pointer;color:var(--mute);font-weight:500;transition:background .15s,color .15s}
+.steps button:hover:not(:disabled){background:var(--soft);color:var(--ink)}
+.steps button[aria-current=step]{background:var(--tint);color:var(--acc)}
+.steps button:disabled{opacity:.5;cursor:default}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px solid currentColor}
+.steps .done .num{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.steps .gate{font-size:11px;font-weight:600;color:var(--acc);background:var(--tint);border-radius:99px;padding:1px 7px;margin-left:2px}
+main{max-width:1040px;margin:0 auto;padding:32px max(4vw,16px) 140px}
+.head{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap;margin-bottom:24px}
+.head p{color:var(--mute);margin-top:8px;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.card+.card,.stack>*+*{margin-top:16px}
+.cols>.card{margin-top:0}
+.card h3+*{margin-top:12px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lbl{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;background:var(--card);transition:border-color .15s,background .15s}
+.seg label:hover{border-color:light-dark(#d1d5db,#374151)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){border-color:var(--acc);background:var(--tint);color:var(--acc)}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;font-size:14px}
+.tog input{appearance:none;width:40px;height:24px;border-radius:99px;background:light-dark(#d1d5db,#374151);border:0;padding:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog input:checked{background:var(--acc)}
+.tog input:checked::after{transform:translateX(16px)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kv div{background:var(--soft);border-radius:10px;padding:14px 16px}
+.kv b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mute)}
+.scene{border:1px solid var(--rule);border-radius:var(--r);background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.scene+.scene{margin-top:16px}
+.scene>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--rule);font-size:14px}
+.scene>header b{font-weight:600}
+.line{display:grid;grid-template-columns:130px minmax(0,1fr) 170px 64px 40px;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule)}
+.line:last-child{border-bottom:0}
+.line.hl{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.line .w{font-size:13px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line select,.line input{padding:7px 10px}
+.x{width:36px;height:36px;border-radius:8px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px}
+.x:hover{background:var(--soft);color:var(--bad)}
+.person{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.4fr) 60px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.person:last-of-type{border-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px}
+.tl{display:flex;height:32px;border-radius:8px;overflow:hidden;gap:2px}
+.tl div{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap}
+.tl .s{background:var(--acc);color:var(--acc-ink)}
+.tl .q{background:var(--tint2);color:light-dark(#312e81,#e0e7ff)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.asset{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:transform .18s,box-shadow .18s}
+.asset:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgb(17 24 39/.10)}
+.asset .ph{aspect-ratio:16/10;background:var(--soft);overflow:hidden}
+.asset .ph svg{display:block;width:100%;height:100%;transition:transform .3s}
+.asset:hover .ph svg{transform:scale(1.03)}
+.asset .bd{padding:14px 16px}
+.asset .bd p{font-size:13px;color:var(--mute);margin-top:4px}
+.voice{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.play{width:36px;height:36px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-ink);cursor:pointer;display:grid;place-items:center;flex:none;transition:transform .12s}
+.play:hover{transform:scale(1.06)}
+.voice div{flex:1;font-size:13px}
+.voice b{display:block;font-size:14px}
+.prog{list-style:none;margin:0;padding:0}
+.prog li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.prog li:last-child{border:0}
+.prog .ic{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700}
+.prog .run .ic{border:2px solid var(--tint2);border-top-color:var(--acc);animation:spin .8s linear infinite}
+.prog .ok .ic{background:var(--ok);color:#fff}
+.prog .bad .ic{background:var(--bad);color:#fff}
+.prog .wait .ic{border:2px solid var(--rule)}
+.prog .wait{color:var(--mute)}
+.prog small{margin-left:auto;color:var(--mute);font-size:12px;white-space:nowrap}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{display:flex;gap:12px;padding:14px 16px;border-radius:10px;background:var(--tint);color:light-dark(#312e81,#e0e7ff);font-size:14px;margin-top:16px}
+.note.warn{background:color-mix(in srgb,var(--warn) 12%,transparent);color:inherit}
+.note.bad{background:color-mix(in srgb,var(--bad) 10%,transparent);color:inherit}
+.note b{font-weight:600}
+.checks td,.checks th{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-size:14px}
+.checks th{font-size:12px;color:var(--mute);font-weight:500}
+table{border-collapse:collapse;width:100%}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-size:12px;color:var(--mute);font-weight:600}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.script td input,.script td select{padding:6px 8px}
-.code{position:relative;background:var(--panel);border:1px solid var(--rule);border-radius:8px;margin-top:8px}
-.code pre{margin:0;padding:12px 14px;overflow:auto;max-height:380px;font:13.5px/1.5 "Courier Prime",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.code .btn{position:absolute;top:6px;right:14px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
-.tabs button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:14px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.asset{border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.asset svg{display:block;width:100%;height:auto;background:var(--panel)}
-.asset div{padding:8px 10px;font-size:13px}
-.asset b{display:block;font-size:14px}
+.ok-t{color:var(--ok);font-weight:600;white-space:nowrap}
+.bad-t{color:var(--bad);font-weight:600;white-space:nowrap}
 .strip{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
-.strip div{flex:none;width:30px;height:48px;border-radius:3px;display:grid;place-items:end center;font-size:10px;color:#fff;padding-bottom:2px}
-.strip .bad{outline:3px solid var(--user);outline-offset:-3px}
-.tl{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--rule)}
-.tl div{display:flex;align-items:center;justify-content:center;font:600 11px Inter,sans-serif;color:#fff;border-right:1px solid var(--bg);overflow:hidden;white-space:nowrap}
-.sp1{background:var(--claude)}
-.si1{background:var(--kie)}
-.player{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
-.mon{position:relative;aspect-ratio:9/16;background:#111;border-radius:12px;overflow:hidden}
+.strip div{flex:none;width:28px;height:46px;border-radius:5px;display:grid;place-items:end center;font-size:10px;color:#fff;padding-bottom:3px}
+.strip .badf{outline:3px solid var(--bad);outline-offset:-3px}
+details.code{margin-top:12px;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+details.code>summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.code>summary::after{content:"Show";font-weight:500;color:var(--acc);font-size:13px}
+details.code[open]>summary::after{content:"Hide"}
+.pre{position:relative;border-top:1px solid var(--rule)}
+.pre pre{margin:0;padding:14px 16px;max-height:420px;overflow:auto;font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft)}
+.pre .btn{position:absolute;top:8px;right:18px}
+.film{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}
+.phone{background:#0b0f19;border-radius:34px;padding:10px;box-shadow:0 18px 40px rgb(17 24 39/.25)}
+.mon{position:relative;aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:#111}
 .mon svg{position:absolute;inset:0;width:100%;height:100%}
-.sub{position:absolute;left:8%;right:8%;bottom:9%;text-align:center;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 3px #000}
-.scrub{width:100%;margin:10px 0 0;padding:0;accent-color:var(--user)}
-.console{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0}
-.console h3{padding:14px 14px 0}
-.jobs{flex:1;overflow:auto;padding:8px 10px;max-height:calc(100vh - 330px);min-height:220px}
-.job{border:1px solid var(--rule);background:var(--bg);border-radius:8px;margin-bottom:6px}
-.job summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 10px;cursor:pointer;list-style:none;font-size:13px}
-.job summary::-webkit-details-marker{display:none}
+.sub{position:absolute;left:8%;right:8%;bottom:10%;text-align:center;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:14px}
+.ctrl input{flex:1;width:auto;padding:0;border:0;accent-color:var(--acc);box-shadow:none}
+.tc{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.clip:last-child{border:0}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.st.flag{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--rule)}
+.actions .in{max-width:1040px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.actions .msg{flex:1;font-size:14px;color:var(--mute);min-width:200px}
+.actions .msg b{color:var(--ink);font-weight:600}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);border-left:1px solid var(--rule);box-shadow:-12px 0 40px rgb(17 24 39/.18);z-index:20;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.dtabs{display:flex;gap:4px;padding:10px 20px 0}
+.dtabs button{min-height:38px;padding:0 12px;border-radius:8px;border:0;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
+.dtabs button[aria-selected=true]{background:var(--tint);color:var(--acc)}
+.dbody{flex:1;overflow:auto;padding:12px 20px 24px}
+.job{border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;background:var(--card)}
+.job>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;cursor:pointer;list-style:none;font-size:13px}
+.job>summary::-webkit-details-marker{display:none}
 .job .m{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
-.st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;align-self:start}
-.st.queuing,.st.generating{background:color-mix(in srgb,var(--kie) 20%,transparent);color:var(--kie)}
-.st.success{background:var(--ink);color:var(--bg)}
-.st.rejected,.st.fail{background:var(--user);color:#fff}
-.st.local{background:color-mix(in srgb,var(--srv) 25%,transparent);color:var(--srv)}
-.job .code{margin:0 10px 10px}
-.faults{border-top:1px solid var(--rule);padding:12px 14px;font-size:13px}
-.faults label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
-.faults input{width:auto;margin-top:3px}
-.log{font:12.5px/1.45 "Courier Prime",monospace;padding:8px 14px;max-height:160px;overflow:auto;border-top:1px solid var(--rule);white-space:pre-wrap}
-.pulse{animation:pl 1.2s ease-in-out infinite}
-@keyframes pl{50%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
-@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule)}.rail button{flex:none}.console{border-left:0;border-top:1px solid var(--rule)}.jobs{max-height:420px}}
-@media(max-width:640px){.grid2,.player{grid-template-columns:minmax(0,1fr)}.mon{max-width:280px}table{font-size:13px}.script thead{display:none}.script tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}.script td{border:0;padding:0}.script td.wide{grid-column:1/-1}}
+.js{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;align-self:start;white-space:nowrap}
+.js.queuing,.js.generating{background:var(--tint);color:var(--acc)}
+.js.success{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.js.rejected{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.js.local{background:var(--soft);color:var(--mute)}
+.job .pre{margin:0}
+.fl label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
+.fl input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.log{font:12px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--mute)}
+.scrim{position:fixed;inset:0;background:rgb(17 24 39/.35);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.empty{text-align:center;color:var(--mute);padding:40px 20px;font-size:14px}
+@media(max-width:860px){.film{grid-template-columns:minmax(0,1fr)}.phone{max-width:300px;margin:0 auto}.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.actions .msg{flex-basis:100%;font-size:13px}.checks .exp{display:none}.phone{max-width:240px}.cols{grid-template-columns:minmax(0,1fr)}.line{grid-template-columns:minmax(0,1fr) 64px 40px;row-gap:8px}.line .who{grid-column:1/2}.line .txt{grid-column:1/-1}.line .how{grid-column:1/2}.person{grid-template-columns:44px minmax(0,1fr) 60px}.person .vc{grid-column:1/-1}.actions .btn{flex:1}.crumb{display:none}main{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>Drama ad studio · Kie test bench</h1>
-  <span class="tag" id="runid">Simulated run: no real Kie calls</span>
+<header class="bar">
+  <div class="logo"><i>P</i>PERSONA OS</div>
+  <span class="crumb">Ad Studio / Drama / <b id="crumbname">Brightside · The Receipt</b></span>
   <span class="sp"></span>
-  <span class="meter"><b id="spent">0</b>credits spent</span>
-  <span class="meter"><b id="quoteTop">0</b>credits quoted for the whole ad</span>
-  <button class="btn sm" data-act="resetRun">Start the run over</button>
-</div>
-<div class="app">
-  <nav class="rail" id="rail" aria-label="Stages"></nav>
-  <main id="main"></main>
-  <aside class="console" aria-label="Kie console">
-    <h3>Kie jobs</h3>
-    <p class="m" style="padding:0 14px;font-size:12px;color:var(--mute)">Newest first. Open a job to see the exact request and the recordInfo response.</p>
-    <div class="jobs" id="jobs"></div>
-    <div class="faults">
-      <b>Inject a failure</b> (applies to the next matching job)
-      <label><input type="checkbox" id="f_filter"> Kie rejects the next job (content filter, code 400)</label>
-      <label><input type="checkbox" id="f_mishear"> The next clip's word check mishears a word</label>
-      <label><input type="checkbox" id="f_drift"> The next clip has a face that drifts from the sheet</label>
-      <label><input type="checkbox" id="f_crash"> Our server restarts during the next clip render</label>
+  <span class="pill">Simulated · no real Kie calls</span>
+  <span class="pill"><b id="spent">0</b> of <span id="quoteTop">0</span> credits</span>
+  <button class="btn sm" data-act="drawer" aria-controls="drawer">Kie console <span class="badge" id="jobcount">0</span></button>
+</header>
+<nav class="steps" id="steps" aria-label="Steps"></nav>
+<main id="main"></main>
+<div class="actions" id="actions"><div class="in" id="actionsIn"></div></div>
+<div class="scrim" id="scrim" data-act="drawer"></div>
+<aside class="drawer" id="drawer" aria-label="Kie console">
+  <header><div><h3>Kie console</h3><p style="font-size:13px;color:var(--mute)">For engineers: every job the run would send to Kie.</p></div><button class="x" data-act="drawer" aria-label="Close">×</button></header>
+  <div class="dtabs" role="tablist">
+    <button role="tab" aria-selected="true" data-act="dtab" data-t="jobs">Jobs</button>
+    <button role="tab" aria-selected="false" data-act="dtab" data-t="fail">Test failures</button>
+    <button role="tab" aria-selected="false" data-act="dtab" data-t="price">Prices</button>
+    <button role="tab" aria-selected="false" data-act="dtab" data-t="log">Log</button>
+  </div>
+  <div class="dbody">
+    <div data-pane="jobs" id="jobs"></div>
+    <div data-pane="fail" hidden class="fl">
+      <p style="font-size:13px;color:var(--mute);margin-bottom:6px">Each switch fires once, on the next job it applies to.</p>
+      <label><input type="checkbox" id="f_filter"><span><b>Kie rejects the next job</b><br><span style="color:var(--mute)">Content filter, code 400. The run stops and asks the user.</span></span></label>
+      <label><input type="checkbox" id="f_mishear"><span><b>A word is misheard in the next clip</b><br><span style="color:var(--mute)">Flagged for listening. Twice on the same word: rewrite the line.</span></span></label>
+      <label><input type="checkbox" id="f_drift"><span><b>A face drifts in the next clip</b><br><span style="color:var(--mute)">The frame check marks the frame.</span></span></label>
+      <label><input type="checkbox" id="f_crash"><span><b>Our server restarts mid-render</b><br><span style="color:var(--mute)">It resumes from the saved taskId and never resubmits.</span></span></label>
     </div>
-    <div class="log" id="log" aria-live="polite"></div>
-  </aside>
-</div>
-
+    <div data-pane="price" hidden id="prices"></div>
+    <div data-pane="log" hidden><pre class="log" id="log"></pre></div>
+  </div>
+</aside>
 <script>
 {
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
-const STAGES=[["setup","Setup"],["script","Script and cast"],["plan","Plan",1],["cast","Cast and voices",2],["prompts","Clip prompts"],["pilot","Pilot clip",3],["film","Film"],["fixes","Fixes"]];
+const STAGES=[["brief","Brief"],["plan","Plan",1],["cast","Cast",2],["pilot","Pilot",3],["film","Film"]];
 const LOOKS={
  "Cinematic":{style:"Realism cinematic, real skin with pores and small marks, natural eyes",lens:"Framed on the rule of thirds, with a light anamorphic lens character: softly oval out-of-focus highlights in the background, and a fine 35mm film grain.",pace:"quick and dry; every shot opens in motion, a beat only where a line lands"},
  "Romantic comedy":{style:"Bright romantic-comedy realism, glowing skin, warm saturated colour",lens:"Clean 50mm look, gentle shallow focus, soft bloom on highlights.",pace:"light and bouncy; reactions land fast, a small pause before each comeback"},
@@ -282,9 +365,10 @@ function job(o){
 }
 function blocked(j,retry){R.blocked={label:j.label,retry};R.busy="";paint()}
 
+
 /* ---------- stage actions ---------- */
 async function makeCast(only){
- R.busy="cast";R.blocked=null;paint();
+ R.busy="cast";R.blocked=null;R.phaseStart=R.jobs.length;paint();
  const P=S.prices,L=LOOKS[S.setup.look]||LOOKS.Cinematic;
  try{
   const first=[];
@@ -317,14 +401,14 @@ function sampleText(id){
 async function renderClip(n,reason){
  const c=plan()[n-1];if(!c)return;
  const st=R.clips[n]||(R.clips[n]={takes:[]});const v=st.takes.length+1;
- R.busy="clip"+n;R.blocked=null;paint();
+ if(R.busy!=="rest")R.phaseStart=R.jobs.length;R.busy=R.busy==="rest"?"rest":"clip"+n;R.blocked=null;paint();
  try{
   const req=requestFor(c);
   await job({label:`Clip ${n}${v>1?" v"+v:""} · ${c.seconds} s${reason?" · "+reason:""}`,model:"bytedance/seedance-2-5",price:c.seconds*S.prices.video,ms:3200+c.seconds*60,crash:true,urls:[url(`clip${n}`,v).replace(".png",".mp4")],req});
   await job({label:`Clip ${n}${v>1?" v"+v:""}: word check`,model:"elevenlabs/speech-to-text",price:S.prices.stt,ms:800,urls:[],req:{model:"elevenlabs/speech-to-text",input:{audio_url:url(`clip${n}`,v).replace(".png",".mp4"),language_code:"en",diarize:true,tag_audio_events:false}}});
   await job({label:`Clip ${n}${v>1?" v"+v:""}: 1 frame a second, tiled`,local:true,ms:400,urls:[],req:{cmd:`ffmpeg -i clip${n}_v${v}.mp4 -vf fps=1,scale=180:-1,tile=${c.seconds}x1 strip.png`}});
   st.takes.push({v,qc:qc(c),seconds:c.seconds,shots:shots(c),rows:c.rows});
-  R.busy="";paint();
+  R.busy=R.busy==="rest"?"rest":"";paint();
  }catch(j){blocked(j,()=>renderClip(n,reason))}
 }
 function garble(w){const m={Brightside:"Bright sight",receipt:"re-seat",lattes:"ladders",forgiven:"for given"};return m[w]||w.slice(0,Math.ceil(w.length/2))+" "+w.slice(Math.ceil(w.length/2))}
@@ -342,7 +426,7 @@ function qc(c){
  return {lines,frames,word};
 }
 async function renderRest(){
- const cl=plan();R.busy="rest";paint();
+ const cl=plan();R.busy="rest";R.phaseStart=R.jobs.length;paint();
  try{
   const todo=cl.filter(c=>c.n>1&&!(R.clips[c.n]?.takes.length));
   await Promise.all(todo.map(c=>renderClip(c.n)));
@@ -354,178 +438,131 @@ async function joinFilm(){
  R.busy="join";paint();
  await job({label:"Join: 720×1280, 24 fps, AAC 48k, loudnorm -14",local:true,ms:900,urls:["film.mp4"],req:{cmd:"ffmpeg -f concat -i clips.txt -vf scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24 -af loudnorm=I=-14:TP=-1.5 -c:a aac -ar 48000 film.mp4"}});
  if(S.setup.edit==="music"&&!R.assets.music){try{await job({label:"Music bed (Suno, instrumental)",model:"suno V5",price:S.prices.music,ms:1500,urls:[url("music",1).replace(".png",".mp3")],req:{endpoint:"POST /api/v1/generate",body:{customMode:true,instrumental:true,model:"V5",title:"The Receipt bed",style:"light warm acoustic, sparse, 90 bpm",callBackUrl:"https://personaos.example/api/kie/callback"}}});R.assets.music={v:1}}catch(j){}}
- R.filmReady=true;R.busy="";go(6);log("Film joined");
+ R.filmReady=true;R.busy="";go(4);log("Film joined");
 }
 async function upscale(){R.busy="up";paint();try{await job({label:"Upscale the film to 1080p",model:"topaz/video-upscale [verify]",price:S.prices.upscale,ms:2500,urls:["film_1080.mp4"],req:{model:"topaz/video-upscale [verify on Kie]",input:{video_url:"https://files.personaos.example/run-0142/film.mp4",upscale_factor:"1.5"}}});R.upscaled=true}catch(j){blocked(j,upscale);return}R.busy="";paint()}
 
-/* ---------- auto mode ---------- */
-async function autoRun(){
- if(S.setup.mode!=="auto")return;
- log("Full auto: stops are shown but not waited on (the pilot check still applies)");
- R.planOk=true;go(3);await makeCast();if(R.blocked)return;R.castOk=true;go(4);await wait(500);go(5);await renderClip(1);if(R.blocked)return;
- const t=R.clips[1].takes.at(-1);if(t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(f=>f.bad)){log("Pilot passed its checks: continuing");await renderRest()}else{log("Pilot failed a check: full auto stops here for you");paint()}
+
+/* ---------- art ---------- */
+const SKIN=["#8d5a3b","#d8a47f","#c68642","#5c3a21","#e0b394"];
+const skin=c=>SKIN[Math.max(0,S.cast.indexOf(c))%SKIN.length];
+const hair=c=>/blond/i.test(c.look)?"#c9a24a":/light-brown|light brown/i.test(c.look)?"#8a6239":/grey|gray|silver/i.test(c.look)?"#9ca3af":/red|auburn/i.test(c.look)?"#8a3b1f":/brown/i.test(c.look)?"#4a2e1c":"#1c1917";
+const initials=n=>esc((n||"?").trim().slice(0,1).toUpperCase());
+function sheetSvg(c){
+ const sh=esc(c.color),sk=skin(c),hr=hair(c),id="g"+esc(c.id);
+ const body=(x,back)=>`<g transform="translate(${x} 0)"><path d="M-22 44q22-10 44 0l6 62h-56z" fill="${sh}"/><path d="M-22 44q22-10 44 0l2 14q-24-6-48 0z" fill="#000" opacity=".08"/><rect x="-19" y="104" width="17" height="62" rx="4" fill="#374151"/><rect x="2" y="104" width="17" height="62" rx="4" fill="#374151"/><rect x="-21" y="164" width="20" height="8" rx="4" fill="#111827"/><rect x="1" y="164" width="20" height="8" rx="4" fill="#111827"/><path d="M-30 50l-6 50" stroke="${sh}" stroke-width="11" stroke-linecap="round"/><path d="M30 50l6 50" stroke="${sh}" stroke-width="11" stroke-linecap="round"/><circle cx="-36" cy="104" r="5" fill="${sk}"/><circle cx="36" cy="104" r="5" fill="${sk}"/>${back?`<rect x="-6" y="30" width="12" height="12" fill="${sk}"/><ellipse cx="0" cy="18" rx="16" ry="18" fill="${hr}"/>`:`<rect x="-6" y="30" width="12" height="12" fill="${sk}"/>`}</g>`;
+ return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef2"/><stop offset="1" stop-color="#d9dce3"/></linearGradient></defs><rect width="320" height="200" fill="url(#${id})"/><rect x="106" width="2" height="200" fill="#fff"/><rect x="212" width="2" height="200" fill="#fff"/>${body(53,false).replace('translate(53 0)','translate(53 14)')}${body(160,true).replace('translate(160 0)','translate(160 14)')}<g><path d="M226 200q40-58 80 0z" fill="${sh}"/><rect x="258" y="116" width="16" height="24" fill="${sk}"/><ellipse cx="266" cy="92" rx="30" ry="36" fill="${sk}"/><path d="M236 88q0-38 30-38t30 38q-6-22-30-24t-30 24z" fill="${hr}"/><ellipse cx="255" cy="96" rx="3" ry="2.4" fill="#1f2937"/><ellipse cx="277" cy="96" rx="3" ry="2.4" fill="#1f2937"/><path d="M259 112q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>${/beard/i.test(c.look)?`<path d="M240 100q2 30 26 34q24-4 26-34q-6 18-26 20q-20-2-26-20z" fill="${hr}" opacity=".85"/>`:""}</g></svg>`;
 }
+const placeSvg=()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4efe6"/><stop offset="1" stop-color="#e7dfd1"/></linearGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdbfe"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient><linearGradient id="sun2" x1="0" x2="1"><stop offset="0" stop-color="#fcd34d" stop-opacity=".55"/><stop offset="1" stop-color="#fcd34d" stop-opacity="0"/></linearGradient></defs><rect width="320" height="200" fill="url(#wl)"/><rect x="18" y="26" width="74" height="96" rx="3" fill="url(#sky)"/><rect x="18" y="26" width="74" height="96" rx="3" fill="none" stroke="#fff" stroke-width="6"/><rect x="53" y="26" width="4" height="96" fill="#fff"/><rect x="26" y="70" width="24" height="52" fill="#93c5fd" opacity=".5"/><path d="M92 60L92 122L320 168L320 120Z" fill="url(#sun2)"/>${Array.from({length:5},(_,i)=>`<rect x="${110+i*30}" y="56" width="28" height="12" rx="1" fill="#fff" opacity=".7"/>`).join("")}<rect x="104" y="80" width="160" height="5" fill="#a16207" opacity=".7"/><circle cx="130" cy="74" r="6" fill="#f9fafb"/><circle cx="148" cy="74" r="6" fill="#f9fafb"/><rect x="100" y="112" width="168" height="8" rx="2" fill="#b08455"/><rect x="100" y="120" width="168" height="46" fill="#f3f4f6"/><rect x="100" y="120" width="168" height="46" fill="#000" opacity=".04"/><path d="M182 104h18v8h-18z" fill="#9ca3af"/><path d="M226 98c0-10 14-10 14 0v14h-14z" fill="#4d7c0f"/><rect x="272" y="62" width="40" height="104" rx="3" fill="#d1d5db"/><rect x="272" y="62" width="40" height="104" rx="3" fill="#000" opacity=".1"/><rect x="290" y="88" width="3" height="22" rx="1" fill="#9ca3af"/><rect y="166" width="320" height="34" fill="#c4a27a"/><rect y="166" width="320" height="4" fill="#000" opacity=".06"/></svg>`;
+const bottleSvg=()=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="bgp" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fafaf9"/><stop offset="1" stop-color="#e7e5e4"/></radialGradient><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#7c3f0e"/><stop offset=".35" stop-color="#b45f1d"/><stop offset="1" stop-color="#5a2d0a"/></linearGradient></defs><rect width="320" height="200" fill="url(#bgp)"/><ellipse cx="160" cy="184" rx="44" ry="6" fill="#000" opacity=".12"/><rect x="146" y="14" width="28" height="20" rx="3" fill="#111827"/><path d="M150 34h20v10q22 6 22 26v104q0 10-10 10h-44q-10 0-10-10V70q0-20 22-26z" fill="url(#gl)"/><rect x="128" y="88" width="64" height="58" fill="#111827"/><text x="160" y="114" text-anchor="middle" font-size="8.5" fill="#fff" font-family="Georgia,serif" letter-spacing=".5">${esc(S.brand.name.toUpperCase().slice(0,11))}</text><text x="160" y="130" text-anchor="middle" font-size="6.5" fill="#d1d5db" font-family="Inter,sans-serif" letter-spacing="1">COLD BREW</text><rect x="136" y="50" width="6" height="124" rx="3" fill="#fff" opacity=".22"/></svg>`;
 
 /* ---------- views ---------- */
-const chip=(name,val,opts)=>`<div class="chips" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${esc(v)}" ${String(val)===String(v)?"checked":""}> ${esc(l)}</label>`).join("")}</div>`;
-const codeBox=(txt,id)=>`<div class="code"><button class="btn sm" data-act="copy" data-src="${id}">Copy</button><pre id="${id}">${esc(txt)}</pre></div>`;
-const busyNote=t=>`<p class="pulse" style="font-weight:600;color:var(--kie)">${esc(t)}</p>`;
-function blockedNote(){return R.blocked?`<div class="stop"><b>Kie rejected a job: ${esc(R.blocked.label)}.</b> Content-filter rejections are never retried automatically. In the product the job is marked "needs you": the user edits the prompt or picture, then retries.<div class="row"><button class="btn go" data-act="retry">Retry the job</button></div></div>`:""}
-function figure(c,w,h,mode){
- const col=c.color||"#777";
- if(mode==="sheet")return `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#cfcfcb"/><rect x="53" width="1.5" height="90" fill="#fff"/><rect x="106" width="1.5" height="90" fill="#fff"/><rect x="16" y="8" width="22" height="52" rx="6" fill="${col}"/><rect x="18" y="60" width="8" height="26" fill="#3b3b3b"/><rect x="28" y="60" width="8" height="26" fill="#3b3b3b"/><circle cx="80" cy="16" r="8" fill="#2a2a2a"/><rect x="69" y="25" width="22" height="38" rx="6" fill="${col}"/><rect x="71" y="63" width="8" height="23" fill="#3b3b3b"/><rect x="81" y="63" width="8" height="23" fill="#3b3b3b"/><ellipse cx="133" cy="92" rx="22" ry="20" fill="${col}"/><circle cx="133" cy="44" r="19" fill="#7a4e34"/><path d="M114 40a19 19 0 0 1 38 0a19 8 0 0 0-38 0z" fill="#1e1e1e"/></svg>`;
- return "";
+const seg=(name,val,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${esc(v)}" ${String(val)===String(v)?"checked":""}>${esc(l)}</label>`).join("")}</div>`;
+const tog=(path,on,label)=>`<label class="tog"><span>${label}</span><input type="checkbox" data-b="${path}" ${on?"checked":""}></label>`;
+const codeBlock=(title,txt,id)=>`<details class="code"><summary>${esc(title)}</summary><div class="pre"><button class="btn sm" data-act="copy" data-src="${id}">Copy</button><pre id="${id}">${esc(txt)}</pre></div></details>`;
+const tlBar=c=>`<div class="tl">${shots(c).map((s,i)=>`<div class="${s.row&&s.row.kind==="line"?"s":"q"}" style="width:${(s.b-s.a)/c.seconds*100}%" title="Shot ${i+1}: ${fmt(s.a)}–${fmt(s.b)} s">${(s.b-s.a)/c.seconds>.07?"S"+(i+1):""}</div>`).join("")}</div>`;
+const legend=`<div class="legend"><span><i style="background:var(--acc)"></i>Someone speaks</span><span><i style="background:var(--tint2)"></i>No speech</span></div>`;
+function blockedNote(){return R.blocked?`<div class="note bad"><div><b>Kie rejected “${esc(R.blocked.label)}”.</b> A content-filter rejection is never retried on its own. The user edits the prompt or picture, then tries again.<div style="margin-top:10px"><button class="btn sm pri" data-act="retry">Try again</button></div></div></div>`:""}
+function progress(title){
+ const js=R.jobs.slice(0,R.jobs.length-(R.phaseStart||0)).reverse();
+ return `<div class="card"><h3>${esc(title)}</h3><ul class="prog" style="margin-top:8px">${js.map(j=>`<li class="${j.state==="success"||j.state==="local"?"ok":j.state==="rejected"?"bad":"run"}"><span class="ic">${j.state==="success"||j.state==="local"?"✓":j.state==="rejected"?"!":""}</span><span>${esc(j.label)}</span><small>${j.state==="success"?j.price+" credits":j.state==="local"?"our server":j.state==="rejected"?"rejected":"working"}</small></li>`).join("")||`<li class="wait"><span class="ic"></span>Starting…</li>`}</ul></div>${blockedNote()}`;
 }
-const placeSvg=`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#ece5d6"/><rect x="8" y="10" width="34" height="44" fill="#cfe3f2" stroke="#fff" stroke-width="3"/><path d="M42 26L42 54L150 72L150 52Z" fill="#f7d98b" opacity=".5"/><rect x="48" y="46" width="80" height="6" fill="#c69c6d"/><rect x="48" y="52" width="80" height="14" fill="#e8e2d6"/><rect x="134" y="26" width="20" height="46" fill="#b9bcbf"/><rect y="72" width="160" height="18" fill="#c9a77d"/></svg>`;
-const bottleSvg=n=>`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f2efe9"/><ellipse cx="80" cy="84" rx="18" ry="3" fill="#000" opacity=".15"/><rect x="74" y="6" width="12" height="10" rx="2" fill="#1d1d1d"/><rect x="64" y="16" width="32" height="68" rx="8" fill="#8a4b14"/><rect x="64" y="34" width="32" height="26" fill="#151515"/><text x="80" y="49" text-anchor="middle" font-size="5.6" fill="#fff" font-family="Georgia,serif">${esc(n.toUpperCase().slice(0,12))}</text></svg>`;
-
-const V={};
-V.setup=()=>`<h2>Setup</h2><p class="lead">These are the two screens a user answers. Brand details come from Persona OS onboarding. Every field drives the prompts and requests further on.</p>
-<div class="grid2" style="margin-top:16px">
- <div class="card"><h3>How should it run?</h3>
-  <p class="m" style="margin-top:10px;font-size:13px;color:var(--mute)">Mode</p>${chip("mode",S.setup.mode,[["step","Step by step"],["auto","Full auto"]])}
-  <p style="margin-top:12px;font-size:13px;color:var(--mute)">Edit the finished film</p>${chip("edit",S.setup.edit,[["tight","Tighter cut (free)"],["music","Plus music"],["none","No"]])}
-  <p style="margin-top:12px;font-size:13px;color:var(--mute)">Format</p>${chip("format",S.setup.format,[["9:16","Vertical 9:16"],["16:9","16:9"],["1:1","1:1"]])}
-  <div class="row" style="margin-top:12px"><label class="chips"><label><input type="checkbox" data-b="setup.subs" ${S.setup.subs?"checked":""}> Burn in subtitles</label><label><input type="checkbox" data-b="setup.endcard" ${S.setup.endcard?"checked":""}> End card with the offer</label></label></div>
- </div>
- <div class="card"><h3>Look</h3><div style="margin-top:10px">${chip("look",S.setup.look,Object.keys(LOOKS).map(k=>[k,k]))}</div>
-  <p style="font-size:13px;color:var(--mute);margin-top:10px">${esc((LOOKS[S.setup.look]||LOOKS.Cinematic).style)}.</p>
-  <h3 style="margin-top:16px">Brand</h3>
-  <div class="grid2" style="margin-top:8px"><label class="f"><span>Brand name</span><input id="b_name" data-b="brand.name" value="${esc(S.brand.name)}"></label><label class="f"><span>Link</span><input id="b_link" data-b="brand.link" value="${esc(S.brand.link)}"></label></div>
-  <label class="f" style="margin-top:8px"><span>Product</span><input id="b_prod" data-b="brand.product" value="${esc(S.brand.product)}"></label>
-  <label class="f" style="margin-top:8px"><span>Offer</span><input id="b_offer" data-b="brand.offer" value="${esc(S.brand.offer)}"></label>
-  <div class="chips" style="margin-top:8px"><label><input type="checkbox" data-b="brand.photo" ${S.brand.photo?"checked":""}> The user uploaded a product photo</label></div>
- </div>
-</div>
-<div class="card" style="margin-top:14px"><h3>Kie prices for the quote (sample values, set them from Kie's market page)</h3>
- <div class="grid3" style="margin-top:8px">${[["t2i","Text-to-image, per picture"],["i2i","Image-to-image, per picture"],["tts","Voice sample"],["video","Seedance 2.5, 720p, per second"],["stt","Speech-to-text, per clip"],["music","Suno instrumental"],["upscale","Video upscale"]].map(([k,l])=>`<label class="f"><span>${l}</span><input type="number" min="0" step="0.5" id="p_${k}" data-p="${k}" value="${S.prices[k]}"></label>`).join("")}</div>
-</div>
-<div class="row"><button class="btn go" data-act="next">Next: script and cast</button><button class="btn" data-act="resetInputs">Reset to the Brightside sample</button></div>`;
-
-V.script=()=>{
+const V={},A={};
+V.brief=()=>{
  const cl=plan();
- return `<h2>Script and cast</h2><p class="lead">The sample is Brightside's "The Receipt". Edit any line and the windows, clips, prompts and quote update. A line's screen time is words ÷ 3 + 0.5 s.</p>
-<div class="card" style="margin-top:14px"><h3>Cast</h3><div class="scroll"><table class="script"><thead><tr><th>Name</th><th>Age</th><th>Voice card</th><th>Look (hair; outfit)</th><th></th></tr></thead><tbody>
-${S.cast.map((c,i)=>`<tr><td><input id="c_n${i}" data-c="${i}.name" value="${esc(c.name)}" aria-label="Name"></td><td><input id="c_a${i}" type="number" data-c="${i}.age" value="${esc(c.age)}" style="width:70px" aria-label="Age"></td><td class="wide"><input id="c_v${i}" data-c="${i}.voice" value="${esc(c.voice)}" aria-label="Voice card"></td><td class="wide"><input id="c_l${i}" data-c="${i}.look" value="${esc(c.look)}" aria-label="Look"></td><td><input type="color" data-c="${i}.color" value="${esc(c.color)}" aria-label="Colour" style="width:44px;height:38px;padding:2px"></td></tr>`).join("")}
-</tbody></table></div><button class="btn sm" data-act="addCast" style="margin-top:8px">Add a person</button></div>
-<div class="card" style="margin-top:14px"><h3>Script</h3><div class="scroll"><table class="script"><thead><tr><th>Clip</th><th>Type</th><th>Who</th><th>Line or action</th><th>Delivery / seconds</th><th class="n">Window</th><th></th></tr></thead><tbody>
-${S.rows.map((r,i)=>`<tr${R.hl===i?' style="outline:2px solid var(--user)"':""}><td><select data-r="${i}.scene" aria-label="Clip">${S.scenes.map(s=>`<option ${+r.scene===s.n?"selected":""}>${s.n}</option>`).join("")}</select></td><td><select data-r="${i}.kind" aria-label="Type"><option value="line" ${r.kind==="line"?"selected":""}>line</option><option value="action" ${r.kind==="action"?"selected":""}>action</option></select></td><td><select data-r="${i}.who" aria-label="Who">${S.cast.map(c=>`<option value="${esc(c.id)}" ${r.who===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></td><td class="wide"><input id="r_t${i}" data-r="${i}.text" value="${esc(r.text)}" aria-label="Text"></td><td>${r.kind==="line"?`<input id="r_h${i}" data-r="${i}.how" value="${esc(r.how||"")}" aria-label="Delivery">`:`<input id="r_s${i}" type="number" step="0.5" min="1" data-r="${i}.secs" value="${esc(r.secs||1.5)}" aria-label="Seconds">`}</td><td class="n" id="w${i}">${r.kind==="line"?speechWindow(r.text)+" s":esc(r.secs||1.5)+" s"}</td><td><button class="btn sm" data-act="delRow" data-i="${i}" aria-label="Delete row">Delete</button></td></tr>`).join("")}
-</tbody></table></div>
-<div class="row"><button class="btn sm" data-act="addRow">Add a row</button><button class="btn sm" data-act="addScene">Add a clip (new scene)</button></div></div>
-<div class="card" style="margin-top:14px"><h3>Scenes</h3>${S.scenes.map((s,i)=>`<div class="grid2" style="margin-top:10px"><label class="f"><span>Clip ${s.n}: opening state</span><textarea id="s_o${i}" data-s="${i}.opening">${esc(s.opening)}</textarea></label><label class="f"><span>Clip ${s.n}: what each wants</span><textarea id="s_w${i}" data-s="${i}.wants">${esc(s.wants||"")}</textarea></label></div>`).join("")}</div>
-${cl.some(c=>c.errs.length)?`<div class="warn">${cl.flatMap(c=>c.errs.map(e=>`Clip ${c.n}: ${esc(e)}`)).join("<br>")}</div>`:""}
-<div class="row"><button class="btn go" data-act="next">Next: the plan</button></div>`;
+ return `<div class="head"><div><h2>Brief</h2><p>Set up the ad and write its scenes. Each scene becomes one clip. Everything here feeds the plan, the prompts and the Kie requests.</p></div><button class="btn ghost sm" data-act="resetInputs">Reset to the sample</button></div>
+<div class="cols">
+ <div class="card"><h3>Ad settings</h3>
+  <div class="stack">
+   <div class="lbl">Look${seg("look",S.setup.look,Object.keys(LOOKS).map(k=>[k,k]))}</div>
+   <div class="lbl">Format${seg("format",S.setup.format,[["9:16","Vertical 9:16"],["16:9","16:9"],["1:1","1:1"]])}</div>
+   <div class="lbl">How it runs${seg("mode",S.setup.mode,[["step","Stop at each approval"],["auto","Full auto"]])}</div>
+  </div></div>
+ <div class="card"><h3>Brand</h3>
+  <div class="stack">
+   <div class="cols"><label class="lbl">Brand name<input id="b_name" data-b="brand.name" value="${esc(S.brand.name)}"></label><label class="lbl">Website<input id="b_link" data-b="brand.link" value="${esc(S.brand.link)}"></label></div>
+   <label class="lbl">Offer on the end card<input id="b_offer" data-b="brand.offer" value="${esc(S.brand.offer)}"></label>
+   <div>${tog("brand.photo",S.brand.photo,"Use the uploaded product photo")}${tog("setup.endcard",S.setup.endcard,"End card with the offer")}${tog("setup.subs",S.setup.subs,"Burn in subtitles")}</div>
+  </div></div>
+</div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3>Characters</h3><button class="btn sm" data-act="addCast">Add a character</button></div>
+ ${S.cast.map((c,i)=>`<div class="person"><span class="av" style="background:${esc(c.color)}">${initials(c.name)}</span><div class="stack" style="gap:6px"><input id="c_n${i}" data-c="${i}.name" value="${esc(c.name)}" aria-label="Name"><input id="c_l${i}" data-c="${i}.look" value="${esc(c.look)}" aria-label="Hair and outfit" style="font-size:14px"></div><label class="lbl vc">Voice card<input id="c_v${i}" data-c="${i}.voice" value="${esc(c.voice)}"></label><label class="lbl">Age<input id="c_a${i}" type="number" min="18" data-c="${i}.age" value="${esc(c.age)}"></label></div>`).join("")}
+</div>
+<div style="display:flex;justify-content:space-between;align-items:end;margin:32px 0 12px;gap:12px"><div><h3 style="font-size:20px">Scenes</h3><p style="color:var(--mute);font-size:14px;margin-top:4px">A line's screen time is its words ÷ 3 + 0.5 s. A clip ends 2 s after its last line.</p></div><button class="btn sm" data-act="addScene">Add a scene</button></div>
+${S.scenes.map((s,si)=>{const c=cl.find(x=>x.scene.n===s.n),rows=S.rows.map((r,i)=>({r,i})).filter(o=>+o.r.scene===s.n);
+ return `<section class="scene"><header><b>Clip ${s.n} · ${esc(S.place.name)}</b><span>${c?c.seconds+" s":"empty"}${c&&c.errs.length?` · <span class="bad-t">${esc(c.errs[0])}</span>`:""}</span></header>
+ <div class="line" style="grid-template-columns:minmax(0,1fr)"><label class="lbl">Opening<input id="s_o${si}" data-s="${si}.opening" value="${esc(s.opening)}"></label></div>
+ ${rows.map(({r,i})=>`<div class="line${R.hl===i?" hl":""}"><select class="who" data-r="${i}.who" aria-label="Who">${S.cast.map(c=>`<option value="${esc(c.id)}" ${r.who===c.id?"selected":""}>${esc(c.name)}${r.kind==="action"?" (action)":""}</option>`).join("")}</select><input class="txt" id="r_t${i}" data-r="${i}.text" value="${esc(r.text)}" aria-label="${r.kind==="line"?"Line":"Action"}" placeholder="${r.kind==="line"?"What they say":"What they do"}"><input class="how" id="r_h${i}" ${r.kind==="line"?`data-r="${i}.how" value="${esc(r.how||"")}" placeholder="Delivery"`:`type="number" step="0.5" min="1" data-r="${i}.secs" value="${esc(r.secs||1.5)}"`} aria-label="${r.kind==="line"?"Delivery":"Seconds"}"><span class="w" id="w${i}">${r.kind==="line"?speechWindow(r.text):esc(r.secs||1.5)} s</span><button class="x" data-act="delRow" data-i="${i}" aria-label="Delete">×</button></div>`).join("")}
+ <div class="line" style="grid-template-columns:auto auto;justify-content:start"><button class="btn sm ghost" data-act="addRow" data-s="${s.n}" data-k="line">+ Line</button><button class="btn sm ghost" data-act="addRow" data-s="${s.n}" data-k="action">+ Action</button></div></section>`}).join("")}`;
 };
+A.brief=()=>{const cl=plan(),t=cl.reduce((s,c)=>s+c.seconds,0),bad=cl.some(c=>c.errs.length);return {msg:`<b>${cl.length} clips · ${t} s</b> · ${S.rows.filter(r=>r.kind==="line").length} lines`,btns:`<button class="btn pri" data-act="next" ${bad||!cl.length?"disabled":""}>Continue to the plan</button>`}};
 
 V.plan=()=>{
- const cl=plan(),q=quote(),bad=cl.some(c=>c.errs.length),total=cl.reduce((s,c)=>s+c.seconds,0);
- return `<h2>The plan and its price</h2><p class="lead">Claude's plan, built from the script. This is free. "Yes" pays only for the cast.</p>
-<div class="grid2" style="margin-top:14px">
-<div>${codeBox(`${S.brand.name}: about ${total} s, ${cl.length} clip${cl.length>1?"s":""}, 720p, ${S.setup.format}.
-People: ${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).map(c=>`${c.name} (${c.age})`).join(", ")}.
-Places: ${S.place.name}.   Things: the ${S.brand.name} product${S.brand.photo?" (your photo)":""}.
-${cl.map(c=>`${c.n}. ${S.place.name}, ${c.seconds} s: ${c.rows.filter(r=>r.kind==="line").length} lines, ${c.speakers.map(p=>who(p).name).join(" + ")}${c.product?", the product on screen":""}.`).join("\n")}
-Edit: ${S.setup.edit==="none"?"none":S.setup.edit==="music"?"tighter cut + music":"tighter cut"}${S.setup.endcard?`; end card with "${S.brand.offer}"`:""}.
-
-Cast: about ${q.cast} credits.  Pilot clip: about ${q.pilot}.  The rest: about ${q.rest}.
-About ${q.total} credits in all. Nothing is charged yet.`,"planTxt")}</div>
-<div>${cl.map(c=>`<div class="card" style="margin-bottom:10px"><h3>Clip ${c.n} · ${c.seconds} s</h3><div class="tl" style="margin-top:8px">${shots(c).map((s,i)=>`<div class="${s.row&&s.row.kind==="line"?"sp1":"si1"}" style="width:${(s.b-s.a)/c.seconds*100}%" title="S${i+1}">S${i+1}</div>`).join("")}</div>
-<p style="font-size:13px;color:var(--mute);margin-top:8px">${c.refs.length} reference pictures · ${c.speakers.length} voice sample${c.speakers.length===1?"":"s"} · black clip</p>${c.errs.map(e=>`<p class="err">${esc(e)}</p>`).join("")}</div>`).join("")}</div>
-</div>
-<div class="stop"><b>Stop 1: the plan and its price.</b> ${bad?"Fix the problems above in the script first.":"Nothing has been charged."}<div class="row"><button class="btn go" data-act="approvePlan" ${bad?"disabled":""}>Yes, make the cast (about ${q.cast} credits)</button><button class="btn" data-act="goto" data-s="1">Change something</button></div></div>`;
+ const cl=plan(),q=quote(),t=cl.reduce((s,c)=>s+c.seconds,0);
+ return `<div class="head"><div><h2>Plan</h2><p>Claude staged the script into clips and shots. Nothing is charged until this is approved.</p></div></div>
+<div class="kv"><div><b>${t} s</b><span>Film length, ${esc(S.setup.format)}, 720p</span></div><div><b>${cl.length}</b><span>Clips</span></div><div><b>${speakersOrder().length}</b><span>Voices</span></div><div><b>~${q.total}</b><span>Credits in all</span></div></div>
+${cl.map(c=>`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h3>Clip ${c.n} · ${c.seconds} s</h3><span style="font-size:13px;color:var(--mute)">${c.refs.map(r=>esc(r.label)).join(" · ")}</span></div>
+<p style="color:var(--mute);font-size:14px;margin-top:6px">${esc(c.scene.opening)}</p><div style="margin-top:14px">${tlBar(c)}</div>${legend}${c.errs.map(e=>`<div class="note bad"><b>${esc(e)}</b></div>`).join("")}</div>`).join("")}
+<div class="card" style="margin-top:16px"><h3>What it costs</h3><div class="scroll"><table class="checks"><tbody>
+<tr><td>Cast: ${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).length*2+1} pictures, ${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).length} sheets, ${speakersOrder().length} voice samples</td><td style="text-align:right">${q.cast}</td></tr>
+<tr><td>Pilot: clip 1</td><td style="text-align:right">${q.pilot}</td></tr><tr><td>The other clips</td><td style="text-align:right">${q.rest}</td></tr>
+<tr><td><b>Total</b> <span style="color:var(--mute)">(sample prices, set yours in the Kie console)</span></td><td style="text-align:right"><b>${q.total}</b></td></tr></tbody></table></div></div>`;
 };
+A.plan=()=>{const bad=plan().some(c=>c.errs.length);return {msg:`<b>Approval 1 of 3.</b> Approving pays only for the cast: about ${quote().cast} credits.`,btns:`<button class="btn ghost" data-act="goto" data-s="0">Edit the brief</button><button class="btn pri" data-act="approvePlan" ${bad?"disabled":""}>Approve and make the cast</button>`}};
 
 V.cast=()=>{
- const ready=S.cast.every(c=>!S.rows.some(r=>r.who===c.id)||R.assets[c.id+"_sheet"])&&R.assets.location;
- if(R.busy==="cast")return `<h2>Cast and voices</h2>${busyNote("Kie is making faces, outfits, the location and voice samples; sheets follow each face and outfit pair. Watch the job queue.")}${blockedNote()}`;
- if(!ready)return `<h2>Cast and voices</h2>${blockedNote()}<p class="lead">Approve the plan to start the cast.</p>`;
- const q=quote(),c1=plan()[0];
- return `<h2>Cast and voices</h2><p class="lead">Only the sheets, the location, the product and the voice samples go into the clips. Faces and outfits are used only to build the sheets.</p>
-<div class="grid3" style="margin-top:14px">
-${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).map(c=>{const vo=R.voices[c.id];return `<div class="asset">${figure(c,0,0,"sheet")}<div><b>${esc(c.name)}, ${esc(c.age)}</b>Sheet v${R.assets[c.id+"_sheet"].v} · ${esc(c.look)}
-${vo?`<p style="margin:6px 0 0">Voice: <b style="display:inline">${esc(vo.preset)}</b> (sample v${vo.v})</p><div class="row" style="margin-top:6px"><button class="btn sm" data-act="play" data-id="${esc(c.id)}">Play sample</button><button class="btn sm" data-act="voice" data-id="${esc(c.id)}">Try another voice</button></div>`:""}
-<div class="row" style="margin-top:6px"><button class="btn sm" data-act="remake" data-id="${esc(c.id)}">Remake pictures</button></div></div></div>`}).join("")}
-<div class="asset">${placeSvg}<div><b>${esc(S.place.name)}</b>Empty, vertical, the only picture of this room. Other angles are made from it.</div></div>
-<div class="asset">${bottleSvg(S.brand.name)}<div><b>${esc(S.brand.name)}</b>${S.brand.photo?"The user's own photo, used as is.":"Generated product still."}</div></div>
-</div>
-<div class="stop"><b>Stop 2: the cast.</b> Is each face the same in every picture? Are the people easy to tell apart? Does each voice fit and say "${esc(S.brand.name)}" right? <span style="color:var(--mute)">(Play uses your browser's voice to read the sample text.)</span>
-<div class="row"><button class="btn go" data-act="approveCast">Go: write the clip prompts</button></div><p style="font-size:13px;margin:8px 0 0;color:var(--mute)">Next, the pilot: clip 1, ${c1?c1.seconds:0} s, about ${q.pilot} credits.</p></div>`;
+ const people=S.cast.filter(c=>S.rows.some(r=>r.who===c.id));
+ const ready=people.every(c=>R.assets[c.id+"_sheet"])&&R.assets.location;
+ const head=`<div class="head"><div><h2>Cast</h2><p>One sheet per character, the empty location, the product and a voice sample each. Only these go into the clips.</p></div></div>`;
+ if(R.busy==="cast"||!ready)return head+progress("Making the cast on Kie");
+ return head+`<div class="assets">${people.map(c=>{const vo=R.voices[c.id];return `<article class="asset"><div class="ph">${sheetSvg(c)}</div><div class="bd"><h3>${esc(c.name)}, ${esc(c.age)}</h3><p>${esc(c.look)}</p>${vo?`<div class="voice"><button class="play" data-act="play" data-id="${esc(c.id)}" aria-label="Play ${esc(c.name)}'s voice sample">▶</button><div><b>${esc(vo.preset)}</b>${esc(c.voice.replace(/^an? (wo)?man's voice of /,""))}</div></div>`:""}<div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="voice" data-id="${esc(c.id)}">Another voice</button><button class="btn sm" data-act="remake" data-id="${esc(c.id)}">Remake sheet</button></div></div></article>`}).join("")}
+<article class="asset"><div class="ph">${placeSvg()}</div><div class="bd"><h3>${esc(S.place.name[0].toUpperCase()+S.place.name.slice(1))}</h3><p>Empty, vertical. Any other angle is made from this picture.</p></div></article>
+<article class="asset"><div class="ph">${bottleSvg()}</div><div class="bd"><h3>${esc(S.brand.name)}</h3><p>${S.brand.photo?"The uploaded product photo, used as is.":"A generated product still."}</p></div></article></div>${blockedNote()}`;
 };
+A.cast=()=>{const people=S.cast.filter(c=>S.rows.some(r=>r.who===c.id));const ready=R.busy!=="cast"&&people.every(c=>R.assets[c.id+"_sheet"])&&R.assets.location;return {msg:ready?`<b>Approval 2 of 3.</b> Same face in every picture, easy to tell apart, voices fit and say “${esc(S.brand.name)}” right.`:`Kie is working…`,btns:`<button class="btn pri" data-act="approveCast" ${ready?"":"disabled"}>Approve the cast</button>`}};
 
-V.prompts=()=>{
- const cl=plan(),c=cl[Math.min(R.tab,cl.length)-1];if(!c)return "<h2>Clip prompts</h2><p>No clips.</p>";
- const p=promptFor(c),req=requestFor(c);const ok=/Ignore the reference video entirely/.test(p)&&c.refs.length<=5&&c.speakers.length<=2&&c.seconds<=30;
- return `<h2>Clip prompts</h2><p class="lead">Claude writes one 12-part prompt per clip. References are scoped as @Image and @Audio, with fixed slots for the whole film: ${speakersOrder().map((id,i)=>`${esc(who(id).name)} = @Audio${i+1}`).join(", ")}.${R.notes.length?` ${R.notes.length} director's note${R.notes.length>1?"s":""} from the pilot are applied to every clip.`:""}</p>
-<div class="tabs" role="tablist">${cl.map(x=>`<button role="tab" aria-selected="${x.n===c.n}" data-act="tab" data-n="${x.n}">Clip ${x.n} · ${x.seconds} s</button>`).join("")}</div>
-<div class="tl">${shots(c).map((s,i)=>`<div class="${s.row&&s.row.kind==="line"?"sp1":"si1"}" style="width:${(s.b-s.a)/c.seconds*100}%">S${i+1}</div>`).join("")}</div>
-<p style="font-size:13px;margin-top:8px">${ok?"Passes <code>dramaClipInput()</code>: ":"<span class=err>Fails dramaClipInput(): </span>"}${c.refs.length}/5 images, ${c.speakers.length}/2 voices, ${c.seconds}/30 s, black clip attached, "Ignore the reference video" present · ${p.length} characters</p>
-<div class="grid2"><div><h3 style="margin-top:8px">Prompt</h3>${codeBox(p,"pr"+c.n)}</div><div><h3 style="margin-top:8px">Request to createTask</h3>${codeBox(JSON.stringify({...req,input:{...req.input,prompt:"<the prompt beside this>"}},null,2),"rq"+c.n)}</div></div>
-<div class="row"><button class="btn go" data-act="pilot">Render the pilot: clip 1 (about ${quote().pilot} credits)</button></div>`;
-};
-
-function qcView(n){
- const st=R.clips[n];if(!st||!st.takes.length)return "";const t=st.takes.at(-1),q=t.qc;
- const strikes=q.word?R.strikes[q.word]:0;
- return `<div class="card" style="margin-top:12px"><h3>Clip ${n} v${t.v}: checks</h3>
-<div class="scroll"><table style="margin-top:6px"><thead><tr><th>Who</th><th>Expected</th><th>Heard (speech-to-text)</th><th></th></tr></thead><tbody>${q.lines.map(l=>`<tr><td>${esc(who(l.who).name)}</td><td>${esc(l.expected)}</td><td>${esc(l.heard)}</td><td>${l.ok?"✓":'<span class="err">Listen</span>'}</td></tr>`).join("")}</tbody></table></div>
-<p style="font-size:13px;color:var(--mute);margin:10px 0 4px">1 frame a second, coloured by who is on screen${q.frames.some(f=>f.bad)?'; <span class="err">red = face differs from the sheet</span>':""}</p>
-<div class="strip">${q.frames.map(f=>`<div class="${f.bad?"bad":""}" style="background:${f.who?esc(who(f.who).color):"#8a8f94"}" title="${f.t}s">${f.t}</div>`).join("")}</div>
-${q.word?(strikes>=2?`<div class="stop"><b>"${esc(q.word)}" failed twice.</b> Two-strike rule: don't re-roll again. Rewrite the line, either spelling the word the way it sounds or using another word.<div class="row"><button class="btn" data-act="editWord" data-w="${esc(q.word)}">Edit that line in the script</button></div></div>`:`<div class="warn">"${esc(q.word)}" may be misheard. One miss is flagged for the user's ear; it is not re-rolled automatically.</div>`):""}
-</div>`;
+function checksCard(n){
+ const st=R.clips[n];if(!st||!st.takes.length)return "";const t=st.takes.at(-1),q=t.qc,strikes=q.word?R.strikes[q.word]:0;
+ return `<div class="card" style="margin-top:16px"><h3>Clip ${n}, take ${t.v}: checks</h3>
+<div class="scroll"><table class="checks"><thead><tr><th>Who</th><th class="exp">Script</th><th>Heard</th><th></th></tr></thead><tbody>${q.lines.map(l=>`<tr><td>${esc(who(l.who).name)}</td><td class="exp">${esc(l.expected)}</td><td>${esc(l.heard)}</td><td>${l.ok?'<span class="ok-t">Match</span>':'<span class="bad-t">Listen</span>'}</td></tr>`).join("")}</tbody></table></div>
+<p style="font-size:13px;color:var(--mute);margin:16px 0 8px">One frame a second, coloured by who is on screen</p>
+<div class="strip">${q.frames.map(f=>`<div class="${f.bad?"badf":""}" style="background:${f.who?esc(who(f.who).color):"#9ca3af"}" title="${f.t} s">${f.t}</div>`).join("")}</div>
+${q.frames.some(f=>f.bad)?`<div class="note bad"><b>A face changes against its sheet at ${q.frames.find(f=>f.bad).t} s.</b> Re-render this clip. If it happens twice, remake that sheet first.</div>`:""}
+${q.word?(strikes>=2?`<div class="note bad"><div><b>“${esc(q.word)}” failed twice.</b> Don't re-render again: rewrite the line, spelling the word the way it sounds or using another word.<div style="margin-top:10px"><button class="btn sm" data-act="editWord" data-w="${esc(q.word)}">Edit the line</button></div></div></div>`:`<div class="note warn"><b>“${esc(q.word)}” may be misheard.</b> Listen before deciding. One miss is never re-rendered automatically.</div>`):""}</div>`;
 }
 V.pilot=()=>{
- const st=R.clips[1],busy=R.busy==="clip1";
- if(busy)return `<h2>Pilot clip</h2>${busyNote("Seedance 2.5 is rendering clip 1 at 720p, then speech-to-text and the frame strip run.")}${blockedNote()}`;
- if(!st||!st.takes.length)return `<h2>Pilot clip</h2>${blockedNote()}<p class="lead">Render the pilot from the clip prompts stage.</p><button class="btn go" data-act="pilot">Render the pilot</button>`;
- const t=st.takes.at(-1),pass=t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(f=>f.bad);
- return `<h2>Pilot clip</h2><p class="lead">The longest two-hander goes first. It tests both voices, the room and the shot style before the rest is spent.</p>
-${qcView(1)}
-<div class="stop"><b>Stop 3: the pilot.</b> ${pass?"The words and frames passed. The user listens for voices and timing.":"A check failed: the user decides."} Notes added here go into every remaining clip's prompt.
-<label class="f" style="margin-top:10px"><span>Fix note (optional)</span><textarea id="fixnote" placeholder="e.g. Jon looks more guilty; Maya slower on the last line"></textarea></label>
-<div class="row"><button class="btn go" data-act="rest" ${R.busy?"disabled":""}>Make the rest (about ${quote().rest} credits)</button><button class="btn" data-act="refix">Fix clip 1 (re-render as v${t.v+1})</button></div></div>`;
+ const c=plan()[0],st=R.clips[1];
+ const head=`<div class="head"><div><h2>Pilot</h2><p>Clip 1 is made first. It tests both voices, the room and the shot style before the rest is paid for.</p></div></div>`;
+ if(!c)return head;
+ if(R.busy==="clip1")return head+progress("Rendering clip 1 on Kie");
+ const shotsCard=`<div class="card"><h3>Clip 1 · ${c.seconds} s · ${c.rows.filter(r=>r.kind==="line").length} lines</h3><div style="margin-top:12px">${tlBar(c)}</div>${legend}${codeBlock("Prompt sent to Seedance 2.5",promptFor(c),"p1")}${codeBlock("Kie request",JSON.stringify({...requestFor(c),input:{...requestFor(c).input,prompt:"<the prompt above>"}},null,2),"q1")}</div>`;
+ if(!st||!st.takes.length)return head+shotsCard+blockedNote();
+ return head+shotsCard+checksCard(1)+`<div class="card" style="margin-top:16px"><label class="lbl">Notes for the other clips (optional)<textarea id="fixnote" placeholder="For example: Jon looks more guilty; Maya slower on her last line"></textarea></label></div>${blockedNote()}`;
 };
+A.pilot=()=>{const st=R.clips[1];if(R.busy==="clip1")return {msg:"Kie is rendering…",btns:`<button class="btn pri" disabled>Rendering…</button>`};
+ if(!st||!st.takes.length)return {msg:`Renders clip 1 only: about ${quote().pilot} credits.`,btns:`<button class="btn pri" data-act="pilot">Render the pilot</button>`};
+ return {msg:`<b>Approval 3 of 3.</b> Watch for wrong words, a changed face or a broken body. The rest costs about ${quote().rest} credits.`,btns:`<button class="btn" data-act="refix">Re-render</button><button class="btn pri" data-act="rest">Approve the pilot</button>`}};
 
 function film(){
  const cl=plan(),parts=[];let off=0;
  cl.forEach(c=>{const t=R.clips[c.n]?.takes.at(-1);if(!t)return;parts.push({n:c.n,v:t.v,off,shots:t.shots,rows:t.rows,seconds:t.seconds});off+=t.seconds});
- if(S.setup.endcard){parts.push({end:true,off,seconds:2.5});off+=2.5}
+ if(S.setup.endcard&&parts.length){parts.push({end:true,off,seconds:2.5});off+=2.5}
  return {parts,total:off};
 }
 V.film=()=>{
- if(!R.filmReady){
-  if(R.busy==="rest"||R.busy==="join"||/^clip/.test(R.busy))return `<h2>Film</h2>${busyNote("Rendering the remaining clips in parallel, then joining them.")}${blockedNote()}`;
-  return `<h2>Film</h2>${blockedNote()}<p class="lead">Approve the pilot to render the rest.</p>`;
- }
+ const head=`<div class="head"><div><h2>Film</h2><p>The clips joined with hard cuts and levelled sound. The player steps through the cut shot by shot.</p></div></div>`;
+ if(!R.filmReady)return head+progress("Rendering the other clips and joining the film");
  const f=film(),cl=plan();
- return `<h2>The film</h2><p class="lead">${f.total.toFixed(1)} s, 720p${R.upscaled?", upscaled to 1080p":""}. Hard cuts, loudness levelled. The monitor plays the cut shot by shot from the clip plans.</p>
-<div class="player" style="margin-top:14px">
- <div><div class="mon"><svg id="frame" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-label="Film monitor"></svg><div class="sub" id="subt"></div></div>
- <input class="scrub" id="scrub" type="range" min="0" max="${f.total}" step="0.1" value="${R.player.t}" aria-label="Time">
- <div class="row" style="margin-top:6px"><button class="btn" data-act="play2" id="playbtn">${R.player.playing?"Pause":"Play"}</button><span id="tc" style="font-variant-numeric:tabular-nums"></span></div></div>
- <div><div class="card"><h3 id="shotlbl">Shot</h3><p id="shotdesc" style="font-size:14px"></p></div>
- <div class="tl" style="margin-top:12px">${f.parts.map(p=>`<div class="${p.end?"si1":"sp1"}" style="width:${p.seconds/f.total*100}%">${p.end?"End":"Clip "+p.n+" v"+p.v}</div>`).join("")}</div>
- <div class="row"><label class="chips"><label><input type="checkbox" data-b="setup.subs" ${S.setup.subs?"checked":""}> Subtitles (free)</label><label><input type="checkbox" data-b="setup.endcard" ${S.setup.endcard?"checked":""}> End card</label></label></div>
- <div class="row"><button class="btn" data-act="upscale" ${R.upscaled||R.busy?"disabled":""}>Upscale to 1080p (about ${S.prices.upscale} credits) [verify on Kie]</button><button class="btn go" data-act="goto" data-s="7">Fix a clip</button></div>
- ${busyNote(R.busy==="up"?"Upscaling…":"")}
- ${cl.map(c=>qcView(c.n)).join("")}
- </div></div>`;
+ return head+`<div class="film"><div><div class="phone"><div class="mon"><svg id="frame" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Film player"></svg><div class="sub" id="subt"></div></div></div>
+ <div class="ctrl"><button class="play" data-act="play2" id="playbtn" aria-label="Play">▶</button><input id="scrub" type="range" min="0" max="${f.total}" step="0.1" value="${R.player.t}" aria-label="Position"><span class="tc" id="tc"></span></div>
+ <p id="shotlbl" style="font-weight:600;margin-top:12px;font-size:14px"></p><p id="shotdesc" style="font-size:13px;color:var(--mute);margin-top:4px"></p></div>
+ <div><div class="card"><h3>Clips</h3>${cl.map(c=>{const t=R.clips[c.n]?.takes.at(-1),ok=t&&t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(x=>x.bad);return `<div class="clip"><div><b>Clip ${c.n}</b> <span style="color:var(--mute);font-size:13px">take ${t?t.v:"–"} · ${c.seconds} s</span></div><span class="st ${ok?"ok":"flag"}">${ok?"Checks passed":"Needs a listen"}</span>
+ ${R.fixing===c.n?`<div style="grid-column:1/-1" class="stack"><label class="lbl">What's wrong<select id="fx_kind"><option value="acting">Acting or timing</option><option value="face">A face changes</option><option value="word">A word is said wrong</option><option value="voice">A voice sounds different</option></select></label><label class="lbl">Note<textarea id="fx_note" placeholder="What should change"></textarea></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="fix" data-n="${c.n}">Re-render clip ${c.n} as take ${(t?t.v:0)+1}</button><button class="btn sm ghost" data-act="fixOpen" data-n="0">Cancel</button></div></div>`:`<div style="grid-column:1/-1;display:flex;gap:6px"><button class="btn sm" data-act="fixOpen" data-n="${c.n}" ${R.busy?"disabled":""}>Fix this clip</button></div>`}</div>`}).join("")}
+ ${/^clip/.test(R.busy)?progress("Re-rendering"):""}</div>
+ <div class="card"><h3>Finishing</h3>${tog("setup.subs",S.setup.subs,"Subtitles")}${tog("setup.endcard",S.setup.endcard,"End card")}<div style="margin-top:10px"><button class="btn sm" data-act="upscale" ${R.upscaled||R.busy?"disabled":""}>${R.upscaled?"Upscaled to 1080p":`Upscale to 1080p · ${S.prices.upscale} credits`}</button></div></div>
+ ${cl.map(c=>checksCard(c.n)).join("")}</div></div>`;
 };
-V.fixes=()=>{
- const cl=plan();
- return `<h2>Fixes</h2><p class="lead">A fix re-renders one clip as a new version. The old take is kept, and the film always uses the newest version.</p>
-<div class="grid2" style="margin-top:14px"><div class="card">
- <label class="f"><span>Clip</span><select id="fx_clip">${cl.map(c=>`<option value="${c.n}">Clip ${c.n} · ${c.seconds} s</option>`).join("")}</select></label>
- <label class="f" style="margin-top:8px"><span>What's wrong</span><select id="fx_kind"><option value="acting">Acting or timing</option><option value="face">A face changes</option><option value="word">A word is said wrong</option><option value="voice">A voice sounds different</option></select></label>
- <label class="f" style="margin-top:8px"><span>Note</span><textarea id="fx_note">Jon should look more guilty</textarea></label>
- <div class="row"><button class="btn go" data-act="fix" ${R.busy?"disabled":""}>Re-render this clip</button></div>
- ${R.busy&&/^clip/.test(R.busy)?busyNote("Re-rendering…"):""}${blockedNote()}
-</div><div class="card"><h3>What each fix does</h3><div class="scroll"><table style="margin-top:6px"><tbody>
-<tr><td>Acting or timing</td><td>The note goes into that clip's prompt; only that clip re-renders.</td></tr>
-<tr><td>A face changes</td><td>The clip again. If it happens twice, remake that person's sheet first (Cast stage).</td></tr>
-<tr><td>A word is wrong</td><td>One re-roll. If it's wrong twice, rewrite the line.</td></tr>
-<tr><td>A voice sounds different</td><td>Check the sample is in the same @Audio slot in every clip, then re-roll.</td></tr></tbody></table></div>
-<h3 style="margin-top:14px">Versions</h3><div class="scroll"><table><thead><tr><th>Clip</th><th>Takes</th><th>In the film</th></tr></thead><tbody>${cl.map(c=>{const t=R.clips[c.n]?.takes||[];return `<tr><td>Clip ${c.n}</td><td>${t.map(x=>"v"+x.v).join(", ")||"none"}</td><td>${t.length?"v"+t.at(-1).v:"none"}</td></tr>`}).join("")}</tbody></table></div></div></div>`;
-};
+A.film=()=>R.filmReady?{msg:`<b>${film().total.toFixed(1)} s · ${R.upscaled?"1080p":"720p"}</b> · ${Math.round(R.spent)} credits spent`,btns:`<button class="btn pri" data-act="download">Download the film</button>`}:{msg:"Kie is working…",btns:`<button class="btn pri" disabled>Rendering…</button>`};
 
 /* ---------- film monitor ---------- */
 function drawFrame(){
@@ -538,7 +575,7 @@ function drawFrame(){
  o+=`<rect width="90" height="160" fill="#ece5d6"/><rect x="0" y="118" width="90" height="42" fill="#c9a77d"/>`;
  const blur=sh.size==="close"?' opacity=".55"':"";
  o+=`<g${blur}><rect x="4" y="22" width="26" height="52" fill="#cfe3f2" stroke="#fff" stroke-width="2"/><path d="M30 40L30 74L90 100L90 76Z" fill="url(#sun)"/><rect x="30" y="86" width="44" height="5" fill="#c69c6d"/><rect x="30" y="91" width="44" height="27" fill="#e8e2d6"/><rect x="74" y="52" width="14" height="66" fill="#b9bcbf"/></g>`;
- const person=(c,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="44" rx="15" ry="22" fill="${esc(c.color)}"/><circle cx="0" cy="10" r="11" fill="#7a4e34"/><path d="M-11 7a11 11 0 0 1 22 0a11 5 0 0 0-22 0z" fill="#1e1e1e"/></g>`;
+ const person=(c,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-17 62q0-30 17-32q17 2 17 32z" fill="${esc(c.color)}"/><rect x="-3" y="18" width="6" height="8" fill="${skin(c)}"/><ellipse cx="0" cy="10" rx="9.5" ry="11" fill="${skin(c)}"/><path d="M-10 9q0-12 10-12t10 12q-3-7-10-7.5t-10 7.5z" fill="${hair(c)}"/><circle cx="-3.4" cy="11" r="1" fill="#1f2937"/><circle cx="3.4" cy="11" r="1" fill="#1f2937"/><path d="M-2.4 16q2.4 1.4 4.8 0" stroke="#7c2d12" stroke-width=".7" fill="none" stroke-linecap="round"/>${/beard/i.test(c.look)?`<path d="M-9.5 12q1 10 9.5 10.5q8.5-.5 9.5-10.5q-3 6-9.5 6.5q-6.5-.5-9.5-6.5z" fill="${hair(c)}" opacity=".85"/>`:""}</g>`;
  const ppl=[...new Set(p.rows.map(r=>r.who))];
  if(sh.size==="medium_wide"){o+=person(who(ppl[0]),26,84,.9);if(ppl[1])o+=person(who(ppl[1]),64,74,.62)}
  else if(sh.size==="insert"){o+=`<rect x="30" y="58" width="30" height="64" rx="8" fill="#8a4b14"/><rect x="30" y="76" width="30" height="22" fill="#151515"/><text x="45" y="89" text-anchor="middle" font-size="5" fill="#fff" font-family="Georgia,serif">${esc(S.brand.name.toUpperCase().slice(0,12))}</text><rect x="36" y="50" width="18" height="8" rx="2" fill="#1d1d1d"/>`}
@@ -552,81 +589,85 @@ function drawFrame(){
  function tc(){const e=$("#tc");if(e)e.textContent=`${R.player.t.toFixed(1)} / ${f.total.toFixed(1)} s`;const sc=$("#scrub");if(sc&&document.activeElement!==sc)sc.value=R.player.t}
 }
 let last=0;
-function tick(ts){if(R.player.playing){const dt=last?(ts-last)/1000:0;R.player.t+=dt;const tot=film().total;if(R.player.t>=tot){R.player.t=tot;R.player.playing=false;const b=$("#playbtn");if(b)b.textContent="Play"}drawFrame()}last=ts;requestAnimationFrame(tick)}
+function tick(ts){if(R.player.playing){const dt=last?(ts-last)/1000:0;R.player.t+=dt;const tot=film().total;if(R.player.t>=tot){R.player.t=tot;R.player.playing=false;const b=$("#playbtn");if(b)b.textContent="▶"}drawFrame()}last=ts;requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 
+
+
 /* ---------- paint ---------- */
-function stageDone(i){return i<R.stage||(i===2&&R.planOk)||(i===3&&R.castOk)||(i===5&&R.reached>5)}
-function paintRail(){
- $("#rail").innerHTML=STAGES.map(([k,t,stop],i)=>`<button data-act="goto" data-s="${i}" ${i>R.reached?"disabled":""} ${i===R.stage?'aria-current="step"':""}><span class="dot ${stageDone(i)&&i!==R.stage?"done":stop?"gate":""}">${stageDone(i)&&i!==R.stage?"✓":stop?"S"+stop:i+1}</span><span>${t}${stop?"<small>User stop "+stop+"</small>":""}</span></button>`).join("");
-}
+function stepDone(i){return i===0?R.reached>0:i===1?R.planOk:i===2?R.castOk:i===3?R.reached>=4:false}
+function paintSteps(){$("#steps").innerHTML=STAGES.map(([k,t,g],i)=>`<button data-act="goto" data-s="${i}" ${i>R.reached?"disabled":""} ${i===R.stage?'aria-current="step"':""} class="${stepDone(i)&&i!==R.stage?"done":""}"><span class="num">${stepDone(i)&&i!==R.stage?"✓":i+1}</span>${t}${g?`<span class="gate">Approval ${g}</span>`:""}</button>`).join("");$("#steps [aria-current]")?.scrollIntoView({block:"nearest",inline:"center"})}
 function paintConsole(){
- $("#spent").textContent=Math.round(R.spent);$("#quoteTop").textContent=Math.round(quote().total);
- $("#jobs").innerHTML=R.jobs.length?R.jobs.map(j=>`<details class="job" ${R.open===j.id?"open":""} data-id="${j.id}"><summary><span><b>${esc(j.label)}</b><br><span class="m">${esc(j.model||"Persona OS server")} · ${esc(j.id)}${j.price&&j.state==="success"?" · "+j.price+" cr":""}</span></span><span class="st ${j.state}">${j.state==="local"?"server":j.state}</span></summary>
-<div class="code"><pre>${esc("// request\n"+JSON.stringify(j.req,null,2)+(j.resp?"\n\n// "+(j.lane==="kie"?"recordInfo / createTask":"result")+"\n"+JSON.stringify(j.resp,null,2):""))}</pre></div></details>`).join(""):`<p style="font-size:13px;color:var(--mute);padding:6px">No jobs yet. They appear here once the plan is approved.</p>`;
+ $("#spent").textContent=Math.round(R.spent);$("#quoteTop").textContent=Math.round(quote().total);$("#jobcount").textContent=R.jobs.length;
+ $("#crumbname").textContent=`${S.brand.name||"Untitled"} · drama`;
+ $("#jobs").innerHTML=R.jobs.length?R.jobs.map(j=>`<details class="job" ${R.open===j.id?"open":""} data-id="${j.id}"><summary><span><b>${esc(j.label)}</b><br><span class="m">${esc(j.model||"Persona OS server")} · ${esc(j.id)}${j.state==="success"?" · "+j.price+" credits":""}</span></span><span class="js ${j.state}">${j.state==="local"?"server":j.state}</span></summary><div class="pre"><pre>${esc("// request\n"+JSON.stringify(j.req,null,2)+(j.resp?"\n\n// "+(j.lane==="kie"?"response":"result")+"\n"+JSON.stringify(j.resp,null,2):""))}</pre></div></details>`).join(""):`<p class="empty">No jobs yet. They start when the plan is approved.</p>`;
  $("#log").textContent=R.logs.join("\n");
 }
+function paintPrices(){$("#prices").innerHTML=`<p style="font-size:13px;color:var(--mute);margin-bottom:12px">Sample values. Copy the real ones from each model's page on Kie.</p><div class="stack">${[["t2i","Text-to-image, per picture"],["i2i","Image-to-image, per picture"],["tts","Voice sample"],["video","Seedance 2.5 720p, per second"],["stt","Speech-to-text, per clip"],["music","Music bed"],["upscale","Video upscale"]].map(([k,l])=>`<label class="lbl">${l}<input type="number" min="0" step="0.5" id="p_${k}" data-p="${k}" value="${S.prices[k]}"></label>`).join("")}</div>`}
 function paintMain(){
- const a=document.activeElement;if(a&&$("#main").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="radio")return;
- $("#main").innerHTML=V[STAGES[R.stage][0]]();drawFrame();
+ const a=document.activeElement;if(a&&$("#main").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!/checkbox|radio|range/.test(a.type))return;
+ const k=STAGES[R.stage][0];$("#main").innerHTML=V[k]();const ac=A[k]();$("#actionsIn").innerHTML=`<div class="msg">${ac.msg}</div>${ac.btns}`;drawFrame();
 }
-function paint(){paintRail();paintConsole();paintMain()}
-function go(i){R.stage=i;R.reached=Math.max(R.reached,i);paint();$("#main").scrollIntoView?.({block:"start"})}
+function paint(){paintSteps();paintConsole();paintMain()}
+function go(i){R.stage=i;R.reached=Math.max(R.reached,i);R.hl=i===0?R.hl:null;paint();window.scrollTo({top:0,behavior:"smooth"})}
+
+/* ---------- auto ---------- */
+async function autoRun(){
+ log("Full auto: approvals are shown but not waited on; the pilot check still applies");
+ R.planOk=true;go(2);await makeCast();if(R.blocked)return;R.castOk=true;go(3);await renderClip(1);if(R.blocked)return;
+ const t=R.clips[1].takes.at(-1);if(t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(f=>f.bad)){log("Pilot passed: continuing");go(4);await renderRest()}else{log("Pilot failed a check: full auto stops for you");paint()}
+}
 
 /* ---------- events ---------- */
 function setPath(obj,path,val){const k=path.split(".");let o=obj;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
 document.addEventListener("input",e=>{
- const el=e.target,d=el.dataset;let v=el.type==="checkbox"?el.checked:el.type==="number"?+el.value:el.value;
- if(d.b)setPath(S,d.b,v);
- else if(d.p)S.prices[d.p]=+el.value||0;
+ const el=e.target,d=el.dataset;if(el.id==="scrub"){R.player.t=+el.value;drawFrame();return}
+ const v=el.type==="checkbox"?el.checked:el.type==="number"?+el.value:el.value;
+ if(d.b)setPath(S,d.b,v);else if(d.p)S.prices[d.p]=+el.value||0;
  else if(d.c){const [i,k]=d.c.split(".");S.cast[+i][k]=v}
- else if(d.r){const [i,k]=d.r.split(".");S.rows[+i][k]=k==="scene"?+v:v;const w=$("#w"+i);if(w&&k==="text")w.textContent=speechWindow(v)+" s"}
- else if(d.s){const [i,k]=d.s.split(".");S.scenes[+i][k]=v}
- else return;
+ else if(d.r){const [i,k]=d.r.split(".");S.rows[+i][k]=v;const w=$("#w"+i);if(w&&k==="text")w.textContent=speechWindow(v)+" s"}
+ else if(d.s){const [i,k]=d.s.split(".");S.scenes[+i][k]=v}else return;
  save();paintConsole();
- if(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color")paintMain();
- if(R.stage===6)drawFrame();
+ if(el.type==="checkbox"||el.tagName==="SELECT"){paintMain()}else{const k=STAGES[R.stage][0];const ac=A[k]();$("#actionsIn").innerHTML=`<div class="msg">${ac.msg}</div>${ac.btns}`}
+ if(R.stage===4)drawFrame();
 });
-document.addEventListener("change",e=>{
- const el=e.target;
- if(el.type==="radio"){S.setup[el.name]=el.value;save();paint();return}
- if(el.id==="scrub"){R.player.t=+el.value;drawFrame();return}
- if(el.dataset.r&&el.dataset.r.endsWith(".kind")){paintMain()}
-});
-document.addEventListener("input",e=>{if(e.target.id==="scrub"){R.player.t=+e.target.value;drawFrame()}});
+document.addEventListener("change",e=>{const el=e.target;if(el.type==="radio"){S.setup[el.name]=el.value;save();paint()}else if(el.dataset.r||el.dataset.c){paintMain()}});
 document.addEventListener("toggle",e=>{const d=e.target.closest?.("details.job");if(d)R.open=d.open?d.dataset.id:(R.open===d.dataset.id?null:R.open)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#drawer").classList.contains("open"))toggleDrawer(false)});
+function toggleDrawer(on){const d=$("#drawer"),o=on??!d.classList.contains("open");d.classList.toggle("open",o);$("#scrim").classList.toggle("open",o);if(o)d.querySelector(".x").focus()}
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="drawer"){toggleDrawer();return}
+ if(a==="dtab"){document.querySelectorAll(".dtabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.t);return}
  if(a==="goto"){go(+b.dataset.s);return}
  if(a==="next"){go(R.stage+1);return}
- if(a==="copy"){const t=document.getElementById(b.dataset.src)?.textContent||"";try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1500);return}
- if(a==="resetInputs"){Object.assign(S,clone(SAMPLE));save();paint();return}
- if(a==="resetRun"){Object.assign(R,{stage:0,reached:0,jobs:[],logs:[],spent:0,assets:{},voices:{},clips:{},notes:[],strikes:{},tab:1,busy:"",blocked:null,player:{t:0,playing:false},castOk:false,planOk:false,filmReady:false,upscaled:false,hl:null});paint();return}
- if(a==="addCast"){const n=S.cast.length;S.cast.push({id:"p"+Date.now().toString(36),name:"New person",age:30,role:"witness",voice:"a woman's voice of about 30, clear, American",look:"long straight dark hair; grey sweater, jeans",color:"#5a6b3a"});save();paintMain();return}
- if(a==="addRow"){const l=S.rows.at(-1)||{scene:1,who:S.cast[0].id};S.rows.push({scene:l.scene,kind:"line",who:l.who,text:"",how:"plain"});save();paintMain();return}
+ if(a==="copy"){const t=document.getElementById(b.dataset.src)?.textContent||"";try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Select to copy"}setTimeout(()=>b.textContent="Copy",1500);return}
+ if(a==="resetInputs"){Object.assign(S,clone(SAMPLE));save();paintPrices();paint();return}
+ if(a==="addCast"){S.cast.push({id:"p"+Date.now().toString(36),name:"New character",age:30,role:"witness",voice:"a woman's voice of about 30, clear, American",look:"long straight dark hair; grey sweater, jeans",color:["#0f766e","#b45309","#be185d","#4d7c0f"][S.cast.length%4]});save();paintMain();return}
+ if(a==="addRow"){const sc=+b.dataset.s,k=b.dataset.k,l=[...S.rows].reverse().find(r=>+r.scene===sc);S.rows.push(k==="line"?{scene:sc,kind:"line",who:l?.who||S.cast[0].id,text:"",how:""}:{scene:sc,kind:"action",who:l?.who||S.cast[0].id,text:"",secs:2});S.rows.sort((x,y)=>x.scene-y.scene);save();paintMain();return}
  if(a==="delRow"){S.rows.splice(+b.dataset.i,1);save();paint();return}
- if(a==="addScene"){const n=S.scenes.length+1;S.scenes.push({n,opening:"",wants:""});S.rows.push({scene:n,kind:"line",who:S.cast[0].id,text:"",how:"plain"});save();paintMain();return}
- if(a==="approvePlan"){R.planOk=true;go(3);if(S.setup.mode==="auto"){R.planOk=false;autoRun();return}await makeCast();return}
+ if(a==="addScene"){const n=S.scenes.length+1;S.scenes.push({n,opening:"",wants:""});S.rows.push({scene:n,kind:"line",who:S.cast[0].id,text:"",how:""});save();paintMain();return}
+ if(a==="approvePlan"){if(S.setup.mode==="auto"){autoRun();return}R.planOk=true;go(2);await makeCast();return}
  if(a==="retry"){const f=R.blocked?.retry;R.blocked=null;if(f)f();return}
  if(a==="remake"){await makeCast(b.dataset.id);return}
- if(a==="voice"){R.busy="cast";paint();try{await voiceJob(b.dataset.id)}catch(j){blocked(j,()=>voiceJob(b.dataset.id))}R.busy="";paint();return}
- if(a==="play"){const id=b.dataset.id,vo=R.voices[id];try{const u=new SpeechSynthesisUtterance(vo.text);u.pitch=gender(who(id))==="f"?1.05:0.8;u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="Audio unavailable"}return}
- if(a==="approveCast"){R.castOk=true;go(4);return}
- if(a==="tab"){R.tab=+b.dataset.n;paintMain();return}
- if(a==="pilot"){go(5);await renderClip(1);paint();return}
- if(a==="refix"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);await renderClip(1,n?"note: "+n:"re-roll");paint();return}
- if(a==="rest"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);go(6);await renderRest();return}
- if(a==="play2"){const f=film();if(R.player.t>=f.total-0.05)R.player.t=0;R.player.playing=!R.player.playing;b.textContent=R.player.playing?"Pause":"Play";last=0;return}
+ if(a==="voice"){R.busy="cast";R.phaseStart=R.jobs.length;paint();try{await voiceJob(b.dataset.id)}catch(j){blocked(j,()=>voiceJob(b.dataset.id))}R.busy="";paint();return}
+ if(a==="play"){const id=b.dataset.id,vo=R.voices[id];try{const u=new SpeechSynthesisUtterance(vo.text);u.pitch=gender(who(id))==="f"?1.05:0.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="–"}return}
+ if(a==="approveCast"){R.castOk=true;go(3);return}
+ if(a==="pilot"){await renderClip(1);paint();return}
+ if(a==="refix"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);await renderClip(1,n?"note: "+n:"re-render");paint();return}
+ if(a==="rest"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);go(4);await renderRest();return}
+ if(a==="play2"){const f=film();if(R.player.t>=f.total-0.05)R.player.t=0;R.player.playing=!R.player.playing;b.textContent=R.player.playing?"❚❚":"▶";last=0;return}
  if(a==="upscale"){await upscale();return}
- if(a==="editWord"){const w=b.dataset.w;R.hl=S.rows.findIndex(r=>r.text.includes(w));go(1);return}
- if(a==="fix"){const n=+$("#fx_clip").value,k=$("#fx_kind").value,note=$("#fx_note").value.trim();
-  if(k==="face"&&(R.clips[n]?.faceFix||0)>=1){log(`Clip ${n}: second face fix. Remake the sheet first (Cast stage), then re-render.`)}
-  if(k==="face"){R.clips[n]=R.clips[n]||{takes:[]};R.clips[n].faceFix=(R.clips[n].faceFix||0)+1}
-  if(note&&k==="acting")R.notes.push(`clip ${n}: ${note}`);
-  await renderClip(n,k+(note?": "+note:""));go(6);return}
+ if(a==="download"){log("Download: in the product this saves film.mp4 (720p) from our storage");b.textContent="Simulated: nothing to download";setTimeout(paintMain,1800);return}
+ if(a==="editWord"){const w=b.dataset.w;R.hl=S.rows.findIndex(r=>r.text.includes(w));R.stage=0;paint();return}
+ if(a==="fixOpen"){R.fixing=+b.dataset.n||null;paintMain();return}
+ if(a==="fix"){const n=+b.dataset.n,k=$("#fx_kind").value,note=$("#fx_note").value.trim();
+  if(note&&k==="acting")R.notes.push(`clip ${n}: ${note}`);R.fixing=null;
+  await renderClip(n,k+(note?": "+note:""));R.filmReady=true;paint();return}
 });
-paint();
-log("Test bench ready. Sample: Brightside, \"The Receipt\". Edit anything, then click through.");
+paintPrices();paint();
+log("Ready. Sample: Brightside, “The Receipt”.");
+
 }
 </script>
 </body>
