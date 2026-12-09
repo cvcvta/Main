@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drama Studio Simulator</title>
+<meta name="claude:search" content="An interactive test bench for a drama video ad workflow running on Kie: edit the brand, cast and script, then click through plan, cast and voices, clip prompts, a pilot clip, the joined film and fixes. A console shows every simulated Kie job with its request, response, state and credits, and switches inject failures to test each branch. Looks like a video production app with a job queue beside it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working production tool: calm, exact, every state visible
+   IDEA an editing suite: a stage rail on the left, the user's screen in the middle, Kie's job queue on the right like a render farm monitor
+   PICTURE the screen of each stage, drawn as the real product; on Film, a 9:16 monitor plays the cut shot by shot
+   COLOUR white ground, near-black ink, record red for user stops, slate for Claude, ochre for Kie, grey for our server
+   TYPE Archivo for titles, Inter for UI, Courier Prime for prompts and JSON
+   LAYOUT laptop: rail | screen | console; 720px: rail as a scroll row, console below; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141414,#ececea);--mute:light-dark(#5b5d61,#a4a6aa);--rule:light-dark(#deddd8,#2d2f32);--panel:light-dark(#f5f4f1,#1b1d20);--user:light-dark(#d1231b,#ff6157);--claude:light-dark(#2f5d7c,#86b8db);--kie:light-dark(#9a6200,#e3a83f);--srv:light-dark(#62666c,#a0a5ab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:20px;font-weight:800}
+h2{font-size:clamp(24px,2.4vw,30px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:600;letter-spacing:0}
+p{margin:.4em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:64px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--claude);outline-offset:1px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:600;max-width:100%;text-align:center}
+.btn:hover{background:var(--panel)}
+.btn.go{background:var(--user);border-color:var(--user);color:#fff}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px max(2vw,16px);border-bottom:1px solid var(--rule)}
+.top .sp{flex:1}
+.meter{font-size:13px;color:var(--mute)}
+.meter b{font:800 18px Archivo,sans-serif;color:var(--ink);margin-right:4px}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr) 400px;min-height:calc(100% - 66px)}
+.rail{border-right:1px solid var(--rule);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.rail button{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:6px 10px;border-radius:8px;border:0;background:none;cursor:pointer}
+.rail button:hover:not(:disabled){background:var(--panel)}
+.rail button[aria-current=step]{background:var(--panel);font-weight:600}
+.rail button:disabled{opacity:.4;cursor:default}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:12px;font-weight:700}
+.dot.gate{border-color:var(--user);color:var(--user)}
+.dot.done{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rail small{display:block;font-size:12px;color:var(--user);font-weight:500}
+main{padding:22px clamp(16px,2.4vw,32px) 48px}
+.lead{color:var(--mute);max-width:70ch}
+.card{border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f>span{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;font-size:14px}
+.chips input{width:auto;margin:0}
+.chips label:has(input:checked){border-color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.stop{border-left:3px solid var(--user);background:var(--panel);padding:14px 16px;border-radius:0 8px 8px 0;margin-top:18px}
+.stop b{color:var(--user)}
+.warn{border-left:3px solid var(--kie);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14px}
+.err{color:var(--user);font-size:13px;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.script td input,.script td select{padding:6px 8px}
+.code{position:relative;background:var(--panel);border:1px solid var(--rule);border-radius:8px;margin-top:8px}
+.code pre{margin:0;padding:12px 14px;overflow:auto;max-height:380px;font:13.5px/1.5 "Courier Prime",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.code .btn{position:absolute;top:6px;right:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
+.tabs button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.asset{border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.asset svg{display:block;width:100%;height:auto;background:var(--panel)}
+.asset div{padding:8px 10px;font-size:13px}
+.asset b{display:block;font-size:14px}
+.strip{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
+.strip div{flex:none;width:30px;height:48px;border-radius:3px;display:grid;place-items:end center;font-size:10px;color:#fff;padding-bottom:2px}
+.strip .bad{outline:3px solid var(--user);outline-offset:-3px}
+.tl{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--rule)}
+.tl div{display:flex;align-items:center;justify-content:center;font:600 11px Inter,sans-serif;color:#fff;border-right:1px solid var(--bg);overflow:hidden;white-space:nowrap}
+.sp1{background:var(--claude)}
+.si1{background:var(--kie)}
+.player{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.mon{position:relative;aspect-ratio:9/16;background:#111;border-radius:12px;overflow:hidden}
+.mon svg{position:absolute;inset:0;width:100%;height:100%}
+.sub{position:absolute;left:8%;right:8%;bottom:9%;text-align:center;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 3px #000}
+.scrub{width:100%;margin:10px 0 0;padding:0;accent-color:var(--user)}
+.console{border-left:1px solid var(--rule);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.console h3{padding:14px 14px 0}
+.jobs{flex:1;overflow:auto;padding:8px 10px;max-height:calc(100vh - 330px);min-height:220px}
+.job{border:1px solid var(--rule);background:var(--bg);border-radius:8px;margin-bottom:6px}
+.job summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 10px;cursor:pointer;list-style:none;font-size:13px}
+.job summary::-webkit-details-marker{display:none}
+.job .m{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;align-self:start}
+.st.queuing,.st.generating{background:color-mix(in srgb,var(--kie) 20%,transparent);color:var(--kie)}
+.st.success{background:var(--ink);color:var(--bg)}
+.st.rejected,.st.fail{background:var(--user);color:#fff}
+.st.local{background:color-mix(in srgb,var(--srv) 25%,transparent);color:var(--srv)}
+.job .code{margin:0 10px 10px}
+.faults{border-top:1px solid var(--rule);padding:12px 14px;font-size:13px}
+.faults label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.faults input{width:auto;margin-top:3px}
+.log{font:12.5px/1.45 "Courier Prime",monospace;padding:8px 14px;max-height:160px;overflow:auto;border-top:1px solid var(--rule);white-space:pre-wrap}
+.pulse{animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule)}.rail button{flex:none}.console{border-left:0;border-top:1px solid var(--rule)}.jobs{max-height:420px}}
+@media(max-width:640px){.grid2,.player{grid-template-columns:minmax(0,1fr)}.mon{max-width:280px}table{font-size:13px}.script thead{display:none}.script tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}.script td{border:0;padding:0}.script td.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Drama ad studio · Kie test bench</h1>
+  <span class="tag" id="runid">Simulated run: no real Kie calls</span>
+  <span class="sp"></span>
+  <span class="meter"><b id="spent">0</b>credits spent</span>
+  <span class="meter"><b id="quoteTop">0</b>credits quoted for the whole ad</span>
+  <button class="btn sm" data-act="resetRun">Start the run over</button>
+</div>
+<div class="app">
+  <nav class="rail" id="rail" aria-label="Stages"></nav>
+  <main id="main"></main>
+  <aside class="console" aria-label="Kie console">
+    <h3>Kie jobs</h3>
+    <p class="m" style="padding:0 14px;font-size:12px;color:var(--mute)">Newest first. Open a job to see the exact request and the recordInfo response.</p>
+    <div class="jobs" id="jobs"></div>
+    <div class="faults">
+      <b>Inject a failure</b> (applies to the next matching job)
+      <label><input type="checkbox" id="f_filter"> Kie rejects the next job (content filter, code 400)</label>
+      <label><input type="checkbox" id="f_mishear"> The next clip's word check mishears a word</label>
+      <label><input type="checkbox" id="f_drift"> The next clip has a face that drifts from the sheet</label>
+      <label><input type="checkbox" id="f_crash"> Our server restarts during the next clip render</label>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </aside>
+</div>
+
+<script>
+{
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const STAGES=[["setup","Setup"],["script","Script and cast"],["plan","Plan",1],["cast","Cast and voices",2],["prompts","Clip prompts"],["pilot","Pilot clip",3],["film","Film"],["fixes","Fixes"]];
+const LOOKS={
+ "Cinematic":{style:"Realism cinematic, real skin with pores and small marks, natural eyes",lens:"Framed on the rule of thirds, with a light anamorphic lens character: softly oval out-of-focus highlights in the background, and a fine 35mm film grain.",pace:"quick and dry; every shot opens in motion, a beat only where a line lands"},
+ "Romantic comedy":{style:"Bright romantic-comedy realism, glowing skin, warm saturated colour",lens:"Clean 50mm look, gentle shallow focus, soft bloom on highlights.",pace:"light and bouncy; reactions land fast, a small pause before each comeback"},
+ "K-Drama":{style:"Polished K-drama realism, luminous skin, soft pastel grade",lens:"Long-lens close-ups with creamy background blur, slow push-ins on every turn.",pace:"measured; a held look after every important line"},
+ "Anime":{style:"2D anime film style, clean line art, cel shading, painted backgrounds",lens:"Anime camera language: dramatic angles, speed lines only on the turn.",pace:"snappy; expressions change on the cut"}
+};
+const PRESETS={f:["Rachel","Sarah","Laura","Charlotte","Alice","Matilda","Jessica","Lily"],m:["Roger","George","Callum","Liam","Will","Eric","Brian","Daniel"]};
+const SAMPLE={
+ setup:{look:"Cinematic",format:"9:16",mode:"step",edit:"tight",subs:false,endcard:true},
+ brand:{name:"Brightside",product:"cold brew concentrate, a 32 fl oz amber glass bottle with a black label",offer:"20% off your first order",link:"brightside.co",photo:true},
+ cast:[
+  {id:"maya",name:"Maya",age:32,role:"ally",voice:"a woman's voice of about 32, a low warm alto, dry, American",look:"short coily black hair; rust linen shirt, olive trousers, tan loafers",color:"#a4532f"},
+  {id:"jon",name:"Jon",age:33,role:"functional",voice:"a man's voice of about 33, a light tenor, quick, American",look:"wavy light-brown hair, short beard; navy tee, grey joggers, white sneakers",color:"#2f4a6a"}],
+ place:{name:"the kitchen",light:"the tall window on the left wall, low early-morning sun falling across the counter and onto the faces from the left, the far corner by the fridge in soft shade",layout:"The window on the left wall, the counter and sink along the far wall, the fridge far right, the doorway near right."},
+ scenes:[
+  {n:1,opening:"Maya leaning on the counter, her phone in both hands; Jon mid-stride through the doorway, car keys in his right hand, three steps from her.",wants:"Maya is out to make Jon own the coffee bill; Jon is out to slip past the blame until the receipt is named."},
+  {n:2,opening:"Maya at the counter, arms folded; Jon at the fridge, one hand on its door.",wants:"Jon is out to win her back with something better than a latte; Maya means to stay cross longer than she can manage."}],
+ rows:[
+  {scene:1,kind:"line",who:"maya",text:"Two hundred and ten dollars. On coffee. In one month.",how:"stunned and quiet"},
+  {scene:1,kind:"line",who:"jon",text:"That's... not all me.",how:"defensive"},
+  {scene:1,kind:"line",who:"maya",text:"Jon. There's a receipt from Tuesday. Two lattes. You were alone.",how:"deadpan and low"},
+  {scene:2,kind:"line",who:"jon",text:"Okay. New rule. I make yours. Every morning.",how:"sheepish"},
+  {scene:2,kind:"action",who:"jon",text:"pours Brightside over ice, adds milk and slides the glass to Maya",secs:4},
+  {scene:2,kind:"action",who:"maya",text:"sips through the straw, her eyes on Jon over the rim",secs:1.5},
+  {scene:2,kind:"line",who:"maya",text:"...Fine. You're forgiven. Partially.",how:"half laughing"}],
+ prices:{t2i:6,i2i:6,tts:2,video:20,stt:1,music:12,upscale:30}
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let saved=null;try{saved=JSON.parse(localStorage.getItem("dss_inputs")||"null")}catch(e){}
+const S=Object.assign(clone(SAMPLE),saved||{});
+const R={stage:0,reached:0,jobs:[],logs:[],spent:0,assets:{},voices:{},clips:{},notes:[],strikes:{},tab:1,busy:"",blocked:null,player:{t:0,playing:false},open:null,castOk:false,planOk:false};
+const save=()=>{try{localStorage.setItem("dss_inputs",JSON.stringify({setup:S.setup,brand:S.brand,cast:S.cast,place:S.place,scenes:S.scenes,rows:S.rows,prices:S.prices}))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>({setup:S.setup,brand:S.brand,cast:S.cast,place:S.place,scenes:S.scenes,rows:S.rows,prices:S.prices}));
+
+/* ---------- rules ---------- */
+const words=t=>(t.match(/[A-Za-z0-9']+/g)||[]).length;
+const speechWindow=t=>Math.round((words(t)/3+0.5)*10)/10;
+const who=id=>S.cast.find(c=>c.id===id)||{name:"?",id,color:"#777",voice:""};
+const gender=c=>/woman|girl|female/i.test(c.voice)?"f":"m";
+function speakersOrder(){const o=[];S.rows.forEach(r=>{if(r.kind==="line"&&!o.includes(r.who))o.push(r.who)});return o}
+function plan(){
+ const clips=[];
+ S.scenes.forEach(sc=>{
+  const rows=S.rows.filter(r=>+r.scene===sc.n);if(!rows.length)return;
+  let t=1.6;const timed=rows.map(r=>{const d=r.kind==="line"?speechWindow(r.text):Math.max(1,+r.secs||1.5);const o={...r,a:+t.toFixed(1),b:+(t+d).toFixed(1)};t=t+d+0.3;return o});
+  const last=timed[timed.length-1],lastLine=[...timed].reverse().find(r=>r.kind==="line");
+  const seconds=Math.ceil(Math.max(lastLine?lastLine.b+2:0,last.b+1));
+  const people=[...new Set(timed.map(r=>r.who))];
+  const order=speakersOrder();
+  const speakers=[...new Set(timed.filter(r=>r.kind==="line").map(r=>r.who))].sort((x,y)=>order.indexOf(x)-order.indexOf(y));
+  const bn=S.brand.name.trim().toLowerCase();
+  const product=!!bn&&timed.some(r=>r.text.toLowerCase().includes(bn));
+  const refs=[{k:"place",label:S.place.name}].concat(people.map(id=>({k:"sheet",id,label:who(id).name+"'s sheet"})),product?[{k:"product",label:S.brand.name+" product"}]:[]);
+  const errs=[];
+  if(seconds>30)errs.push(`${seconds} s is over Kie's 30 s limit: split this scene after a finished line.`);
+  if(speakers.length>2)errs.push(`${speakers.length} speakers: a clip takes at most 2 voice samples. Split the scene.`);
+  if(refs.length>5)errs.push(`${refs.length} reference pictures: the limit is 5.`);
+  clips.push({n:clips.length+1,scene:sc,rows:timed,seconds,people,speakers,product,refs,errs});
+ });
+ return clips;
+}
+function shots(c){
+ const out=[{a:0,b:1.5,size:"medium_wide",who:null,desc:`${c.people.map(p=>who(p).name).join(" and ")} in ${S.place.name}; ${c.scene.opening}`}];
+ c.rows.forEach((r,i)=>{const nx=c.rows[i+1];const a=i===0?1.5:+(r.a-0.1).toFixed(1);const b=nx?+(nx.a-0.1).toFixed(1):+(r.b+0.1).toFixed(1);
+  out.push(r.kind==="line"?{a,b,size:"close",who:r.who,row:r,desc:`close, cut at the collarbones, three-quarter view, slow push-in · ${who(r.who).name} looks just past the lens at ${who(other(c,r.who)).name}; voice begins at ${r.a.toFixed(1)}s`}
+   :{a,b,size:/pour|bottle|glass/i.test(r.text)?"insert":"medium",who:r.who,row:r,desc:`${/pour|bottle/i.test(r.text)?"close insert, high":"medium"} · ${who(r.who).name} ${r.text}`})});
+ const lb=out[out.length-1].b;
+ if(c.seconds-lb>0.4){const lastLine=[...c.rows].reverse().find(r=>r.kind==="line");const lis=lastLine?other(c,lastLine.who):c.people[0];out.push({a:lb,b:c.seconds,size:"close",who:lis,desc:`close, slow push-in · ${who(lis).name} reacts, silent`})}
+ else out[out.length-1].b=c.seconds;
+ return out;
+}
+function other(c,id){return c.people.find(p=>p!==id)||id}
+const fmt=n=>n.toFixed(1);
+function promptFor(c){
+ const L=LOOKS[S.setup.look]||LOOKS.Cinematic,sh=shots(c);
+ let img=1;const lines=["STRICT RULE: Absolutely no music, only diegetic sounds.",`${L.style}, people and set lit only by this place's named sources: ${S.place.light}.`,L.lens];
+ lines.push(`Use @Image${img++} only for ${S.place.name}: walls, windows and furniture 100% as in it; ignore anything else in it.`);
+ c.people.forEach(p=>lines.push(`Use @Image${img++} only for ${who(p).name}: face, hair, body and clothes 100% as in it; ignore its grey backdrop and panel layout.`));
+ if(c.product)lines.push(`Use @Image${img++} only for the ${S.brand.name} product: shape, cap, label and lettering 100% as in it; ignore its background.`);
+ c.speakers.forEach((p,i)=>lines.push(`Use @Audio${i+1} only for ${who(p).name}'s voice timbre and accent, never their words.`));
+ lines.push("Ignore the reference video entirely.");
+ lines.push(`Continuity: ${c.people.map(p=>who(p).name+" is clean and unchanged from the reference").join("; ")}.`);
+ lines.push(`In frame only: ${c.people.map(p=>who(p).name).join(" and ")}. ${S.place.layout} Eyelines never at the camera.`);
+ lines.push(`Opening: ${c.scene.opening}`);
+ c.speakers.forEach(p=>{const rs=c.rows.filter(r=>r.kind==="line"&&r.who===p);lines.push(`${who(p).name} speaks aloud ${rs.length} time${rs.length>1?"s":""} between ${fmt(rs[0].a)}s and ${fmt(rs[rs.length-1].b)}s and never again; silent before ${fmt(rs[0].a)}s and from ${fmt(rs[rs.length-1].b)}s to the end.`)});
+ if(c.scene.wants)lines.push(c.scene.wants);
+ lines.push(`Pace: ${L.pace}.`);
+ sh.forEach((s,i)=>lines.push(`S${i+1} ${fmt(s.a)}-${fmt(s.b)}s · ${i===0?"medium_wide, eye level, slow push-in · "+s.desc:s.desc}.`));
+ lines.push("All speech is in English. Only the words inside double quotation marks are ever spoken aloud; every voice direction and every other word of this text stays silent.");
+ const seen=new Set();const silent=[];
+ sh.forEach((s,i)=>{if(s.row&&s.row.kind==="line"){const r=s.row,first=!seen.has(r.who);seen.add(r.who);lines.push(`S${i+1} (${fmt(r.a)}-${fmt(r.b)}s) ${who(r.who).name} to ${who(other(c,r.who)).name}, ${first?who(r.who).voice+", ":""}${r.how||"natural"}: "${r.text}"`)}else silent.push("S"+(i+1))});
+ if(silent.length)lines.push(`No speech in ${silent.join(", ")}.`);
+ lines.push("Restrictions:","- No music of any kind: no score, no soundtrack, no melody, no sting, no swell.","- Only diegetic sound: the characters' voices and the natural sounds of this place.","- Each quoted line is spoken once, in the order written, by the named speaker only; while one person speaks the other's mouth stays closed. Accurate lip sync.","- In every close single the speaker is seen in three-quarter view, looking just off-frame beside the lens; never into the lens.","- Every hand prop is held or resting on a surface; it never floats or appears twice. A clear gap between any body and the counter.","- No subtitles, captions or on-screen text. No identity drift, no face or clothing changes.");
+ if(c.product)lines.push(`- The ${S.brand.name} product keeps its exact shape and label in every shot.`);
+ R.notes.forEach(n=>lines.push(`- Director's note: ${n}`));
+ return lines.join("\n");
+}
+const url=(k,v)=>`https://files.personaos.example/run-0142/${k}${v>1?"_v"+v:""}.${/voice/.test(k)?"mp3":k==="black_2s_916"?"mp4":"png"}`;
+const av=k=>(R.assets[k]&&R.assets[k].v)||1;
+function requestFor(c){
+ return {model:"bytedance/seedance-2-5",callBackUrl:"https://personaos.example/api/kie/callback",input:{prompt:promptFor(c),
+  reference_image_urls:c.refs.map(r=>r.k==="place"?url("location",av("location")):r.k==="sheet"?url(r.id+"_sheet",av(r.id+"_sheet")):url("product_photo",1)),
+  reference_audio_urls:c.speakers.map(p=>url(p+"_voice",av(p+"_voice"))),reference_video_urls:[url("black_2s_916")],
+  duration:c.seconds,resolution:"720p",aspect_ratio:S.setup.format,generate_audio:true}};
+}
+function quote(){
+ const P=S.prices,cl=plan(),cast=S.cast.length*2*P.t2i+P.t2i+S.cast.length*P.i2i+speakersOrder().length*P.tts+(S.brand.photo?0:P.t2i);
+ const film=cl.reduce((s,c)=>s+c.seconds*P.video+P.stt,0)+(S.setup.edit==="music"?P.music:0);
+ return {cast,film,pilot:cl[0]?cl[0].seconds*P.video+P.stt:0,rest:cl.slice(1).reduce((s,c)=>s+c.seconds*P.video+P.stt,0),total:cast+film};
+}
+
+/* ---------- simulated Kie ---------- */
+const hex=()=>Math.random().toString(16).slice(2,10)+Math.random().toString(16).slice(2,6);
+const log=m=>{const d=new Date();R.logs.unshift(`${d.toTimeString().slice(0,8)}  ${m}`);R.logs.length=Math.min(R.logs.length,80);paintConsole()};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function job(o){
+ const j={id:o.local?"local_"+hex().slice(0,6):"kie_"+hex(),label:o.label,model:o.model,state:o.local?"local":"queuing",req:o.req,price:o.local?0:o.price,lane:o.local?"server":"kie"};
+ R.jobs.unshift(j);
+ if(!o.local&&$("#f_filter").checked){$("#f_filter").checked=false;j.state="rejected";j.resp={code:400,msg:"Your prompt was flagged by the content policy. Edit the prompt and try again.",data:null};log(`createTask REJECTED · ${o.label} · not retried automatically`);paint();return Promise.reject(j)}
+ if(!o.local)log(`createTask ${o.model} → ${j.id} (saved before polling)`);
+ return (async()=>{
+  if(!o.local){await wait(350);j.state="generating";paintConsole()}
+  if(o.crash&&$("#f_crash").checked){$("#f_crash").checked=false;await wait(o.ms/2);log("Persona OS server restarted mid-render");await wait(600);log(`Resumed ${j.id} from the saved taskId: polling, not resubmitting (no double charge)`)}
+  await wait(o.ms);
+  const urls=o.urls||[];j.state=o.local?"local":"success";
+  j.resp=o.local?{ok:true,output:urls}:{code:200,msg:"success",data:{taskId:j.id,model:o.model,state:"success",resultJson:JSON.stringify({resultUrls:urls}),creditsConsumed:o.price,costTime:Math.round(o.ms/10)}};
+  if(!o.local){R.spent+=o.price;log(`recordInfo ${j.id} success · ${o.price} credits`)}
+  paint();return j;
+ })();
+}
+function blocked(j,retry){R.blocked={label:j.label,retry};R.busy="";paint()}
+
+/* ---------- stage actions ---------- */
+async function makeCast(only){
+ R.busy="cast";R.blocked=null;paint();
+ const P=S.prices,L=LOOKS[S.setup.look]||LOOKS.Cinematic;
+ try{
+  const first=[];
+  S.cast.forEach(c=>{if(only&&only!==c.id)return;
+   first.push(job({label:`${c.name}: face`,model:"gpt-image-2-text-to-image",price:P.t2i,ms:1400,urls:[url(c.id+"_face",1)],req:{model:"gpt-image-2-text-to-image",input:{prompt:`front-view shot, face close up of a ${c.age} years old person, ${c.look.split(";")[0]}, natural skin texture, ${c.role==="oppressor"?"a cold, guarded":"a natural, self-assured"} expression, seamless bright white studio backdrop, soft even light, true-to-life realism, gaze locked on the lens. ${L.style}.`,aspect_ratio:"3:4",resolution:"2K"}}}));
+   first.push(job({label:`${c.name}: outfit flat-lay`,model:"gpt-image-2-text-to-image",price:P.t2i,ms:1600,urls:[url(c.id+"_outfit",1)],req:{model:"gpt-image-2-text-to-image",input:{prompt:`A top-down flat-lay photograph of one complete outfit laid out as a single dressed figure on plain light stone-grey linen, vertical 3:4, like a wardrobe continuity photograph: ${c.look.split(";")[1]||c.look}. Soft even daylight from above, true-to-life colour and texture.`,aspect_ratio:"3:4",resolution:"2K"}}}));
+  });
+  if(!only){
+   first.push(job({label:`Location: ${S.place.name}, empty`,model:"gpt-image-2-text-to-image",price:P.t2i,ms:1800,urls:[url("location",1)],req:{model:"gpt-image-2-text-to-image",input:{prompt:`A candid iPhone photo of ${S.place.name}, empty, vertical 9:16, from standing eye height. ${S.place.layout} Light: ${S.place.light}. Natural light only, flat contrast, fine sensor grain. NOBODY in frame, no people, no text, no readable labels.`,aspect_ratio:"9:16",resolution:"2K"}}}));
+   if(!S.brand.photo)first.push(job({label:`${S.brand.name}: product still`,model:"gpt-image-2-text-to-image",price:P.t2i,ms:1500,urls:[url("product_photo",1)],req:{model:"gpt-image-2-text-to-image",input:{prompt:`a cinematic product photograph of ${S.brand.name} ${S.brand.product}, upright on a seamless neutral gray surface, label lettering reading exactly "${S.brand.name.toUpperCase()}", no people, no other objects`,aspect_ratio:"16:9",resolution:"2K"}}}));
+   else first.push(job({label:"Product photo: copied to our storage",local:true,ms:300,urls:[url("product_photo",1)],req:{action:"store the user's upload; it is used as is, never redrawn"}}));
+   speakersOrder().forEach(id=>first.push(voiceJob(id)));
+  }
+  await Promise.all(first);
+  await Promise.all(S.cast.filter(c=>!only||only===c.id).map(c=>{const v=(R.assets[c.id+"_sheet"]?.v||0)+1;return job({label:`${c.name}: 3-panel sheet${v>1?" (v"+v+")":""}`,model:"gpt-image-2-image-to-image",price:P.i2i,ms:1800,urls:[url(c.id+"_sheet",v)],req:{model:"gpt-image-2-image-to-image",input:{prompt:`the first attached reference image is the single source of truth for this person's face; the second is the single source of truth for the clothes, now worn. Create a horizontal three-panel character sheet on a plain light-grey studio backdrop with thin white separators: left, the front of the outfit from the neck down; centre, a full-length rear view; right, one large head-and-shoulders portrait. ${c.age}-year-old, ${c.look}. Exactly one visible face, in the right panel only.`,aspect_ratio:"16:9",resolution:"2K",input_urls:[url(c.id+"_face",1),url(c.id+"_outfit",1)]}}}).then(()=>{R.assets[c.id+"_sheet"]={v}})}));
+  if(!only){R.assets.location={v:1};R.assets.product={v:1}}
+  R.busy="";R.castOk=false;log("Cast ready: waiting at stop 2");paint();
+ }catch(j){blocked(j,()=>makeCast(only))}
+}
+function voiceJob(id){
+ const c=who(id),list=PRESETS[gender(c)],cur=R.voices[id],i=cur?(list.indexOf(cur.preset)+1)%list.length:(S.cast.indexOf(c)*3)%list.length,v=(cur?.v||0)+1;
+ const samp=sampleText(id);
+ return job({label:`${c.name}: voice sample${v>1?" (v"+v+")":""} · ${list[i]}`,model:"elevenlabs/text-to-speech-multilingual-v2",price:S.prices.tts,ms:1100,urls:[url(id+"_voice",v)],req:{model:"elevenlabs/text-to-speech-multilingual-v2",input:{text:samp,voice:list[i],stability:0.4,similarity_boost:0.75,style:0.4,speed:1.0,timestamps:true,language_code:"en"}}}).then(j=>{R.voices[id]={preset:list[i],v,text:samp};R.assets[id+"_voice"]={v};return j});
+}
+function sampleText(id){
+ const ls=S.rows.filter(r=>r.kind==="line"&&r.who===id).map(r=>r.text);let t=ls.join(" ");
+ if(S.brand.name&&!t.includes(S.brand.name))t+=` ${S.brand.name}.`;
+ const w=t.split(/\s+/);return w.slice(0,26).join(" ");
+}
+async function renderClip(n,reason){
+ const c=plan()[n-1];if(!c)return;
+ const st=R.clips[n]||(R.clips[n]={takes:[]});const v=st.takes.length+1;
+ R.busy="clip"+n;R.blocked=null;paint();
+ try{
+  const req=requestFor(c);
+  await job({label:`Clip ${n}${v>1?" v"+v:""} · ${c.seconds} s${reason?" · "+reason:""}`,model:"bytedance/seedance-2-5",price:c.seconds*S.prices.video,ms:3200+c.seconds*60,crash:true,urls:[url(`clip${n}`,v).replace(".png",".mp4")],req});
+  await job({label:`Clip ${n}${v>1?" v"+v:""}: word check`,model:"elevenlabs/speech-to-text",price:S.prices.stt,ms:800,urls:[],req:{model:"elevenlabs/speech-to-text",input:{audio_url:url(`clip${n}`,v).replace(".png",".mp4"),language_code:"en",diarize:true,tag_audio_events:false}}});
+  await job({label:`Clip ${n}${v>1?" v"+v:""}: 1 frame a second, tiled`,local:true,ms:400,urls:[],req:{cmd:`ffmpeg -i clip${n}_v${v}.mp4 -vf fps=1,scale=180:-1,tile=${c.seconds}x1 strip.png`}});
+  st.takes.push({v,qc:qc(c),seconds:c.seconds,shots:shots(c),rows:c.rows});
+  R.busy="";paint();
+ }catch(j){blocked(j,()=>renderClip(n,reason))}
+}
+function garble(w){const m={Brightside:"Bright sight",receipt:"re-seat",lattes:"ladders",forgiven:"for given"};return m[w]||w.slice(0,Math.ceil(w.length/2))+" "+w.slice(Math.ceil(w.length/2))}
+function qc(c){
+ const lines=c.rows.filter(r=>r.kind==="line").map(r=>({who:r.who,expected:r.text,heard:r.text,ok:true}));
+ let word=null;
+ if($("#f_mishear").checked&&lines.length){$("#f_mishear").checked=false;
+  const bn=S.brand.name;let li=lines.findIndex(l=>bn&&l.expected.includes(bn));
+  if(li<0){li=0;word=(lines[0].expected.match(/[A-Za-z]+/g)||["word"]).sort((a,b)=>b.length-a.length)[0]}else word=bn;
+  lines[li].heard=lines[li].expected.replace(word,garble(word));lines[li].ok=false;lines[li].word=word;R.strikes[word]=(R.strikes[word]||0)+1;
+  log(`Word check: "${word}" heard as "${garble(word)}" in clip ${c.n} (strike ${R.strikes[word]})`)}
+ const sh=shots(c),frames=[];
+ for(let t=0;t<c.seconds;t++){const s=sh.find(x=>t>=x.a&&t<x.b)||sh[sh.length-1];frames.push({t,who:s.who,size:s.size,bad:false})}
+ if($("#f_drift").checked){$("#f_drift").checked=false;const f=frames.find(f=>f.size==="close"&&f.t>3)||frames[frames.length-1];f.bad=true;log(`Frame check: ${who(f.who).name}'s face differs from the sheet at ${f.t}s in clip ${c.n}`)}
+ return {lines,frames,word};
+}
+async function renderRest(){
+ const cl=plan();R.busy="rest";paint();
+ try{
+  const todo=cl.filter(c=>c.n>1&&!(R.clips[c.n]?.takes.length));
+  await Promise.all(todo.map(c=>renderClip(c.n)));
+  if(R.blocked)return;
+  await joinFilm();
+ }catch(e){}
+}
+async function joinFilm(){
+ R.busy="join";paint();
+ await job({label:"Join: 720×1280, 24 fps, AAC 48k, loudnorm -14",local:true,ms:900,urls:["film.mp4"],req:{cmd:"ffmpeg -f concat -i clips.txt -vf scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24 -af loudnorm=I=-14:TP=-1.5 -c:a aac -ar 48000 film.mp4"}});
+ if(S.setup.edit==="music"&&!R.assets.music){try{await job({label:"Music bed (Suno, instrumental)",model:"suno V5",price:S.prices.music,ms:1500,urls:[url("music",1).replace(".png",".mp3")],req:{endpoint:"POST /api/v1/generate",body:{customMode:true,instrumental:true,model:"V5",title:"The Receipt bed",style:"light warm acoustic, sparse, 90 bpm",callBackUrl:"https://personaos.example/api/kie/callback"}}});R.assets.music={v:1}}catch(j){}}
+ R.filmReady=true;R.busy="";go(6);log("Film joined");
+}
+async function upscale(){R.busy="up";paint();try{await job({label:"Upscale the film to 1080p",model:"topaz/video-upscale [verify]",price:S.prices.upscale,ms:2500,urls:["film_1080.mp4"],req:{model:"topaz/video-upscale [verify on Kie]",input:{video_url:"https://files.personaos.example/run-0142/film.mp4",upscale_factor:"1.5"}}});R.upscaled=true}catch(j){blocked(j,upscale);return}R.busy="";paint()}
+
+/* ---------- auto mode ---------- */
+async function autoRun(){
+ if(S.setup.mode!=="auto")return;
+ log("Full auto: stops are shown but not waited on (the pilot check still applies)");
+ R.planOk=true;go(3);await makeCast();if(R.blocked)return;R.castOk=true;go(4);await wait(500);go(5);await renderClip(1);if(R.blocked)return;
+ const t=R.clips[1].takes.at(-1);if(t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(f=>f.bad)){log("Pilot passed its checks: continuing");await renderRest()}else{log("Pilot failed a check: full auto stops here for you");paint()}
+}
+
+/* ---------- views ---------- */
+const chip=(name,val,opts)=>`<div class="chips" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${esc(v)}" ${String(val)===String(v)?"checked":""}> ${esc(l)}</label>`).join("")}</div>`;
+const codeBox=(txt,id)=>`<div class="code"><button class="btn sm" data-act="copy" data-src="${id}">Copy</button><pre id="${id}">${esc(txt)}</pre></div>`;
+const busyNote=t=>`<p class="pulse" style="font-weight:600;color:var(--kie)">${esc(t)}</p>`;
+function blockedNote(){return R.blocked?`<div class="stop"><b>Kie rejected a job: ${esc(R.blocked.label)}.</b> Content-filter rejections are never retried automatically. In the product the job is marked "needs you": the user edits the prompt or picture, then retries.<div class="row"><button class="btn go" data-act="retry">Retry the job</button></div></div>`:""}
+function figure(c,w,h,mode){
+ const col=c.color||"#777";
+ if(mode==="sheet")return `<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#cfcfcb"/><rect x="53" width="1.5" height="90" fill="#fff"/><rect x="106" width="1.5" height="90" fill="#fff"/><rect x="16" y="8" width="22" height="52" rx="6" fill="${col}"/><rect x="18" y="60" width="8" height="26" fill="#3b3b3b"/><rect x="28" y="60" width="8" height="26" fill="#3b3b3b"/><circle cx="80" cy="16" r="8" fill="#2a2a2a"/><rect x="69" y="25" width="22" height="38" rx="6" fill="${col}"/><rect x="71" y="63" width="8" height="23" fill="#3b3b3b"/><rect x="81" y="63" width="8" height="23" fill="#3b3b3b"/><ellipse cx="133" cy="92" rx="22" ry="20" fill="${col}"/><circle cx="133" cy="44" r="19" fill="#7a4e34"/><path d="M114 40a19 19 0 0 1 38 0a19 8 0 0 0-38 0z" fill="#1e1e1e"/></svg>`;
+ return "";
+}
+const placeSvg=`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#ece5d6"/><rect x="8" y="10" width="34" height="44" fill="#cfe3f2" stroke="#fff" stroke-width="3"/><path d="M42 26L42 54L150 72L150 52Z" fill="#f7d98b" opacity=".5"/><rect x="48" y="46" width="80" height="6" fill="#c69c6d"/><rect x="48" y="52" width="80" height="14" fill="#e8e2d6"/><rect x="134" y="26" width="20" height="46" fill="#b9bcbf"/><rect y="72" width="160" height="18" fill="#c9a77d"/></svg>`;
+const bottleSvg=n=>`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f2efe9"/><ellipse cx="80" cy="84" rx="18" ry="3" fill="#000" opacity=".15"/><rect x="74" y="6" width="12" height="10" rx="2" fill="#1d1d1d"/><rect x="64" y="16" width="32" height="68" rx="8" fill="#8a4b14"/><rect x="64" y="34" width="32" height="26" fill="#151515"/><text x="80" y="49" text-anchor="middle" font-size="5.6" fill="#fff" font-family="Georgia,serif">${esc(n.toUpperCase().slice(0,12))}</text></svg>`;
+
+const V={};
+V.setup=()=>`<h2>Setup</h2><p class="lead">These are the two screens a user answers. Brand details come from Persona OS onboarding. Every field drives the prompts and requests further on.</p>
+<div class="grid2" style="margin-top:16px">
+ <div class="card"><h3>How should it run?</h3>
+  <p class="m" style="margin-top:10px;font-size:13px;color:var(--mute)">Mode</p>${chip("mode",S.setup.mode,[["step","Step by step"],["auto","Full auto"]])}
+  <p style="margin-top:12px;font-size:13px;color:var(--mute)">Edit the finished film</p>${chip("edit",S.setup.edit,[["tight","Tighter cut (free)"],["music","Plus music"],["none","No"]])}
+  <p style="margin-top:12px;font-size:13px;color:var(--mute)">Format</p>${chip("format",S.setup.format,[["9:16","Vertical 9:16"],["16:9","16:9"],["1:1","1:1"]])}
+  <div class="row" style="margin-top:12px"><label class="chips"><label><input type="checkbox" data-b="setup.subs" ${S.setup.subs?"checked":""}> Burn in subtitles</label><label><input type="checkbox" data-b="setup.endcard" ${S.setup.endcard?"checked":""}> End card with the offer</label></label></div>
+ </div>
+ <div class="card"><h3>Look</h3><div style="margin-top:10px">${chip("look",S.setup.look,Object.keys(LOOKS).map(k=>[k,k]))}</div>
+  <p style="font-size:13px;color:var(--mute);margin-top:10px">${esc((LOOKS[S.setup.look]||LOOKS.Cinematic).style)}.</p>
+  <h3 style="margin-top:16px">Brand</h3>
+  <div class="grid2" style="margin-top:8px"><label class="f"><span>Brand name</span><input id="b_name" data-b="brand.name" value="${esc(S.brand.name)}"></label><label class="f"><span>Link</span><input id="b_link" data-b="brand.link" value="${esc(S.brand.link)}"></label></div>
+  <label class="f" style="margin-top:8px"><span>Product</span><input id="b_prod" data-b="brand.product" value="${esc(S.brand.product)}"></label>
+  <label class="f" style="margin-top:8px"><span>Offer</span><input id="b_offer" data-b="brand.offer" value="${esc(S.brand.offer)}"></label>
+  <div class="chips" style="margin-top:8px"><label><input type="checkbox" data-b="brand.photo" ${S.brand.photo?"checked":""}> The user uploaded a product photo</label></div>
+ </div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Kie prices for the quote (sample values, set them from Kie's market page)</h3>
+ <div class="grid3" style="margin-top:8px">${[["t2i","Text-to-image, per picture"],["i2i","Image-to-image, per picture"],["tts","Voice sample"],["video","Seedance 2.5, 720p, per second"],["stt","Speech-to-text, per clip"],["music","Suno instrumental"],["upscale","Video upscale"]].map(([k,l])=>`<label class="f"><span>${l}</span><input type="number" min="0" step="0.5" id="p_${k}" data-p="${k}" value="${S.prices[k]}"></label>`).join("")}</div>
+</div>
+<div class="row"><button class="btn go" data-act="next">Next: script and cast</button><button class="btn" data-act="resetInputs">Reset to the Brightside sample</button></div>`;
+
+V.script=()=>{
+ const cl=plan();
+ return `<h2>Script and cast</h2><p class="lead">The sample is Brightside's "The Receipt". Edit any line and the windows, clips, prompts and quote update. A line's screen time is words ÷ 3 + 0.5 s.</p>
+<div class="card" style="margin-top:14px"><h3>Cast</h3><div class="scroll"><table class="script"><thead><tr><th>Name</th><th>Age</th><th>Voice card</th><th>Look (hair; outfit)</th><th></th></tr></thead><tbody>
+${S.cast.map((c,i)=>`<tr><td><input id="c_n${i}" data-c="${i}.name" value="${esc(c.name)}" aria-label="Name"></td><td><input id="c_a${i}" type="number" data-c="${i}.age" value="${esc(c.age)}" style="width:70px" aria-label="Age"></td><td class="wide"><input id="c_v${i}" data-c="${i}.voice" value="${esc(c.voice)}" aria-label="Voice card"></td><td class="wide"><input id="c_l${i}" data-c="${i}.look" value="${esc(c.look)}" aria-label="Look"></td><td><input type="color" data-c="${i}.color" value="${esc(c.color)}" aria-label="Colour" style="width:44px;height:38px;padding:2px"></td></tr>`).join("")}
+</tbody></table></div><button class="btn sm" data-act="addCast" style="margin-top:8px">Add a person</button></div>
+<div class="card" style="margin-top:14px"><h3>Script</h3><div class="scroll"><table class="script"><thead><tr><th>Clip</th><th>Type</th><th>Who</th><th>Line or action</th><th>Delivery / seconds</th><th class="n">Window</th><th></th></tr></thead><tbody>
+${S.rows.map((r,i)=>`<tr${R.hl===i?' style="outline:2px solid var(--user)"':""}><td><select data-r="${i}.scene" aria-label="Clip">${S.scenes.map(s=>`<option ${+r.scene===s.n?"selected":""}>${s.n}</option>`).join("")}</select></td><td><select data-r="${i}.kind" aria-label="Type"><option value="line" ${r.kind==="line"?"selected":""}>line</option><option value="action" ${r.kind==="action"?"selected":""}>action</option></select></td><td><select data-r="${i}.who" aria-label="Who">${S.cast.map(c=>`<option value="${esc(c.id)}" ${r.who===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></td><td class="wide"><input id="r_t${i}" data-r="${i}.text" value="${esc(r.text)}" aria-label="Text"></td><td>${r.kind==="line"?`<input id="r_h${i}" data-r="${i}.how" value="${esc(r.how||"")}" aria-label="Delivery">`:`<input id="r_s${i}" type="number" step="0.5" min="1" data-r="${i}.secs" value="${esc(r.secs||1.5)}" aria-label="Seconds">`}</td><td class="n" id="w${i}">${r.kind==="line"?speechWindow(r.text)+" s":esc(r.secs||1.5)+" s"}</td><td><button class="btn sm" data-act="delRow" data-i="${i}" aria-label="Delete row">Delete</button></td></tr>`).join("")}
+</tbody></table></div>
+<div class="row"><button class="btn sm" data-act="addRow">Add a row</button><button class="btn sm" data-act="addScene">Add a clip (new scene)</button></div></div>
+<div class="card" style="margin-top:14px"><h3>Scenes</h3>${S.scenes.map((s,i)=>`<div class="grid2" style="margin-top:10px"><label class="f"><span>Clip ${s.n}: opening state</span><textarea id="s_o${i}" data-s="${i}.opening">${esc(s.opening)}</textarea></label><label class="f"><span>Clip ${s.n}: what each wants</span><textarea id="s_w${i}" data-s="${i}.wants">${esc(s.wants||"")}</textarea></label></div>`).join("")}</div>
+${cl.some(c=>c.errs.length)?`<div class="warn">${cl.flatMap(c=>c.errs.map(e=>`Clip ${c.n}: ${esc(e)}`)).join("<br>")}</div>`:""}
+<div class="row"><button class="btn go" data-act="next">Next: the plan</button></div>`;
+};
+
+V.plan=()=>{
+ const cl=plan(),q=quote(),bad=cl.some(c=>c.errs.length),total=cl.reduce((s,c)=>s+c.seconds,0);
+ return `<h2>The plan and its price</h2><p class="lead">Claude's plan, built from the script. This is free. "Yes" pays only for the cast.</p>
+<div class="grid2" style="margin-top:14px">
+<div>${codeBox(`${S.brand.name}: about ${total} s, ${cl.length} clip${cl.length>1?"s":""}, 720p, ${S.setup.format}.
+People: ${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).map(c=>`${c.name} (${c.age})`).join(", ")}.
+Places: ${S.place.name}.   Things: the ${S.brand.name} product${S.brand.photo?" (your photo)":""}.
+${cl.map(c=>`${c.n}. ${S.place.name}, ${c.seconds} s: ${c.rows.filter(r=>r.kind==="line").length} lines, ${c.speakers.map(p=>who(p).name).join(" + ")}${c.product?", the product on screen":""}.`).join("\n")}
+Edit: ${S.setup.edit==="none"?"none":S.setup.edit==="music"?"tighter cut + music":"tighter cut"}${S.setup.endcard?`; end card with "${S.brand.offer}"`:""}.
+
+Cast: about ${q.cast} credits.  Pilot clip: about ${q.pilot}.  The rest: about ${q.rest}.
+About ${q.total} credits in all. Nothing is charged yet.`,"planTxt")}</div>
+<div>${cl.map(c=>`<div class="card" style="margin-bottom:10px"><h3>Clip ${c.n} · ${c.seconds} s</h3><div class="tl" style="margin-top:8px">${shots(c).map((s,i)=>`<div class="${s.row&&s.row.kind==="line"?"sp1":"si1"}" style="width:${(s.b-s.a)/c.seconds*100}%" title="S${i+1}">S${i+1}</div>`).join("")}</div>
+<p style="font-size:13px;color:var(--mute);margin-top:8px">${c.refs.length} reference pictures · ${c.speakers.length} voice sample${c.speakers.length===1?"":"s"} · black clip</p>${c.errs.map(e=>`<p class="err">${esc(e)}</p>`).join("")}</div>`).join("")}</div>
+</div>
+<div class="stop"><b>Stop 1: the plan and its price.</b> ${bad?"Fix the problems above in the script first.":"Nothing has been charged."}<div class="row"><button class="btn go" data-act="approvePlan" ${bad?"disabled":""}>Yes, make the cast (about ${q.cast} credits)</button><button class="btn" data-act="goto" data-s="1">Change something</button></div></div>`;
+};
+
+V.cast=()=>{
+ const ready=S.cast.every(c=>!S.rows.some(r=>r.who===c.id)||R.assets[c.id+"_sheet"])&&R.assets.location;
+ if(R.busy==="cast")return `<h2>Cast and voices</h2>${busyNote("Kie is making faces, outfits, the location and voice samples; sheets follow each face and outfit pair. Watch the job queue.")}${blockedNote()}`;
+ if(!ready)return `<h2>Cast and voices</h2>${blockedNote()}<p class="lead">Approve the plan to start the cast.</p>`;
+ const q=quote(),c1=plan()[0];
+ return `<h2>Cast and voices</h2><p class="lead">Only the sheets, the location, the product and the voice samples go into the clips. Faces and outfits are used only to build the sheets.</p>
+<div class="grid3" style="margin-top:14px">
+${S.cast.filter(c=>S.rows.some(r=>r.who===c.id)).map(c=>{const vo=R.voices[c.id];return `<div class="asset">${figure(c,0,0,"sheet")}<div><b>${esc(c.name)}, ${esc(c.age)}</b>Sheet v${R.assets[c.id+"_sheet"].v} · ${esc(c.look)}
+${vo?`<p style="margin:6px 0 0">Voice: <b style="display:inline">${esc(vo.preset)}</b> (sample v${vo.v})</p><div class="row" style="margin-top:6px"><button class="btn sm" data-act="play" data-id="${esc(c.id)}">Play sample</button><button class="btn sm" data-act="voice" data-id="${esc(c.id)}">Try another voice</button></div>`:""}
+<div class="row" style="margin-top:6px"><button class="btn sm" data-act="remake" data-id="${esc(c.id)}">Remake pictures</button></div></div></div>`}).join("")}
+<div class="asset">${placeSvg}<div><b>${esc(S.place.name)}</b>Empty, vertical, the only picture of this room. Other angles are made from it.</div></div>
+<div class="asset">${bottleSvg(S.brand.name)}<div><b>${esc(S.brand.name)}</b>${S.brand.photo?"The user's own photo, used as is.":"Generated product still."}</div></div>
+</div>
+<div class="stop"><b>Stop 2: the cast.</b> Is each face the same in every picture? Are the people easy to tell apart? Does each voice fit and say "${esc(S.brand.name)}" right? <span style="color:var(--mute)">(Play uses your browser's voice to read the sample text.)</span>
+<div class="row"><button class="btn go" data-act="approveCast">Go: write the clip prompts</button></div><p style="font-size:13px;margin:8px 0 0;color:var(--mute)">Next, the pilot: clip 1, ${c1?c1.seconds:0} s, about ${q.pilot} credits.</p></div>`;
+};
+
+V.prompts=()=>{
+ const cl=plan(),c=cl[Math.min(R.tab,cl.length)-1];if(!c)return "<h2>Clip prompts</h2><p>No clips.</p>";
+ const p=promptFor(c),req=requestFor(c);const ok=/Ignore the reference video entirely/.test(p)&&c.refs.length<=5&&c.speakers.length<=2&&c.seconds<=30;
+ return `<h2>Clip prompts</h2><p class="lead">Claude writes one 12-part prompt per clip. References are scoped as @Image and @Audio, with fixed slots for the whole film: ${speakersOrder().map((id,i)=>`${esc(who(id).name)} = @Audio${i+1}`).join(", ")}.${R.notes.length?` ${R.notes.length} director's note${R.notes.length>1?"s":""} from the pilot are applied to every clip.`:""}</p>
+<div class="tabs" role="tablist">${cl.map(x=>`<button role="tab" aria-selected="${x.n===c.n}" data-act="tab" data-n="${x.n}">Clip ${x.n} · ${x.seconds} s</button>`).join("")}</div>
+<div class="tl">${shots(c).map((s,i)=>`<div class="${s.row&&s.row.kind==="line"?"sp1":"si1"}" style="width:${(s.b-s.a)/c.seconds*100}%">S${i+1}</div>`).join("")}</div>
+<p style="font-size:13px;margin-top:8px">${ok?"Passes <code>dramaClipInput()</code>: ":"<span class=err>Fails dramaClipInput(): </span>"}${c.refs.length}/5 images, ${c.speakers.length}/2 voices, ${c.seconds}/30 s, black clip attached, "Ignore the reference video" present · ${p.length} characters</p>
+<div class="grid2"><div><h3 style="margin-top:8px">Prompt</h3>${codeBox(p,"pr"+c.n)}</div><div><h3 style="margin-top:8px">Request to createTask</h3>${codeBox(JSON.stringify({...req,input:{...req.input,prompt:"<the prompt beside this>"}},null,2),"rq"+c.n)}</div></div>
+<div class="row"><button class="btn go" data-act="pilot">Render the pilot: clip 1 (about ${quote().pilot} credits)</button></div>`;
+};
+
+function qcView(n){
+ const st=R.clips[n];if(!st||!st.takes.length)return "";const t=st.takes.at(-1),q=t.qc;
+ const strikes=q.word?R.strikes[q.word]:0;
+ return `<div class="card" style="margin-top:12px"><h3>Clip ${n} v${t.v}: checks</h3>
+<div class="scroll"><table style="margin-top:6px"><thead><tr><th>Who</th><th>Expected</th><th>Heard (speech-to-text)</th><th></th></tr></thead><tbody>${q.lines.map(l=>`<tr><td>${esc(who(l.who).name)}</td><td>${esc(l.expected)}</td><td>${esc(l.heard)}</td><td>${l.ok?"✓":'<span class="err">Listen</span>'}</td></tr>`).join("")}</tbody></table></div>
+<p style="font-size:13px;color:var(--mute);margin:10px 0 4px">1 frame a second, coloured by who is on screen${q.frames.some(f=>f.bad)?'; <span class="err">red = face differs from the sheet</span>':""}</p>
+<div class="strip">${q.frames.map(f=>`<div class="${f.bad?"bad":""}" style="background:${f.who?esc(who(f.who).color):"#8a8f94"}" title="${f.t}s">${f.t}</div>`).join("")}</div>
+${q.word?(strikes>=2?`<div class="stop"><b>"${esc(q.word)}" failed twice.</b> Two-strike rule: don't re-roll again. Rewrite the line, either spelling the word the way it sounds or using another word.<div class="row"><button class="btn" data-act="editWord" data-w="${esc(q.word)}">Edit that line in the script</button></div></div>`:`<div class="warn">"${esc(q.word)}" may be misheard. One miss is flagged for the user's ear; it is not re-rolled automatically.</div>`):""}
+</div>`;
+}
+V.pilot=()=>{
+ const st=R.clips[1],busy=R.busy==="clip1";
+ if(busy)return `<h2>Pilot clip</h2>${busyNote("Seedance 2.5 is rendering clip 1 at 720p, then speech-to-text and the frame strip run.")}${blockedNote()}`;
+ if(!st||!st.takes.length)return `<h2>Pilot clip</h2>${blockedNote()}<p class="lead">Render the pilot from the clip prompts stage.</p><button class="btn go" data-act="pilot">Render the pilot</button>`;
+ const t=st.takes.at(-1),pass=t.qc.lines.every(l=>l.ok)&&!t.qc.frames.some(f=>f.bad);
+ return `<h2>Pilot clip</h2><p class="lead">The longest two-hander goes first. It tests both voices, the room and the shot style before the rest is spent.</p>
+${qcView(1)}
+<div class="stop"><b>Stop 3: the pilot.</b> ${pass?"The words and frames passed. The user listens for voices and timing.":"A check failed: the user decides."} Notes added here go into every remaining clip's prompt.
+<label class="f" style="margin-top:10px"><span>Fix note (optional)</span><textarea id="fixnote" placeholder="e.g. Jon looks more guilty; Maya slower on the last line"></textarea></label>
+<div class="row"><button class="btn go" data-act="rest" ${R.busy?"disabled":""}>Make the rest (about ${quote().rest} credits)</button><button class="btn" data-act="refix">Fix clip 1 (re-render as v${t.v+1})</button></div></div>`;
+};
+
+function film(){
+ const cl=plan(),parts=[];let off=0;
+ cl.forEach(c=>{const t=R.clips[c.n]?.takes.at(-1);if(!t)return;parts.push({n:c.n,v:t.v,off,shots:t.shots,rows:t.rows,seconds:t.seconds});off+=t.seconds});
+ if(S.setup.endcard){parts.push({end:true,off,seconds:2.5});off+=2.5}
+ return {parts,total:off};
+}
+V.film=()=>{
+ if(!R.filmReady){
+  if(R.busy==="rest"||R.busy==="join"||/^clip/.test(R.busy))return `<h2>Film</h2>${busyNote("Rendering the remaining clips in parallel, then joining them.")}${blockedNote()}`;
+  return `<h2>Film</h2>${blockedNote()}<p class="lead">Approve the pilot to render the rest.</p>`;
+ }
+ const f=film(),cl=plan();
+ return `<h2>The film</h2><p class="lead">${f.total.toFixed(1)} s, 720p${R.upscaled?", upscaled to 1080p":""}. Hard cuts, loudness levelled. The monitor plays the cut shot by shot from the clip plans.</p>
+<div class="player" style="margin-top:14px">
+ <div><div class="mon"><svg id="frame" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-label="Film monitor"></svg><div class="sub" id="subt"></div></div>
+ <input class="scrub" id="scrub" type="range" min="0" max="${f.total}" step="0.1" value="${R.player.t}" aria-label="Time">
+ <div class="row" style="margin-top:6px"><button class="btn" data-act="play2" id="playbtn">${R.player.playing?"Pause":"Play"}</button><span id="tc" style="font-variant-numeric:tabular-nums"></span></div></div>
+ <div><div class="card"><h3 id="shotlbl">Shot</h3><p id="shotdesc" style="font-size:14px"></p></div>
+ <div class="tl" style="margin-top:12px">${f.parts.map(p=>`<div class="${p.end?"si1":"sp1"}" style="width:${p.seconds/f.total*100}%">${p.end?"End":"Clip "+p.n+" v"+p.v}</div>`).join("")}</div>
+ <div class="row"><label class="chips"><label><input type="checkbox" data-b="setup.subs" ${S.setup.subs?"checked":""}> Subtitles (free)</label><label><input type="checkbox" data-b="setup.endcard" ${S.setup.endcard?"checked":""}> End card</label></label></div>
+ <div class="row"><button class="btn" data-act="upscale" ${R.upscaled||R.busy?"disabled":""}>Upscale to 1080p (about ${S.prices.upscale} credits) [verify on Kie]</button><button class="btn go" data-act="goto" data-s="7">Fix a clip</button></div>
+ ${busyNote(R.busy==="up"?"Upscaling…":"")}
+ ${cl.map(c=>qcView(c.n)).join("")}
+ </div></div>`;
+};
+V.fixes=()=>{
+ const cl=plan();
+ return `<h2>Fixes</h2><p class="lead">A fix re-renders one clip as a new version. The old take is kept, and the film always uses the newest version.</p>
+<div class="grid2" style="margin-top:14px"><div class="card">
+ <label class="f"><span>Clip</span><select id="fx_clip">${cl.map(c=>`<option value="${c.n}">Clip ${c.n} · ${c.seconds} s</option>`).join("")}</select></label>
+ <label class="f" style="margin-top:8px"><span>What's wrong</span><select id="fx_kind"><option value="acting">Acting or timing</option><option value="face">A face changes</option><option value="word">A word is said wrong</option><option value="voice">A voice sounds different</option></select></label>
+ <label class="f" style="margin-top:8px"><span>Note</span><textarea id="fx_note">Jon should look more guilty</textarea></label>
+ <div class="row"><button class="btn go" data-act="fix" ${R.busy?"disabled":""}>Re-render this clip</button></div>
+ ${R.busy&&/^clip/.test(R.busy)?busyNote("Re-rendering…"):""}${blockedNote()}
+</div><div class="card"><h3>What each fix does</h3><div class="scroll"><table style="margin-top:6px"><tbody>
+<tr><td>Acting or timing</td><td>The note goes into that clip's prompt; only that clip re-renders.</td></tr>
+<tr><td>A face changes</td><td>The clip again. If it happens twice, remake that person's sheet first (Cast stage).</td></tr>
+<tr><td>A word is wrong</td><td>One re-roll. If it's wrong twice, rewrite the line.</td></tr>
+<tr><td>A voice sounds different</td><td>Check the sample is in the same @Audio slot in every clip, then re-roll.</td></tr></tbody></table></div>
+<h3 style="margin-top:14px">Versions</h3><div class="scroll"><table><thead><tr><th>Clip</th><th>Takes</th><th>In the film</th></tr></thead><tbody>${cl.map(c=>{const t=R.clips[c.n]?.takes||[];return `<tr><td>Clip ${c.n}</td><td>${t.map(x=>"v"+x.v).join(", ")||"none"}</td><td>${t.length?"v"+t.at(-1).v:"none"}</td></tr>`}).join("")}</tbody></table></div></div></div>`;
+};
+
+/* ---------- film monitor ---------- */
+function drawFrame(){
+ const s=$("#frame");if(!s)return;const f=film(),t=Math.min(R.player.t,f.total-0.01);
+ const p=f.parts.find(x=>t>=x.off&&t<x.off+x.seconds)||f.parts.at(-1);if(!p)return;
+ let o=`<defs><linearGradient id="sun" x1="0" x2="1"><stop offset="0" stop-color="#f7d98b" stop-opacity=".7"/><stop offset="1" stop-color="#f7d98b" stop-opacity="0"/></linearGradient></defs>`;
+ const sub=$("#subt"),lbl=$("#shotlbl"),ds=$("#shotdesc");
+ if(p.end){o+=`<rect width="90" height="160" fill="#f2efe9"/><rect x="36" y="30" width="18" height="8" rx="2" fill="#1d1d1d"/><rect x="30" y="38" width="30" height="64" rx="8" fill="#8a4b14"/><rect x="30" y="56" width="30" height="22" fill="#151515"/><text x="45" y="69" text-anchor="middle" font-size="5" fill="#fff" font-family="Georgia,serif">${esc(S.brand.name.toUpperCase().slice(0,12))}</text><text x="45" y="122" text-anchor="middle" font-size="6.4" font-weight="700" fill="#141414" font-family="Inter,sans-serif">${esc(S.brand.offer.slice(0,28))}</text><text x="45" y="134" text-anchor="middle" font-size="5" fill="#5b5d61" font-family="Inter,sans-serif">${esc(S.brand.link)}</text>`;s.innerHTML=o;sub.textContent="";lbl.textContent="End card";ds.textContent=`Product photo + "${S.brand.offer}" + ${S.brand.link}`;tc();return}
+ const lt=t-p.off,i=p.shots.findIndex(x=>lt>=x.a&&lt<x.b),sh=p.shots[i<0?p.shots.length-1:i],idx=i<0?p.shots.length:i+1;
+ o+=`<rect width="90" height="160" fill="#ece5d6"/><rect x="0" y="118" width="90" height="42" fill="#c9a77d"/>`;
+ const blur=sh.size==="close"?' opacity=".55"':"";
+ o+=`<g${blur}><rect x="4" y="22" width="26" height="52" fill="#cfe3f2" stroke="#fff" stroke-width="2"/><path d="M30 40L30 74L90 100L90 76Z" fill="url(#sun)"/><rect x="30" y="86" width="44" height="5" fill="#c69c6d"/><rect x="30" y="91" width="44" height="27" fill="#e8e2d6"/><rect x="74" y="52" width="14" height="66" fill="#b9bcbf"/></g>`;
+ const person=(c,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="44" rx="15" ry="22" fill="${esc(c.color)}"/><circle cx="0" cy="10" r="11" fill="#7a4e34"/><path d="M-11 7a11 11 0 0 1 22 0a11 5 0 0 0-22 0z" fill="#1e1e1e"/></g>`;
+ const ppl=[...new Set(p.rows.map(r=>r.who))];
+ if(sh.size==="medium_wide"){o+=person(who(ppl[0]),26,84,.9);if(ppl[1])o+=person(who(ppl[1]),64,74,.62)}
+ else if(sh.size==="insert"){o+=`<rect x="30" y="58" width="30" height="64" rx="8" fill="#8a4b14"/><rect x="30" y="76" width="30" height="22" fill="#151515"/><text x="45" y="89" text-anchor="middle" font-size="5" fill="#fff" font-family="Georgia,serif">${esc(S.brand.name.toUpperCase().slice(0,12))}</text><rect x="36" y="50" width="18" height="8" rx="2" fill="#1d1d1d"/>`}
+ else if(sh.size==="close"){const c=who(sh.who),oth=ppl.find(x=>x!==sh.who);if(oth)o+=`<ellipse cx="${sh.who===ppl[0]?84:6}" cy="150" rx="22" ry="34" fill="${esc(who(oth).color)}" opacity=".8"/>`;o+=person(c,45,68,2.2)}
+ else{o+=person(who(sh.who||ppl[0]),45,74,1.4)}
+ s.innerHTML=o;
+ const line=p.rows.find(r=>r.kind==="line"&&lt>=r.a&&lt<=r.b);
+ sub.textContent=S.setup.subs&&line?line.text:"";
+ lbl.textContent=`Clip ${p.n} v${p.v} · S${idx} · ${sh.size.replace("_"," ")}`;
+ ds.textContent=(line?`${who(line.who).name}: "${line.text}" · `:"")+sh.desc;tc();
+ function tc(){const e=$("#tc");if(e)e.textContent=`${R.player.t.toFixed(1)} / ${f.total.toFixed(1)} s`;const sc=$("#scrub");if(sc&&document.activeElement!==sc)sc.value=R.player.t}
+}
+let last=0;
+function tick(ts){if(R.player.playing){const dt=last?(ts-last)/1000:0;R.player.t+=dt;const tot=film().total;if(R.player.t>=tot){R.player.t=tot;R.player.playing=false;const b=$("#playbtn");if(b)b.textContent="Play"}drawFrame()}last=ts;requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* ---------- paint ---------- */
+function stageDone(i){return i<R.stage||(i===2&&R.planOk)||(i===3&&R.castOk)||(i===5&&R.reached>5)}
+function paintRail(){
+ $("#rail").innerHTML=STAGES.map(([k,t,stop],i)=>`<button data-act="goto" data-s="${i}" ${i>R.reached?"disabled":""} ${i===R.stage?'aria-current="step"':""}><span class="dot ${stageDone(i)&&i!==R.stage?"done":stop?"gate":""}">${stageDone(i)&&i!==R.stage?"✓":stop?"S"+stop:i+1}</span><span>${t}${stop?"<small>User stop "+stop+"</small>":""}</span></button>`).join("");
+}
+function paintConsole(){
+ $("#spent").textContent=Math.round(R.spent);$("#quoteTop").textContent=Math.round(quote().total);
+ $("#jobs").innerHTML=R.jobs.length?R.jobs.map(j=>`<details class="job" ${R.open===j.id?"open":""} data-id="${j.id}"><summary><span><b>${esc(j.label)}</b><br><span class="m">${esc(j.model||"Persona OS server")} · ${esc(j.id)}${j.price&&j.state==="success"?" · "+j.price+" cr":""}</span></span><span class="st ${j.state}">${j.state==="local"?"server":j.state}</span></summary>
+<div class="code"><pre>${esc("// request\n"+JSON.stringify(j.req,null,2)+(j.resp?"\n\n// "+(j.lane==="kie"?"recordInfo / createTask":"result")+"\n"+JSON.stringify(j.resp,null,2):""))}</pre></div></details>`).join(""):`<p style="font-size:13px;color:var(--mute);padding:6px">No jobs yet. They appear here once the plan is approved.</p>`;
+ $("#log").textContent=R.logs.join("\n");
+}
+function paintMain(){
+ const a=document.activeElement;if(a&&$("#main").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="radio")return;
+ $("#main").innerHTML=V[STAGES[R.stage][0]]();drawFrame();
+}
+function paint(){paintRail();paintConsole();paintMain()}
+function go(i){R.stage=i;R.reached=Math.max(R.reached,i);paint();$("#main").scrollIntoView?.({block:"start"})}
+
+/* ---------- events ---------- */
+function setPath(obj,path,val){const k=path.split(".");let o=obj;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=val}
+document.addEventListener("input",e=>{
+ const el=e.target,d=el.dataset;let v=el.type==="checkbox"?el.checked:el.type==="number"?+el.value:el.value;
+ if(d.b)setPath(S,d.b,v);
+ else if(d.p)S.prices[d.p]=+el.value||0;
+ else if(d.c){const [i,k]=d.c.split(".");S.cast[+i][k]=v}
+ else if(d.r){const [i,k]=d.r.split(".");S.rows[+i][k]=k==="scene"?+v:v;const w=$("#w"+i);if(w&&k==="text")w.textContent=speechWindow(v)+" s"}
+ else if(d.s){const [i,k]=d.s.split(".");S.scenes[+i][k]=v}
+ else return;
+ save();paintConsole();
+ if(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="color")paintMain();
+ if(R.stage===6)drawFrame();
+});
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.type==="radio"){S.setup[el.name]=el.value;save();paint();return}
+ if(el.id==="scrub"){R.player.t=+el.value;drawFrame();return}
+ if(el.dataset.r&&el.dataset.r.endsWith(".kind")){paintMain()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="scrub"){R.player.t=+e.target.value;drawFrame()}});
+document.addEventListener("toggle",e=>{const d=e.target.closest?.("details.job");if(d)R.open=d.open?d.dataset.id:(R.open===d.dataset.id?null:R.open)},true);
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="goto"){go(+b.dataset.s);return}
+ if(a==="next"){go(R.stage+1);return}
+ if(a==="copy"){const t=document.getElementById(b.dataset.src)?.textContent||"";try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1500);return}
+ if(a==="resetInputs"){Object.assign(S,clone(SAMPLE));save();paint();return}
+ if(a==="resetRun"){Object.assign(R,{stage:0,reached:0,jobs:[],logs:[],spent:0,assets:{},voices:{},clips:{},notes:[],strikes:{},tab:1,busy:"",blocked:null,player:{t:0,playing:false},castOk:false,planOk:false,filmReady:false,upscaled:false,hl:null});paint();return}
+ if(a==="addCast"){const n=S.cast.length;S.cast.push({id:"p"+Date.now().toString(36),name:"New person",age:30,role:"witness",voice:"a woman's voice of about 30, clear, American",look:"long straight dark hair; grey sweater, jeans",color:"#5a6b3a"});save();paintMain();return}
+ if(a==="addRow"){const l=S.rows.at(-1)||{scene:1,who:S.cast[0].id};S.rows.push({scene:l.scene,kind:"line",who:l.who,text:"",how:"plain"});save();paintMain();return}
+ if(a==="delRow"){S.rows.splice(+b.dataset.i,1);save();paint();return}
+ if(a==="addScene"){const n=S.scenes.length+1;S.scenes.push({n,opening:"",wants:""});S.rows.push({scene:n,kind:"line",who:S.cast[0].id,text:"",how:"plain"});save();paintMain();return}
+ if(a==="approvePlan"){R.planOk=true;go(3);if(S.setup.mode==="auto"){R.planOk=false;autoRun();return}await makeCast();return}
+ if(a==="retry"){const f=R.blocked?.retry;R.blocked=null;if(f)f();return}
+ if(a==="remake"){await makeCast(b.dataset.id);return}
+ if(a==="voice"){R.busy="cast";paint();try{await voiceJob(b.dataset.id)}catch(j){blocked(j,()=>voiceJob(b.dataset.id))}R.busy="";paint();return}
+ if(a==="play"){const id=b.dataset.id,vo=R.voices[id];try{const u=new SpeechSynthesisUtterance(vo.text);u.pitch=gender(who(id))==="f"?1.05:0.8;u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){b.textContent="Audio unavailable"}return}
+ if(a==="approveCast"){R.castOk=true;go(4);return}
+ if(a==="tab"){R.tab=+b.dataset.n;paintMain();return}
+ if(a==="pilot"){go(5);await renderClip(1);paint();return}
+ if(a==="refix"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);await renderClip(1,n?"note: "+n:"re-roll");paint();return}
+ if(a==="rest"){const n=$("#fixnote")?.value.trim();if(n)R.notes.push(n);go(6);await renderRest();return}
+ if(a==="play2"){const f=film();if(R.player.t>=f.total-0.05)R.player.t=0;R.player.playing=!R.player.playing;b.textContent=R.player.playing?"Pause":"Play";last=0;return}
+ if(a==="upscale"){await upscale();return}
+ if(a==="editWord"){const w=b.dataset.w;R.hl=S.rows.findIndex(r=>r.text.includes(w));go(1);return}
+ if(a==="fix"){const n=+$("#fx_clip").value,k=$("#fx_kind").value,note=$("#fx_note").value.trim();
+  if(k==="face"&&(R.clips[n]?.faceFix||0)>=1){log(`Clip ${n}: second face fix. Remake the sheet first (Cast stage), then re-render.`)}
+  if(k==="face"){R.clips[n]=R.clips[n]||{takes:[]};R.clips[n].faceFix=(R.clips[n].faceFix||0)+1}
+  if(note&&k==="acting")R.notes.push(`clip ${n}: ${note}`);
+  await renderClip(n,k+(note?": "+note:""));go(6);return}
+});
+paint();
+log("Test bench ready. Sample: Brightside, \"The Receipt\". Edit anything, then click through.");
+}
+</script>
+</body>
+</html>
