@@ -2,3 +2,4 @@ workflow/house.mp4
 out/**/*.mp4
 test_edit/edl.json
 out/**/*.mp3
+out/**/*.zip
