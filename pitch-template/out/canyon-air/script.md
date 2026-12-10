@@ -238,7 +238,7 @@ Skip the page? That's Conor McGregor with no left hook.
 > 🔎 `mcgregor aldo knockout slow motion`  
 > 🖼 Slide: Swap the football-field 'LEADS 0' slide for an octagon / fight-card graphic: 'No left hook. Leads: 0'.
 
-Thirteen seconds. One punch. Fight's over. The ad's the jab. The page is the left hook. Throw jabs with nothing behind them and nobody goes down.
+Thirteen seconds. One punch. Fight's over.
 
 And Meta is watching.
 

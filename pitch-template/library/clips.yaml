@@ -709,7 +709,7 @@ slots:
               search: "mcgregor aldo knockout slow motion"
               caption: "hook."
               sfx: "record scratch → freeze → VHS rewind → slow-mo impact"
-            - vo: "Thirteen seconds. One punch. Fight's over. The ad's the jab. The page is the left hook. Throw jabs with nothing behind them and nobody goes down."
+            - vo: "Thirteen seconds. One punch. Fight's over."
           payoff:
             - vo: "So every new ad gets its left hook back. Its own page."
               clip: "McGregor: 'Surprise, surprise… the king is back!'"
