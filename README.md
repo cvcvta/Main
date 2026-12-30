@@ -98,3 +98,5 @@ python -m unittest discover -s tests -v
   pause after each line and a logo outro, is `reels/personaos/out/personaos-reel-vo.mp4`. A second version of
   that cut, rebuilt with the motionmaxxing method ("One hire"), is `reels/personaos/mm/final.mp4`. A third, made from
   scratch with the same voiceover and Mo ("Mo is the o", a typographic film), is `reels/personaos/mm2/final.mp4`.
+  Both were then reshot on one 3D camera stage (same layouts and voiceover, new motion):
+  `reels/personaos/cam/one-hire.mp4` and `reels/personaos/cam/mo-is-the-o.mp4`.

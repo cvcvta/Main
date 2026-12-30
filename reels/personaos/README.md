@@ -150,3 +150,18 @@ npx serve .                                  # then open /reel.html to watch it 
 
 Headlines stay between y ≈ 290 and 1100 px, and CTAs sit above the bottom caption area of
 the Reels/TikTok UI.
+
+## The 3D camera cuts
+
+`cam/` reshoots both films with the same layouts, copy, voiceover and paper white, but new motion. `one-hire.mp4`
+(32.3 s) follows `mm/`; `mo-is-the-o.mp4` (27.6 s) follows `mm2/`. Each film is one world with every scene at its own
+place in it, and one camera that flies between them without a cut. Letters and cards have real thickness, words drop
+from near the lens onto the page as they are spoken, and shadows, lens blur and motion blur come from the same exposure.
+There is no music, only the voiceover and sound cues.
+
+- `stage.js` is the WebGL2 renderer, `kit.js` the shared moves (camera rig, captions, Mo), `mo-is-the-o.js` and
+  `one-hire.js` the films. Open either `.html` through a local server rooted at this folder to play it.
+- `cam/build.sh` builds both, or one by name (`DRAFT=1` for a quick half-size pass). An interrupted build resumes.
+- `node cam/check.mjs cam/one-hire.html` measures a film without rendering: words in frame while spoken, Mo in frame,
+  and how smooth the camera is.
+- `cam/NOTE.md` has the plan and the review.
