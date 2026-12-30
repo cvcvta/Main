@@ -33,3 +33,14 @@ The invoice, the ad, "Your HVAC Co.", the job names and the counts are examples,
 | Fastest camera move | 87 | 76 |
 | Largest change of acceleration from frame to frame | 1.2 | 1.2 |
 | Camera stops dead before the end hold | never | for 3 frames, before the click |
+
+Checked on the exported files:
+
+| | Mo is the o | One hire |
+|---|---|---|
+| Size, rate, length | 1080 × 1920, 60 fps, 1,656 frames (27.6 s) | 1080 × 1920, 60 fps, 1,938 frames (32.3 s) |
+| Loudness, true peak | −13.8 LUFS, −1.4 dBTP | −13.8 LUFS, −1.5 dBTP |
+| Joins between rendered sections (every 4 s) | no jump seen | no jump seen |
+
+"Click the link below" never holds as a full line in "One hire": each word can be read as it is spoken, then the camera leaves.
+The mix was measured, not listened to.
