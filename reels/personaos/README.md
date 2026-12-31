@@ -10,6 +10,9 @@ image or audio generators are involved.
 
 Copy, colors, type and the Mo mascot come from the site. See [BRAND.md](BRAND.md).
 
+**Latest cuts:** [`tess/one-hire.mp4`](tess/one-hire.mp4) and [`tess/mo-is-the-o.mp4`](tess/mo-is-the-o.mp4), built natively in Tesseract ([notes](tess/NOTE.md)).
+Everything below and in `mm`, `mm2` and `cam` is an earlier version.
+
 ## Storyboard
 
 | Time | Scene | On-screen copy |
