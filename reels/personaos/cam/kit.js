@@ -16,6 +16,13 @@ function rig(v) {
   C.move = (t, dur, to, e = E.glide, lag = 1) => { for (const k in to) C[k].to(t + (LAG[k] || 0) * lag * dur, dur, to[k], e); return C; };
   return C;
 }
+/* the whip: most of the distance goes by in a third of the move, then a long settle */
+const whip = beta(4, 8);
+/* a landing with weight: the camera takes a small knock and recovers. hits: [time, strength] */
+function knock(C, hits) {
+  const w = t => hits.reduce((s, [a, k]) => { const u = t - a; return u > 0 && u < .7 ? s + k * Math.exp(-7.5 * u) * Math.sin(2 * Math.PI * 4.2 * u) * Math.min(1, u / .03) : s; }, 0), { d, pitch, roll } = C;
+  return { ...C, d: t => d(t) * (1 - .016 * w(t)), pitch: t => pitch(t) + 1.1 * w(t), roll: t => roll(t) + .45 * w(t) };
+}
 /* arrivals. drop: comes down onto the page out of the lens blur. rise: comes up through the page. */
 const drop = (t, z0 = 420, z1 = 3, dur = .62) => ({ z: track(z0).to(t, dur, z1, E.settle), a: track(0).to(t, dur * .42, 1, E.soft), on: [t, 1e9] });
 const rise = (t, th, dur = .55, z1 = 0) => ({ z: track(-th - 3).to(t, dur, z1, E.settle), on: [t, 1e9] });

@@ -255,7 +255,16 @@ class Stage {
     for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]]) { const d = fw.map((v, i) => v + r[i] * a * sx + u[i] * b * sy); let k = d[2] < -.02 ? -eye[2] / d[2] : 1e9; k = Math.min(k, 5200); const x = eye[0] + d[0] * k, y = eye[1] + d[1] * k; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const m = 60; return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]; }
 
-  render(t, { shutter = .5, fps = 60, grain = .012, seed = 0 } = {}) {
+  /* the longest smear in the frame while the shutter is open, in output pixels at full size: fast frames need more renders */
+  travel(t, dt) { const cs = [t, t + dt].map(q => this.camera(q)), sc = this.D0;
+    const at = (c, x, y, z) => { const v = [x - c.eye[0], -y - c.eye[1], z - c.eye[2]], d = dot(v, c.fw); return d < 150 ? null : [dot(v, c.r) * sc / d, dot(v, c.u) * sc / d]; };
+    let far = 0; const seen = (p, q, a = 1) => { if (!p || !q) return; if (Math.min(Math.abs(p[0]), Math.abs(q[0])) > 700 || Math.min(Math.abs(p[1]), Math.abs(q[1])) > 1120) return; far = Math.max(far, Math.hypot(p[0] - q[0], p[1] - q[1]) / a); };   // something half faded in shows up in fewer of the renders
+    for (const p of this.items) { if (p.parent || !this.alive(p, t) || !this.alive(p, t + dt) || this.alpha(p, t + dt) < .04) continue; const al = clamp(this.alpha(p, t + dt), .28, 1), P = [t, t + dt].map(q => [ev(p.x, q) + ev(p.dx, q), ev(p.y, q) + ev(p.dy, q), ev(p.z, q)]), w = p.w / 2, h = p.h / 2;
+      for (const [a, b] of [[0, 0], [-w, -h], [w, h]]) seen(at(cs[0], P[0][0] + a, P[0][1] + b, P[0][2]), at(cs[1], P[1][0] + a, P[1][1] + b, P[1][2]), al); }
+    const m = this.mo && [this.mo(t), this.mo(t + dt)]; if (m && m[0] && m[1]) seen(at(cs[0], m[0].x, m[0].y, m[0].z), at(cs[1], m[1].x, m[1].y, m[1].z));
+    return far; }
+  render(t, { shutter = .5, fps = 60, grain = .012, seed = 0, most = 0 } = {}) {
+    if (most) { const n = Math.min(most, Math.max(this.N0 || (this.N0 = this.N), Math.round(this.travel(t, shutter / fps) / 2.8))); if (n !== this.N) this.setSamples(n); }
     const gl = this.gl, N = this.N, tf = t + 1e-6; this.cur = t;
     for (const p of this.items) if (p.key && this.alive(p, tf)) { const k = p.key(tf); if (k !== p.k) { p.k = k; p.paint(tf); if (!p.tex) p.tex = this.tex(p.cv); else this.upload(p.tex, p.cv); } }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.acc.b); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);

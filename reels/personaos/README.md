@@ -162,6 +162,8 @@ There is no music, only the voiceover and sound cues.
 - `stage.js` is the WebGL2 renderer, `kit.js` the shared moves (camera rig, captions, Mo), `mo-is-the-o.js` and
   `one-hire.js` the films. Open either `.html` through a local server rooted at this folder to play it.
 - `cam/build.sh` builds both, or one by name (`DRAFT=1` for a quick half-size pass). An interrupted build resumes.
+- `PICTURE=1 cam/build.sh one-hire && python3 cam/edit.py one-hire` renders the picture and the two sound layers, then puts
+  them together in a [Tesseract](https://github.com/mirage-hq/Tesseract) project and exports the finished reel from it.
 - `node cam/check.mjs cam/one-hire.html` measures a film without rendering: words in frame while spoken, Mo in frame,
   and how smooth the camera is.
 - `cam/NOTE.md` has the plan and the review.

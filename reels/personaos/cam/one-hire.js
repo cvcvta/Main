@@ -144,7 +144,7 @@ S.mo = performer([A[0] + 860, A[1] + 1800, 250, 2700], [
 gone([a1, a2, inv, strike], 4.0); gone([b1, b2], 8.0); gone([c1a, c1b, ad, dial], 10.75); gone([cal, job0, c2a, c2b], 13.3); gone([night, d1], 14.95); gone([d2, bub], 16.75); gone([d3, ideas], 19.0); gone([f1], 25.0); gone([f2], 25.75, .5);
 
 /* ---------- the camera ---------- */
-const at = (s, x = 540, y = 960) => ({ x: s[0] + x, y: s[1] + y }), fly2 = beta(3, 4), LX = F1[0], LY = F1[1];
+const at = (s, x = 540, y = 960) => ({ x: s[0] + x, y: s[1] + y }), fly2 = whip, LX = F1[0], LY = F1[1];
 const cam = rig({ ...at(A, 342, 262), d: .34, yaw: -36, pitch: 46, roll: -7, A: 22, fz: 8 }), hold = (a, b, o) => cam.move(a, b - a, o, E.soft, 0);
 cam.move(-.12, 2.05, { ...at(A, 540, 812), d: .97, yaw: 9, pitch: 9, roll: 0, A: 16, fz: 30 }, fly2); hold(1.7, 3.8, { d: .90, yaw: -10, pitch: 13 });
 cam.move(3.34, 1.25, { ...at(B, 540, 850), d: .96, yaw: 9, pitch: 5, A: 10, fz: 110 }, fly2); cam.yaw.by(3.3, .7, -26).by(3.75, 1.1, 26); cam.roll.by(3.3, .7, 5).by(3.75, 1.0, -5); hold(4.6, 7.6, { d: .88, yaw: -10, pitch: 9 });
@@ -160,6 +160,6 @@ cam.move(25.22, 1.25, { x: LX + 372, y: LY + 958, d: .38, yaw: -26, pitch: 33, r
 cam.move(25.9, 3.5, { x: LX + 700, yaw: 16 }, E.soft, 0); cam.move(26.2, 3.0, { pitch: 26, roll: 3 }, E.soft, 0);
 cam.move(LASTK - .12, 1.15, { x: LX + 540, y: LY + 962, d: .86, yaw: -7, pitch: 9, roll: 0, A: 16 }, E.glide);
 cam.move(CLICK - .02, 1.15, { d: .93, yaw: 0, pitch: 0, y: LY + 955 }, E.glide); cam.move(CLICK + .55, 1.3, { d: .99 }, beta(2, 4));
-S.cam = cam;
+S.cam = knock(cam, [[T0(8) + .1, 1], [LAND, 1], [PRESS1 + .05, .5], [T0(30) + .1, 1], [T0(42) + .05, .7], [19.62, .8], [CLICK + .02, .6]]);
 window.FILM = { dur: DUR, fps: 60, stage: S, cues }; playInBrowser(FILM);
 })();

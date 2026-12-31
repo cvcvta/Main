@@ -95,12 +95,12 @@ const l1 = adl.left, r1 = adl.right, l2 = ads.left, r2 = ads.right, y1 = C1[1] +
 const slot = ([c, r, t], i) => { const p = i ? HOPS[i - 1][2] : t - .62; return [p + (i ? .02 : 0), t, SX(c), SY(r), 58, { arc: i ? (i === 5 ? 330 : 190) : 170, z: 18, e: i ? E.lin : beta(2, 2) }]; };
 const mo = performer([o0.x, o0.y, 26, -30], [
   [WAKE, WAKE + .5, o0.x, o0.y, o0.r * 1.1, { e: E.settle }],
-  [3.40, T0(8) + .04, oM.x, oM.y, oM.r, { arc: 330, e: beta(2, 2) }],
+  [3.34, T0(8) + .04, oM.x, oM.y, oM.r, { arc: 330, e: beta(2, 3) }],
   [T1(8) + .22, T0(11) - .02, oG.x, oG.y, oG.r, { arc: 420, e: beta(2, 2) }],
-  [T1(15) + .30, WR[0], l1 - 50, y1, 48, { arc: 520, e: beta(2, 2) }],
+  [T1(15) + .20, WR[0], l1 - 50, y1, 48, { arc: 420, e: beta(2, 4) }],
   [WR[0], WR[1], r1 + 46, y1, 48, { e: E.soft }], [WR[1], WR[2], l2 - 40, y2, 35, { arc: 150, e: E.soft }], [WR[2], WR[3], r2 + 36, y2, 35, { e: E.soft }],
   ...HOPS.map(slot),
-  [12.46, 13.44, RC[0], RC[1], 140, { arc: 560, e: beta(2, 2) }],
+  [12.36, 13.44, RC[0], RC[1], 140, { arc: 480, e: beta(2, 4) }],
   [T1(32) + .08, 15.16, D2[0] + 540, D2[1] + 1330, 115, { arc: 420, e: beta(2, 2) }],
   [SIT - .42, SIT, D2[0] + 540, topR - 101, 115, { arc: 300, z: 0, e: beta(2, 2) }], [SIT, SIT + .34, D2[0] + 540, topR - 31, 115, { e: E.settle }], [SIT + .34, 16.16, D2[0] + 540, topR - 14, 115, { e: E.soft }],
   [16.17, 16.86, ...MD3, 130, { arc: 380, e: beta(2, 2) }],
@@ -126,8 +126,8 @@ gone([a1, a2], 3.5, .5); gone([M[0]], 5.0); gone([gr, b2], 8.05); gone([c1, c1b,
 /* ---------- the camera ---------- */
 const at = (s, x = 540, y = 960) => ({ x: s[0] + x, y: s[1] + y });
 const cam = rig({ ...at(A, 382, 676), d: .30, yaw: -34, pitch: 46, roll: -7, A: 22, fz: 8 });
-const fly2 = beta(3, 4), hold = (a, b, o) => cam.move(a, b - a, o, E.soft, 0);                                 // travel; the slow orbit that never lets a hold go flat
-cam.move(-.12, 2.0, { ...at(A, 540, 900), d: .90, yaw: 7, pitch: 7, roll: 0, A: 16, fz: 20 }, beta(3, 4));     // open on the first word, close and low, and rise to the front of "money"
+const fly2 = whip, hold = (a, b, o) => cam.move(a, b - a, o, E.soft, 0);                                 // travel; the slow orbit that never lets a hold go flat
+cam.move(-.12, 2.0, { ...at(A, 540, 900), d: .90, yaw: 7, pitch: 7, roll: 0, A: 16, fz: 20 }, whip);     // open on the first word, close and low, and rise to the front of "money"
 cam.move(1.62, 2.1, { ...at(A, 496, 880), d: .70, yaw: -9, pitch: 10 }, E.glide);                              // lean in on the o that stayed
 cam.move(3.14, 1.22, { ...at(B1), d: .97, yaw: 8, pitch: 4 }, fly2); cam.yaw.by(3.2, .8, -26).by(3.75, 1.1, 26); cam.roll.by(3.2, .7, 5).by(3.7, 1.0, -5);
 cam.move(T1(8) + .10, 1.15, { ...at(B2, 540, 935), d: .90, yaw: 11, pitch: 6 }, fly2); cam.pitch.by(4.5, .7, -22).by(5.0, .95, 22);
@@ -146,6 +146,6 @@ cam.move(T1(50) + .0, 1.1, { ...at(E2, 540, 985), d: .93, yaw: 10, pitch: 14 }, 
 cam.move(T1(56) - .02, 1.05, { ...at(F1, 540, 1030), d: .98, yaw: -8, pitch: 6 }, fly2); cam.pitch.by(22.95, .6, -20).by(23.35, .9, 20); cam.move(23.95, 1.75, { ...at(F1, 540, 850), d: .84, yaw: 5, pitch: 9 }, E.glide);
 cam.move(25.34, 1.25, { ...at(G, 540, 930), d: .92, yaw: 0, pitch: 0 }, fly2); cam.yaw.by(25.3, .7, -26).by(25.75, 1.05, 26); cam.pitch.by(25.3, .7, 18).by(25.75, 1.05, -18);
 cam.move(26.35, 1.25, { d: 1.0 }, beta(2, 4));
-S.cam = cam;
+S.cam = knock(cam, [[T0(3) + .06, .8], [T0(8) + .04, 1], [T0(11), .6], [T0(30) + .1, 1], [SIT, 1], [T0(42) + .05, .7], [HIRED, .9], [TOD + .16, .7], [WM, .6]]);
 window.FILM = { dur: DUR, fps: 60, stage: S, cues }; playInBrowser(FILM);
 })();

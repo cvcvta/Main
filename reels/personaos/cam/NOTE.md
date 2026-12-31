@@ -9,11 +9,23 @@ smooth, has depth, and feels like a camera in a 3D space.
   next; there are no cuts, wipes or scene fades. During a hold it keeps a slow orbit, so nothing freezes.
 - **Things have a place in depth.** Words fall from near the lens onto the page as they are spoken. Letters, cards, tiles and rings
   have thickness and cast soft shadows that tighten as they land.
-- **The lens behaves like a lens.** What is near or far goes soft, fast moves blur along their path, and both come from averaging 20
-  full renders of each frame. The film runs at 60 frames a second.
+- **The lens behaves like a lens.** What is near or far goes soft, fast moves blur along their path. See "The second pass" for how much.
 - **Moves overlap.** Position, turn and tilt start and finish at different times, and a new move blends into the last one.
 - **Objects carry the story across.** "Book now" flips into the first booked job; "Hire Mo" flips into the address bar; the search
   lens becomes the logo's sparkle; Mo flies ahead of the camera into the next scene.
+
+## The second pass: motion blur and attack
+
+The first version was "too smooth". Two causes: at 60 frames a second the shutter was open for 1/120 s, so even fast moves stayed
+crisp, and every camera move used the same gentle ease, so it floated.
+
+- **A film exposure.** 30 frames a second with the shutter open for 1/48 s: two and a half times longer than before. The blur is
+  the real path of the camera and of every object, not a filter: a frame averages 18 full renders, and up to 64 when things move fast.
+- **A sharper attack.** Camera moves cover most of the distance in about a third of their time and then settle.
+- **Landings have weight.** The camera takes a small knock when something lands or is pressed, and recovers in about half a second.
+- **Edited in Tesseract.** `edit.py` builds a Tesseract project with the picture, the voice and the sound cues on their own layers and
+  a limiter on the master, and exports the reel. The 3D picture itself still comes from `stage.js`. Tesseract's own footage motion
+  blur was tried on the old picture: it guesses the motion from the pixels, and left the text ragged.
 
 ## What stayed
 
